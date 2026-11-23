@@ -1,0 +1,11 @@
+# Vercel deploys from this repo's top level: only the built game is uploaded (vercel.json points / at it).
+# Everything else is authoring material.
+MTG2A01_L01_S01_DEV_HANDOFF/0_ORIGINAL_ROUND1/
+MTG2A01_L01_S01_DEV_HANDOFF/1_SPEC/
+MTG2A01_L01_S01_DEV_HANDOFF/2_MOCKUPS/
+MTG2A01_L01_S01_DEV_HANDOFF/4_ENGINE/
+MTG2A01_L01_S01_DEV_HANDOFF/5_CURRENT_BUILD_SCREENSHOTS/
+.vscode/
+**/.vscode/
+*.pptx
+*.md
