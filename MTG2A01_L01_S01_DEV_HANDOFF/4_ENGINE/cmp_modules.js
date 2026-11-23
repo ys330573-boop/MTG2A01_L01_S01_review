@@ -1,0 +1,1084 @@
+/* MTG2A01_L01_S01 — per-game modules for «कौन-सी संख्या बड़ी?» (round 3).
+   Injected by 4_ENGINE/inject_cmp.py into the REFERENCE SHELL (ananya-goswami/MTG2A01_L03_S01, pinned
+   verbatim in 4_ENGINE/_baseline/index.html), just before its boot(). Everything around these screens is
+   that shell's own behaviour - loader, landing + play button, peeking transitions, speakers greying while
+   a line plays (VoLock / holdTurn), Swiftie's heads, the hand nudge, SFX + music, confetti, the Next pill,
+   the end screen, xAPI. See 1_SPEC/REFERENCE_CHROME_INVENTORY.md.
+
+   ADDITIVE: new entries on SlideModules (= the shell's PVModules), a landing picture, one wrapper around
+   play() and one around mountSlide(). The screens' content, steps, VO lines and help ladders are the SME
+   deck's (round 2, unchanged).
+
+   Audio: every line goes through the shell's play() and its one VO element. A clip that does not ship yet
+   (not in ASSET_SIZES - the VO is not recorded) is a SILENT line paced by its text: the speakers grey and
+   taps are held exactly as for a real line, and the highlight cues still land where the voice will. */
+
+const CMP = { tok: 0, timers: [], sayGen: 0, idle: null, music: null, lineMs: 0 };
+
+/* ---------------- session / timers ---------------- */
+function cmpSession(){
+  const tok = ++CMP.tok;
+  return {
+    tok,
+    alive(){ return tok === CMP.tok; },
+    after(ms, fn){ const id = setTimeout(()=>{ if(tok === CMP.tok) fn(); }, ms); CMP.timers.push(id); return id; }
+  };
+}
+function cmpText(id){ return (CARD.assets && CARD.assets.audio_text && CARD.assets.audio_text[id]) || ""; }
+const CMP_FAST = /[?&]fast=1\b/.test(location.search);   /* QA only: shortens the silent-VO estimates 8x */
+function cmpEstMs(id){ const t = cmpText(id); const ms = t ? Math.max(1400, Math.min(9500, 380 + t.length * 64)) : 900; return CMP_FAST ? Math.round(ms / 8) : ms; }
+function cmpMs(ms){ return CMP_FAST ? Math.round(ms / 8) : ms; }   /* animation delays inside a step, scaled the same way */
+const CMP_RATE = CMP_FAST ? 4 : 1;                                    /* QA only: recorded clips play 4x under ?fast=1 */
+if(CMP_FAST){ try{ voEl.defaultPlaybackRate = CMP_RATE; voEl.playbackRate = CMP_RATE; }catch(e){} }
+/* the recorded word timings of a clip (card.assets.vo_words, from 1_SPEC/gen_vo_edge.py): { ms, w: [[startMs, word], ...] } */
+function cmpWords(id){ const W = CARD.assets && CARD.assets.vo_words; return (W && W[id]) || null; }
+/* a line's length on the wall clock: the recording's when it ships, else the estimate */
+function cmpLineMs(id){ const w = cmpWords(id); return (w && cmpShipped(cmpSrc(id))) ? Math.round(w.ms / CMP_RATE) : cmpEstMs(id); }
+/* when, in ms into a line of length total, a cue fires: a number is a fraction of the line; a phrase fires on the
+   word it starts with (the recording's word timings), else at its share of the text */
+function cmpCueMs(id, at, total){
+  if(typeof at === "number") return at * total;
+  const text = cmpText(id), ci = text.indexOf(at);
+  if(ci < 0) return 0;
+  const w = cmpWords(id);
+  if(w && w.w.length){
+    let pos = 0;
+    for(const [ms, word] of w.w){
+      const k = text.indexOf(word, pos);
+      if(k < 0) continue;
+      if(k + word.length > ci) return ms * (total / w.ms);   // the word the phrase starts in
+      pos = k + word.length;
+    }
+  }
+  return ci / text.length * total;
+}
+function cmpSrc(id){ const A = CARD.assets && CARD.assets.audio; return (A && A[id]) || ("assets/voiceover/" + id + "." + AUDIO_EXT); }
+function cmpShipped(src){ return Object.prototype.hasOwnProperty.call(ASSET_SIZES, src); }
+
+/* the shell's play(), with one addition: a clip that is not shipped is a silent line of its text's length
+   (no request, so no 404) - speakers grey, taps held, its chip lit, released at its end - instead of a 404 + a
+   flat 1.2 s beat. Shipped clips, blob: URLs and null go to the shell's play() untouched. */
+const _cmpShellPlay = play;
+play = function(src, onEnd){
+  if(!src || /^blob:/.test(src) || cmpShipped(String(src).split("?")[0])) return _cmpShellPlay(src, onEnd);
+  stopAudio();
+  const tok = _playTok, id = String(src).split("/").pop().replace(/\.[a-z0-9]+$/i, ""), ms = cmpEstMs(id);
+  CMP.lineMs = ms;
+  setPlaying(true); VoLock.arm(src); speakersBusy(true);
+  const chip = chipFor(src); if(chip) chip.classList.add("playing");
+  setTimeout(()=>{
+    if(tok !== _playTok) return;                        // superseded / stopped: never fires late
+    _voEndAt = performance.now(); VoLock.release(); setPlaying(false);
+    window.__cmpSilentEnded = true;
+    try{ if(onEnd) onEnd(); } finally { window.__cmpSilentEnded = false; }
+  }, ms);
+};
+
+/* say(T, id, cb, cues): one VO line through play(). A superseded line never fires its callback.
+   cues: [{at: "phrase in the line" | 0..1, fn}] fire at that point of the clip (real or silent). */
+function cmpSay(T, id, cb, cues){
+  const g = ++CMP.sayGen;
+  if(!id){ T.after(250, ()=>{ if(g === CMP.sayGen && cb) cb(); }); return; }
+  const src = cmpSrc(id), text = cmpText(id);
+  play(src, ()=>{ if(g !== CMP.sayGen || !T.alive()) return; if(cb) cb(); });
+  const ptok = _playTok;
+  let cued = false;
+  const runCues = ms =>{ if(cued || ptok !== _playTok) return; cued = true;
+    (cues || []).forEach(c =>{
+      T.after(Math.max(0, cmpCueMs(id, c.at, ms)), ()=>{ if(g === CMP.sayGen && ptok === _playTok) c.fn(); });
+    }); };
+  if(!cmpShipped(src)) runCues(CMP.lineMs);
+  else if(cues && cues.length){
+    /* timed from the moment the clip really starts sounding (decode, a held tab or a turned phone delay it) */
+    voEl.addEventListener("playing", ()=>{
+      const d = isFinite(voEl.duration) && voEl.duration > 0 ? voEl.duration * 1000 / (voEl.playbackRate || 1) : cmpLineMs(id);
+      runCues(d); }, { once: true });
+  }
+}
+/* several lines back to back: steps = [{id, cues, before(at)}]. `at(ms, fn)` is a timer scoped to THAT
+   step - it never fires once the sequence has moved on. The whole run is Swiftie's turn (holdTurn). */
+function cmpSeq(T, steps, done){
+  let i = 0; holdTurn(true);
+  (function next(){
+    if(!T.alive()) return;
+    if(i >= steps.length){ if(done) done(); return; }
+    const s = steps[i++], me = i;
+    const at = (ms, fn)=> T.after(cmpMs(ms), ()=>{ if(i === me) fn(); });
+    if(s.before) s.before(at);
+    cmpSay(T, s.id, ()=> T.after(s.gap != null ? s.gap : 350, next), s.cues);
+  })();
+}
+
+/* ---------------- idle (7 s, the shell's IDLE_MS): never during a line, never a wrong attempt ---------------- */
+function cmpIdleStop(){ if(CMP.idle){ clearTimeout(CMP.idle.t); CMP.idle = null; } }
+function cmpIdle(T, ms, fn){
+  cmpIdleStop();
+  const I = { t: 0, n: 0 };
+  I.arm = (wait)=>{ clearTimeout(I.t); I.t = setTimeout(()=>{ if(!T.alive() || CMP.idle !== I) return;
+    if(isPlaying){ I.arm(); return; }                  // a line is sounding (a speaker replay): wait for quiet
+    I.n++; fn(I.n); I.arm(); }, wait || ms); };
+  CMP.idle = I; I.arm();
+}
+document.addEventListener("pointerdown", ()=>{ if(CMP.idle) CMP.idle.arm(); }, true);
+
+/* ---------------- small visual helpers ---------------- */
+function cmpEl(html){ const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function cmpAll(root, sel){ return [...root.querySelectorAll(sel)]; }
+function cmpRe(el, cls){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function cmpPulse(els){ (Array.isArray(els) ? els : [els]).forEach(e => cmpRe(e, "cmp-pulse")); }
+/* the shell's idle cue: the pulse restarts, with its encouraging nudge chime */
+function cmpIdlePulse(els){ cmpPulse(els); try{ sfxNudge(); }catch(e){} }
+function cmpWiggle(el){ cmpRe(el, "cmp-wiggle"); }
+function cmpClear(root, classes){ classes.split(" ").forEach(c => cmpAll(root, "." + c).forEach(e => e.classList.remove(c))); }
+function cmpTick(el){ if(el && !el.querySelector(".cmp-tick")) el.appendChild(cmpEl('<span class="cmp-tick">✓</span>')); }
+/* a right answer: the kit's correct-select beat + the shell's correct SFX + Swiftie's cheer */
+function cmpGood(el){
+  el.classList.remove("cmp-outline"); el.classList.add("cmp-correct"); cmpTick(el);
+  try{ FLNMotion.correctSelect.play(el); }catch(e){}
+  sfxCorrect(); setSwMood("happy");
+}
+/* a wrong one: the kit's wrong-select beat (amber shake) + the shell's wrong SFX + Swiftie's try-again head */
+function cmpBad(el){ try{ FLNMotion.wrongSelect.play(el); }catch(e){ cmpWiggle(el); } sfxWrongSoft(); setSwMood("tryagain"); }
+
+function cmpNavOff(){ const b = $("navBtn"); b.style.display = ""; setNavActive(false); }
+/* the deck's "Enable Next": the shell's Next pill (it appears once any confetti has landed, then pulses) */
+function cmpNavOn(T, success){
+  const b = $("navBtn"); b.style.display = "";
+  b.onclick = ()=>{ if(b.disabled) return; cmpIdleStop(); setNavActive(false); completeSlide(success !== false); };
+  setNavActive(true);
+}
+/* a solved screen: confetti LAST (the shell's order), then the Next pill once it has landed */
+function cmpSolved(T, success){ cmpIdleStop(); try{ confettiCannon(); }catch(e){} setSwMood("celebrate"); cmpNavOn(T, success); }
+function cmpAnswered(slide, ok, attempt, response){
+  try{ XAPI.send("question_answered", { slide_id: slide.id, type: slide.type, phase: slide.phase },
+                 { is_correct: !!ok, attempt: attempt, score: ok && attempt === 1 ? 1 : 0, response: response }); }catch(e){}
+}
+function cmpSignal(slide, first, extra){
+  GameBus.emit((slide.data && slide.data.signal_name) || "answer_correct",
+    Object.assign({ slide_id: slide.id, phase: slide.phase, value: true, first_try: first,
+      attempts: state.attempts + 1, latency_ms: Date.now() - state.slideStart }, extra || {}));
+  if(slide.phase !== "tutorial") recordResult(slide, first);      // the shell's score: guided + practice questions
+}
+function cmpWrongSignal(slide){ state.attempts++; GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, attempts: state.attempts }); }
+function cmpPrompt(text){ const p = document.querySelector(".tut-prompt"); if(p){ p.textContent = text; cmpRe(p, "cmp-fadein"); cmpFitTitle(); } }
+/* a tutorial title keeps the shell's 64px unless it would run under the peeking children (or past the frame):
+   then it steps down just enough to fit between them */
+function cmpFitTitle(){
+  const p = document.querySelector(".tut-card.cmp-tc .tut-prompt");
+  if(!p || !p.textContent.trim()) return;
+  p.style.fontSize = "";
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+  const pr = p.getBoundingClientRect();
+  let maxW = pr.width / k - 60;
+  const peeks = [...p.closest(".tut-card").querySelectorAll(".cmp-peek")].filter(e => e.offsetWidth);
+  if(peeks.length === 2){
+    const a = peeks[0].getBoundingClientRect(), b = peeks[1].getBoundingClientRect();
+    const l = Math.min(a.right, b.right), r = Math.max(a.left, b.left);
+    if(a.bottom > pr.top && b.bottom > pr.top) maxW = Math.min(maxW, (r - l) / k - 28);
+  }
+  const range = document.createRange(); range.selectNodeContents(p);
+  let fs = parseFloat(getComputedStyle(p).fontSize);
+  while(fs > 34 && range.getBoundingClientRect().width / k > maxW){ fs -= 2; p.style.fontSize = fs + "px"; }
+}
+function cmpPlain(T, slide){ cmpNavOff(); $("stage").classList.add("cmp-wide"); }
+function cmpTutFrame(host, T){
+  const tc = host.closest(".tut-card"); if(tc) tc.classList.add("cmp-tc");
+  requestAnimationFrame(()=> requestAnimationFrame(cmpFitTitle));
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(T.alive()) cmpFitTitle(); });
+}
+
+/* ---------------- block / board builders ---------------- */
+const TENS = n => Math.floor(n / 10), ONES = n => n % 10;
+function cmpRodV(){ return '<div class="cmp-rod">' + "<i></i>".repeat(10) + "</div>"; }
+function cmpRodH(){ return '<div class="cmp-hrod">' + "<i></i>".repeat(10) + "</div>"; }
+function cmpCubes(n){ let h = ""; for(let i = 0; i < n; i++) h += '<i class="cmp-cube"></i>'; return h; }
+function cmpNum(n, cls){ return `<span class="cmp-num ${cls || ""}"><span class="cmp-dg t">${TENS(n)}</span><span class="cmp-dg o">${ONES(n)}</span></span>`; }
+/* place-value board. variant: "tut" (deck slides 5/6 — number pill, header row, footer),
+   "card" (deck slide 9 — yellow दहाई / blue इकाई halves, big number above), "pop" (hint pop-up) */
+function cmpBoard(n, variant){
+  let rods = ""; for(let i = 0; i < TENS(n); i++) rods += cmpRodV();
+  const foot = variant === "tut" ? `<div class="cmp-bfoot"><b>${TENS(n)}</b> दहाई <b class="sp">${ONES(n)}</b> इकाई</div>` : "";
+  return `<div class="cmp-board v-${variant}" data-n="${n}">
+    <div class="cmp-bnum">${cmpNum(n)}</div>
+    <div class="cmp-btable">
+      <div class="cmp-bcol tens"><div class="cmp-bhead">दहाई</div><div class="cmp-bbody">${rods}</div></div>
+      <div class="cmp-bcol ones"><div class="cmp-bhead">इकाई</div><div class="cmp-bbody"><div class="cmp-units">${cmpCubes(ONES(n))}</div></div></div>
+    </div>${foot}</div>`;
+}
+function cmpTray(n, name){
+  let rods = ""; for(let i = 0; i < TENS(n); i++) rods += cmpRodH();
+  return `<div class="cmp-tray-wrap" data-n="${n}">
+    <div class="cmp-tray-num">${n}</div>
+    <div class="cmp-tray"><div class="cmp-tray-rods">${rods}</div><div class="cmp-tray-loose">${cmpCubes(ONES(n))}</div></div>
+    ${name ? `<div class="cmp-tray-name">${name}</div>` : ""}</div>`;
+}
+function cmpImg(id, cls){ return `<img class="${cls}" src="assets/${id}.${IMG_EXT}" alt="" draggable="false">`; }
+/* the comparison symbol: a thick green chevron; .open marks its open side (glows on demand) */
+function cmpSym(sym, cls){
+  const pts = sym === ">" ? "26,16 76,50 26,84" : "74,16 24,50 74,84";
+  const ox = sym === ">" ? 18 : 82;
+  return `<svg class="cmp-sym ${cls || ""}" viewBox="0 0 100 100" aria-label="${sym === ">" ? "से बड़ा" : "से छोटा"}">
+    <ellipse class="cmp-open" cx="${ox}" cy="50" rx="20" ry="40"/>
+    <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
+}
+/* crocodile-mouth symbol (kept from round 1's true/false cards) */
+function cmpCroc(sym){
+  const R = sym === ">";
+  const pts = R ? "22,14 80,50 22,86" : "78,14 20,50 78,86";
+  const eye = R ? [62, 34] : [38, 34];
+  const teeth = R ? "34,26 40,36 46,30 52,40 58,35 34,74 40,64 46,70 52,60 58,65"
+                  : "66,26 60,36 54,30 48,40 42,35 66,74 60,64 54,70 48,60 42,65";
+  const tp = teeth.split(" ").map(p => p.split(",").map(Number));
+  const tri = (a, b, c) => `<polygon points="${a} ${b} ${c}" fill="#fff" stroke="#1E7A34" stroke-width="1.2"/>`;
+  return `<svg class="cmp-sym croc" viewBox="0 0 100 100" aria-label="${R ? "से बड़ा" : "से छोटा"}">
+    <ellipse class="cmp-open" cx="${R ? 16 : 84}" cy="50" rx="18" ry="40"/>
+    <polyline class="cmp-stroke" points="${pts}" pathLength="100"/>
+    ${tri(tp[0], tp[1], tp[2])}${tri(tp[2], tp[3], tp[4])}${tri(tp[5], tp[6], tp[7])}${tri(tp[7], tp[8], tp[9])}
+    <circle cx="${eye[0]}" cy="${eye[1]}" r="5" fill="#fff"/><circle cx="${eye[0] + (R ? 1 : -1)}" cy="${eye[1]}" r="2.6" fill="#10203F"/></svg>`;
+}
+
+/* =====================================================================================
+   TUTORIAL
+   ===================================================================================== */
+Object.assign(SlideModules, {
+
+  /* deck slide 4 — Aaru & Pari with their block trays (34 vs 26) */
+  CMP_TRAYS_INTRO: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, S = slide.audio.steps;
+      cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
+      const root = cmpEl(`<div class="cmp-trays-scene">
+        ${cmpImg(d.left.kid, "cmp-kid left")}
+        <div class="cmp-trays">${cmpTray(d.left.n, d.left.name)}${cmpTray(d.right.n, d.right.name)}</div>
+        ${cmpImg(d.right.kid, "cmp-kid right")}</div>`);
+      host.appendChild(root);
+      const [tl, tr] = cmpAll(root, ".cmp-tray-wrap");
+      const kids = cmpAll(root, ".cmp-kid");
+      let ended = false;
+      const run = (animate)=> cmpSeq(T, [
+        { id: S[0], before(){ if(animate){ kids.concat([tl, tr]).forEach((e, i)=> T.after(cmpMs(i * 160), ()=> e.classList.add("cmp-in"))); } } },
+        { id: S[1], cues: [ { at: 0.05, fn(){ cmpRe(tl, "cmp-hl-tray"); } }, { at: 0.5, fn(){ cmpRe(tr, "cmp-hl-tray"); } } ] },
+        { id: S[2], before(at){
+            const rod = tl.querySelector(".cmp-hrod"); rod.classList.add("cmp-zoom");
+            const cells = cmpAll(rod, "i"); const per = cmpLineMs(S[2]) / (CMP_FAST ? 1 / 8 : 1) * 0.75 / 10;
+            cells.forEach((c, i)=> at(200 + i * per, ()=>{ c.classList.add("cmp-lit"); c.setAttribute("data-k", i + 1); }));
+          } },
+        { id: S[3], before(){ cmpAll(root, ".cmp-zoom").forEach(e => e.classList.remove("cmp-zoom")); cmpClear(root, "cmp-lit"); cmpAll(root, "[data-k]").forEach(e => e.removeAttribute("data-k")); },
+          cues: [ { at: 0, fn(){ cmpAll(tl, ".cmp-hrod").forEach(e => e.classList.add("cmp-hl")); } },
+                  { at: "चार इकाई", fn(){ cmpAll(tl, ".cmp-hrod").forEach(e => e.classList.remove("cmp-hl")); cmpAll(tl, ".cmp-cube").forEach(e => e.classList.add("cmp-hl")); } },
+                  { at: "चौंतीस", fn(){ cmpClear(tl, "cmp-hl"); tl.classList.add("cmp-show-num"); } } ] },
+        { id: S[4],
+          cues: [ { at: 0, fn(){ cmpAll(tr, ".cmp-hrod").forEach(e => e.classList.add("cmp-hl")); } },
+                  { at: "छह इकाई", fn(){ cmpAll(tr, ".cmp-hrod").forEach(e => e.classList.remove("cmp-hl")); cmpAll(tr, ".cmp-cube").forEach(e => e.classList.add("cmp-hl")); } },
+                  { at: "छब्बीस", fn(){ cmpClear(tr, "cmp-hl"); tr.classList.add("cmp-show-num"); } } ] }
+      ], ()=>{ ended = true; cmpNavOn(T, true); setSwMood("point"); });
+      setSwMood("talk");
+      run(true);
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+    }
+  },
+
+  /* deck slide 5 — tens first (34 vs 26), then tap the bigger number */
+  CMP_TENS_FIRST: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio, S = A.steps;
+      cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
+      const root = cmpEl(`<div class="cmp-boards-scene">
+        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
+        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);
+      host.appendChild(root);
+      const [bl, br] = cmpAll(root, ".cmp-board");
+      const big = d.left > d.right ? bl : br, small = big === bl ? br : bl;
+      let active = false, wrongs = 0, done = false;
+      const pills = [bl, br].map(b => b.querySelector(".cmp-bnum"));
+      const finishTap = (pill)=>{
+        done = true; active = false; cmpIdleStop();
+        pills.forEach(p => p.classList.remove("cmp-btn-on"));
+        cmpGood(pill); holdTurn(true);                 // the deck: "chime and confetti; no VO"
+        cmpSignal(slide, wrongs === 0);
+        T.after(cmpMs(900), ()=> cmpSolved(T, wrongs === 0));
+      };
+      pills.forEach(p => p.addEventListener("click", ()=>{
+        if(!active || done) return;
+        const board = p.closest(".cmp-board");
+        if(board === big){ finishTap(p); return; }
+        wrongs++; cmpWrongSignal(slide); cmpBad(p); active = false; holdTurn(true);
+        cmpSay(T, A.wrong, ()=>{ active = true; holdTurn(false); setSwMood("point"); }, [{ at: 0, fn(){ setSwMood("hint"); cmpAll(root, ".cmp-rod").forEach(r => cmpRe(r, "cmp-hl-blink")); } }]);
+      }));
+      const activate = ()=>{
+        cmpClear(root, "cmp-dim cmp-hl cmp-pair cmp-extra cmp-glow");
+        cmpPrompt(d.tap_prompt_hi);
+        active = true; pills.forEach(p => p.classList.add("cmp-btn-on")); holdTurn(false);
+        cmpIdle(T, d.idle_ms || 10000, ()=>{ if(!active) return; cmpSay(T, A.idle); cmpIdlePulse(pills); });
+      };
+      const pairUp = (at)=>{
+        const L = cmpAll(bl, ".cmp-rod"), R = cmpAll(br, ".cmp-rod"), m = Math.min(L.length, R.length);
+        L.concat(R).forEach((r, i)=>{ const k = (i < L.length) ? i : i - L.length; at(k * 380, ()=> r.classList.add(k < m ? "cmp-pair" : "cmp-extra")); });
+      };
+      setSwMood("talk");
+      cmpSeq(T, [
+        { id: S[0], before(){ cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim")); cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } },
+        { id: S[1], before(at){ cmpClear(root, "cmp-hl"); pairUp(at); } },
+        { id: S[2], before(){ cmpClear(root, "cmp-dim cmp-pair cmp-extra"); pills.forEach(p => p.classList.add("cmp-glow")); } },
+        { id: S[3] }
+      ], ()=>{ activate(); setSwMood("point"); });
+      state.replayAudio = ()=>{ if(active) cmpSay(T, A.idle); else if(done) cmpSay(T, S[2]); };
+    }
+  },
+
+  /* deck slide 6 — tens equal, so look at the ones (34 vs 38) */
+  CMP_ONES_NEXT: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, S = slide.audio.steps;
+      cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
+      const root = cmpEl(`<div class="cmp-boards-scene">
+        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
+        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);
+      host.appendChild(root);
+      const [bl, br] = cmpAll(root, ".cmp-board");
+      const big = d.left > d.right ? bl : br, small = big === bl ? br : bl;
+      [bl, br].forEach(b => b.classList.add("cmp-hidden"));
+      let ended = false;
+      setSwMood("talk");
+      cmpSeq(T, [
+        { id: S[0], before(){ [bl, br].forEach((b, i)=> T.after(cmpMs(i * 260), ()=>{ b.classList.remove("cmp-hidden"); b.classList.add("cmp-in"); })); } },
+        { id: S[1], before(){ cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } },
+        { id: S[2], before(){ cmpPrompt(d.title_after_hi); cmpClear(root, "cmp-hl"); cmpAll(root, ".cmp-bcol.tens").forEach(c => c.classList.add("cmp-dim"));
+            cmpAll(root, ".cmp-cube").forEach(c => c.classList.add("cmp-hl")); cmpAll(root, ".cmp-bnum .o, .cmp-bfoot .sp").forEach(e => e.classList.add("cmp-hl-dg")); } },
+        { id: S[3], before(at){
+            cmpClear(root, "cmp-hl cmp-hl-dg");
+            const L = cmpAll(small, ".cmp-cube"), R = cmpAll(big, ".cmp-cube");
+            L.forEach((c, i)=> at(i * 300, ()=>{ c.classList.add("cmp-pair"); R[i].classList.add("cmp-pair"); }));
+            R.slice(L.length).forEach((c, i)=> at(L.length * 300 + 200 + i * 160, ()=> c.classList.add("cmp-extra")));
+          } },
+        { id: S[4], before(){ cmpClear(root, "cmp-pair cmp-extra cmp-dim"); big.classList.add("cmp-board-hl"); big.querySelector(".cmp-bnum").classList.add("cmp-glow"); } }
+      ], ()=>{ ended = true; setSwMood("point"); cmpNavOn(T, true); });
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+    }
+  },
+
+  /* deck slide 7 — the symbol: 38 > 34 */
+  CMP_SYMBOL_INTRO: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, S = slide.audio.steps;
+      cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
+      const root = cmpEl(`<div class="cmp-symintro">
+        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
+        <div class="cmp-sym-panel">
+          <div class="cmp-grp a" data-n="${d.from_left}">${cmpBoard(d.from_left, "pop")}</div>
+          <div class="cmp-slot">${cmpSym(d.symbol, "big")}</div>
+          <div class="cmp-grp b" data-n="${d.from_right}">${cmpBoard(d.from_right, "pop")}</div>
+        </div></div>`);
+      host.appendChild(root);
+      const ga = root.querySelector(".cmp-grp.a"), gb = root.querySelector(".cmp-grp.b"), slot = root.querySelector(".cmp-slot");
+      const sym = slot.querySelector(".cmp-sym");
+      const bigG = d.from_left === d.big ? ga : gb, smallG = bigG === ga ? gb : ga;
+      let ended = false;
+      const swap = ()=>{   // move the bigger number (and its blocks) to the LEFT, the smaller to the RIGHT
+        if(bigG === ga) return;
+        const ra = ga.getBoundingClientRect(), rb = gb.getBoundingClientRect();
+        const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+        const dx = (rb.left - ra.left) / sc;
+        ga.style.transform = `translateX(${dx}px)`; gb.style.transform = `translateX(${-dx}px)`;
+        T.after(cmpMs(950), ()=>{ ga.style.transition = gb.style.transition = "none"; ga.style.transform = gb.style.transform = "";
+          ga.parentNode.insertBefore(gb, ga); ga.parentNode.insertBefore(slot, ga); void ga.offsetWidth; ga.style.transition = gb.style.transition = ""; });
+      };
+      setSwMood("talk");
+      cmpSeq(T, [
+        { id: S[0], before(){ swap(); T.after(cmpMs(1250), ()=> root.classList.add("cmp-numbers-only")); } },
+        { id: S[1], before(){ slot.classList.add("cmp-show"); sym.classList.add("cmp-draw"); } },
+        { id: S[2], before(at){ cmpRe(sym, "cmp-trace"); at(900, ()=>{ sym.classList.add("cmp-open-on"); bigG.classList.add("cmp-glow-num"); }); } },
+        { id: S[3], before(){ sym.classList.remove("cmp-open-on"); bigG.classList.remove("cmp-glow-num"); },
+          cues: [ { at: 0, fn(){ bigG.classList.add("cmp-read"); } },
+                  { at: "चौंतीस", fn(){ bigG.classList.remove("cmp-read"); sym.classList.add("cmp-read"); } },
+                  { at: "से बड़ा", fn(){ sym.classList.remove("cmp-read"); smallG.classList.add("cmp-read"); } },
+                  { at: 0.97, fn(){ smallG.classList.remove("cmp-read"); bigG.classList.add("cmp-glow-num"); } } ] }
+      ], ()=>{ ended = true; setSwMood("point"); cmpNavOn(T, true); });
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+    }
+  },
+
+  /* deck slide 8 — story ends: Pari has more; both build houses */
+  CMP_HOUSES: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, S = slide.audio.steps;
+      cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
+      const root = cmpEl(`<div class="cmp-houses">
+        <div class="cmp-trays-scene">
+          ${cmpImg(d.left.kid, "cmp-kid left cmp-in")}
+          <div class="cmp-trays">${cmpTray(d.left.n, d.left.name)}${cmpTray(d.right.n, d.right.name)}</div>
+          ${cmpImg(d.right.kid, "cmp-kid right cmp-in")}</div>
+        <div class="cmp-houses-img">${cmpImg(d.scene_image, "cmp-scene")}</div></div>`);
+      host.appendChild(root);
+      const [tl, tr] = cmpAll(root, ".cmp-tray-wrap");
+      [tl, tr].forEach(t => t.classList.add("cmp-in", "cmp-show-num"));
+      const pariTray = d.right.n > d.left.n ? tr : tl;
+      let ended = false;
+      setSwMood("talk");
+      cmpSeq(T, [
+        { id: S[0], before(){ pariTray.classList.add("cmp-soft-hl"); } },
+        { id: S[1], before(){ root.classList.add("cmp-building"); } },
+        { id: S[2], before(){ root.classList.add("cmp-smile"); } }
+      ], ()=>{ ended = true; setSwMood("happy"); cmpNavOn(T, true); });
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+    }
+  },
+
+/* =====================================================================================
+   GUIDED / PRACTICE
+   ===================================================================================== */
+
+  /* deck slides 9-11 — tap the bigger number. data.style: "blocks" (number + rods) | "digits" (दहाई/इकाई digit card).
+     data.ladder[k] = what wrong attempt k+1 shows; the LAST rung is the show-answer (disable the wrong card,
+     outline the right one, child taps it → tick + chime → Next). */
+  CMP_TAP_BIGGER: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio;
+      cmpPlain(T, slide); state.ownsAudio = true;
+      const cardHTML = (n)=> d.style === "blocks"
+        ? `<button class="cmp-tcard blocks" data-n="${n}"><div class="cmp-tnum">${cmpNum(n)}</div>${cmpBoard(n, "card")}</button>`
+        : `<button class="cmp-tcard digits" data-n="${n}"><div class="cmp-half tens"><span class="lbl">दहाई</span><span class="cmp-dg t">${TENS(n)}</span></div>
+             <div class="cmp-half ones"><span class="lbl">इकाई</span><span class="cmp-dg o">${ONES(n)}</span></div></button>`;
+      const root = cmpEl(`<div class="cmp-panel cmp-tap ${d.style}">${d.cards.map(cardHTML).join("")}</div>`);
+      host.appendChild(root);
+      const cards = cmpAll(root, ".cmp-tcard");
+      const bigN = Math.max(...d.cards);
+      const right = cards.find(c => +c.dataset.n === bigN), wrong = cards.find(c => c !== right);
+      const rungs = A.ladder || [], shows = d.ladder || [];
+      let active = false, wrongs = 0, solved = false, revealed = false;
+      cards.forEach(c => c.classList.add("cmp-pre"));
+      const idleFn = (n)=>{
+        if(!active) return;
+        if(d.ghost_hand_first_idle && n === 1 && wrongs === 0){ ghost(); return; }
+        cmpIdlePulse(revealed ? [right] : cards.filter(c => !c.classList.contains("cmp-off")));
+      };
+      const ghost = ()=>{   // the shell's hand demonstrates a tap on the right card; it does NOT submit
+        if(placeNudge(right)) T.after(2600, ()=>{ if(!revealed) stopNudge(); });
+      };
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, idleFn); };
+      const show = (what, k)=>{
+        cmpClear(root, "cmp-hl cmp-hl-dg cmp-dim");
+        if(what === "hl_tens_fade_ones"){ cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim")); }
+        if(what === "hl_tens_digits"){ cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg")); }
+        if(what === "hl_tens_then_ones"){
+          cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg"));
+          T.after(cmpCueMs(rungs[k], "अब इकाई", cmpLineMs(rungs[k])), ()=>{ cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.remove("cmp-hl-dg")); cmpAll(root, ".cmp-dg.o").forEach(e => e.classList.add("cmp-hl-dg")); });
+        }
+        if(what === "show_tens_outline" || what === "show_ones_outline"){
+          revealed = true; wrong.classList.add("cmp-off");
+          const sel = what === "show_tens_outline" ? (d.style === "blocks" ? ".cmp-rod" : ".cmp-dg.t") : ".cmp-dg.o";
+          cmpAll(right, sel).forEach(e => e.classList.add(sel === ".cmp-rod" ? "cmp-hl" : "cmp-hl-dg"));
+          T.after(Math.min(2400, cmpLineMs(rungs[k]) * 0.35), ()=>{ right.classList.add("cmp-outline"); T.after(600, ()=>{ if(!solved) placeNudge(right); }); });
+        }
+      };
+      cards.forEach(c => c.addEventListener("click", ()=>{
+        if(!active || solved || c.classList.contains("cmp-off")) return;
+        if(c === right){
+          solved = true; active = false; cmpIdleStop(); stopNudge(); stopAudio(); cmpClear(root, "cmp-pulse"); holdTurn(true);
+          cmpGood(c); cmpSignal(slide, wrongs === 0); cmpAnswered(slide, true, wrongs + 1, bigN);
+          if(revealed){ T.after(cmpMs(900), ()=> cmpSolved(T, false)); return; }   // after the shown answer: no VO (the shell's rule)
+          cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0));
+          return;
+        }
+        const k = wrongs++; cmpWrongSignal(slide); cmpAnswered(slide, false, wrongs, +c.dataset.n);
+        cmpBad(c); holdTurn(true);
+        const rung = Math.min(k, rungs.length - 1);
+        active = false;
+        T.after(450, ()=>{ setSwMood("hint"); show(shows[rung], rung); cmpSay(T, rungs[rung], ()=>{ setSwMood("point"); arm(); }); });
+      }));
+      setSwMood("talk"); holdTurn(true);
+      cmpSay(T, A.prompt, ()=>{ cards.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); });
+      state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
+    }
+  },
+
+  /* deck slides 12-14 — put the right symbol between two numbers (tap OR drag a symbol button).
+     WA1: symbol enters, wiggles, returns; open sides of both buttons glow equally.
+     WA2: dimmed hint pop-up with दहाई–इकाई columns; return arrow enabled when the hint finishes.
+     WA3: the right symbol is placed automatically, its open side glows toward the bigger number; Next. */
+  CMP_SYMBOL_FILL: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio;
+      cmpPlain(T, slide); state.ownsAudio = true;
+      const root = cmpEl(`<div class="cmp-panel cmp-symfill">
+        <div class="cmp-expr"><span class="cmp-xnum l">${cmpNum(d.left)}</span><span class="cmp-blank"><span class="q">?</span></span><span class="cmp-xnum r">${cmpNum(d.right)}</span></div>
+        <div class="cmp-symbtns">
+          <button class="cmp-symbtn" data-s="<">${cmpSym("<")}</button>
+          <button class="cmp-symbtn" data-s=">">${cmpSym(">")}</button>
+        </div></div>`);
+      host.appendChild(root);
+      const blank = root.querySelector(".cmp-blank"), btns = cmpAll(root, ".cmp-symbtn");
+      const bigEl = root.querySelector(d.left > d.right ? ".cmp-xnum.l" : ".cmp-xnum.r");
+      let active = false, wrongs = 0, solved = false, busy = false;
+      root.classList.add("cmp-pre");
+      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active && !busy) cmpIdlePulse(btns); }); };
+      /* fly a copy of the button's symbol into the blank */
+      const flyIn = (btn, cb)=>{
+        const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+        const rb = btn.getBoundingClientRect(), rz = blank.getBoundingClientRect();
+        const fly = cmpEl(`<span class="cmp-fly">${cmpSym(btn.dataset.s)}</span>`);
+        blank.appendChild(fly);
+        fly.style.transform = `translate(${(rb.left + rb.width / 2 - rz.left - rz.width / 2) / sc}px, ${(rb.top + rb.height / 2 - rz.top - rz.height / 2) / sc}px) scale(.9)`;
+        void fly.offsetWidth; fly.classList.add("go"); fly.style.transform = "";
+        btn.classList.add("cmp-used");
+        T.after(520, ()=> cb(fly));
+      };
+      const place = (btn)=>{
+        if(!active || busy || solved) return;
+        busy = true; cmpIdleStop(); stopAudio(); holdTurn(true);
+        const ok = btn.dataset.s === d.correct;
+        cmpAnswered(slide, ok, wrongs + 1, btn.dataset.s);
+        flyIn(btn, (fly)=>{
+          if(ok){
+            solved = true; active = false; blank.classList.add("filled"); btn.classList.remove("cmp-used");
+            cmpGood(root.querySelector(".cmp-expr")); cmpSignal(slide, wrongs === 0);
+            btns.forEach(b => b.classList.add("cmp-off"));
+            cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0), [{ at: 0, fn(){ root.querySelector(".cmp-expr").classList.add("cmp-read-all"); } }]);
+            return;
+          }
+          const k = wrongs++; cmpWrongSignal(slide);
+          sfxWrongSoft(); setSwMood("tryagain"); cmpWiggle(fly);
+          T.after(500, ()=> setSwMood("hint"));
+          T.after(650, ()=>{ fly.classList.add("back"); btn.classList.remove("cmp-used"); T.after(380, ()=> fly.remove()); });
+          if(k === 0){
+            T.after(800, ()=>{ btns.forEach(b => b.querySelector(".cmp-sym").classList.add("cmp-open-on"));
+              cmpSay(T, A.wa1, ()=>{ btns.forEach(b => b.querySelector(".cmp-sym").classList.remove("cmp-open-on")); setSwMood("point"); arm(); }); });
+          } else if(k === 1){
+            T.after(800, hintPopup);
+          } else {
+            T.after(800, reveal);
+          }
+        });
+      };
+      const hintPopup = ()=>{
+        active = false;
+        const ov = cmpEl(`<div class="cmp-overlay"><div class="cmp-pop">
+          <div class="cmp-pop-boards">${cmpBoard(d.left, "pop")}${cmpBoard(d.right, "pop")}</div>
+          <button class="cmp-return" disabled aria-label="वापस">${'<svg viewBox="0 0 48 48"><path d="M20 12 L8 24 L20 36 M9 24 H40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</button>
+        </div></div>`);
+        $("stage").appendChild(ov); $("stage").classList.add("cmp-dimmed");
+        requestAnimationFrame(()=> ov.classList.add("show"));
+        const ret = ov.querySelector(".cmp-return");
+        const steps = d.hint_steps || ["tens"];
+        const cues = [{ at: 0.04, fn(){ cmpAll(ov, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } }];
+        if(steps.indexOf("ones") >= 0) cues.push({ at: "अब इकाई", fn(){ cmpAll(ov, ".cmp-rod").forEach(r => r.classList.remove("cmp-hl")); cmpAll(ov, ".cmp-cube").forEach(c => c.classList.add("cmp-hl")); } });
+        setSwMood("hint");
+        cmpSay(T, A.hint, ()=>{
+          ret.disabled = false; ret.classList.add("on"); setSwMood("point"); holdTurn(false);   // the arrow waits for the child
+          cmpIdle(T, 7000, ()=> cmpIdlePulse(ret));
+        }, cues);
+        ret.onclick = ()=>{
+          if(ret.disabled) return; cmpIdleStop();
+          ov.classList.remove("show"); $("stage").classList.remove("cmp-dimmed"); T.after(260, ()=> ov.remove());
+          arm();                       // both symbol buttons are live again the moment the pop-up closes
+          cmpSay(T, A.return, null);
+        };
+      };
+      const reveal = ()=>{
+        active = false; solved = true;
+        const btn = btns.find(b => b.dataset.s === d.correct);
+        bigEl.classList.add("cmp-glow-num");
+        btns.forEach(b => b.classList.add("cmp-off"));
+        let placedSym = false, voDone = false;   // Next only once the explanation has ended AND the symbol sits in the blank
+        const maybeNext = ()=>{ if(placedSym && voDone){ setSwMood("point"); cmpNavOn(T, false); } };
+        const placeIt = ()=>{ if(placedSym || blank.querySelector(".cmp-fly")) return;
+          flyIn(btn, (fly)=>{ blank.classList.add("filled"); fly.querySelector(".cmp-sym").classList.add("cmp-open-on"); btn.classList.remove("cmp-used"); placedSym = true; maybeNext(); }); };
+        cmpSay(T, A.reveal, ()=>{ voDone = true; placeIt(); maybeNext(); }, [ { at: "इसलिए", fn: placeIt } ]);
+        GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
+      };
+      /* tap a button, or drag it onto the blank */
+      btns.forEach(btn => {
+        let sx = 0, sy = 0, drag = false, down = false;
+        btn.addEventListener("pointerdown", (e)=>{ if(!active || busy) return; down = true; drag = false; sx = e.clientX; sy = e.clientY; btn.setPointerCapture(e.pointerId); });
+        btn.addEventListener("pointermove", (e)=>{ if(!down) return;
+          const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+          const dx = (e.clientX - sx) / sc, dy = (e.clientY - sy) / sc;
+          if(!drag && Math.hypot(dx, dy) > 10) drag = true;
+          if(drag){ btn.style.transform = `translate(${dx}px,${dy}px) scale(1.06)`; btn.classList.add("dragging"); } });
+        btn.addEventListener("pointerup", (e)=>{ if(!down) return; down = false;
+          btn.style.transform = ""; btn.classList.remove("dragging");
+          if(!drag){ place(btn); return; }
+          const r = blank.getBoundingClientRect();
+          if(e.clientX > r.left - 30 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 30) place(btn); });
+        btn.addEventListener("pointercancel", ()=>{ down = false; btn.style.transform = ""; btn.classList.remove("dragging"); });
+      });
+      setSwMood("talk");
+      holdTurn(true);
+      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      state.replayAudio = ()=>{ if(active && !busy) cmpSay(T, A.prompt, ()=>{}); };
+    }
+  },
+
+  /* deck slides 15-16 — pick the number that is less than / greater than a reference ("__ < 41", "49 < __") */
+  CMP_REF_PICK: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio;
+      cmpPlain(T, slide); state.ownsAudio = true;
+      const refHTML = `<span class="cmp-ref-num">${cmpNum(d.ref)}</span>`;
+      const blankHTML = `<span class="cmp-ref-blank"></span>`;
+      const root = cmpEl(`<div class="cmp-panel cmp-refpick">
+        <div class="cmp-ref">${d.relation === "less" ? blankHTML + cmpSym("<", "ref") + refHTML : refHTML + cmpSym("<", "ref") + blankHTML}</div>
+        <div class="cmp-opts">${d.options.map(n => `<button class="cmp-opt" data-n="${n}">${n}</button>`).join("")}</div></div>`);
+      host.appendChild(root);
+      const opts = cmpAll(root, ".cmp-opt"), ref = root.querySelector(".cmp-ref-num"), blank = root.querySelector(".cmp-ref-blank");
+      const right = opts.find(o => +o.dataset.n === d.answer);
+      let active = false, wrongs = 0, solved = false, revealed = false;
+      root.classList.add("cmp-pre");
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active) cmpIdlePulse(revealed ? [right] : opts.filter(o => !o.classList.contains("cmp-off"))); }); };
+      opts.forEach(o => o.addEventListener("click", ()=>{
+        if(!active || solved || o.classList.contains("cmp-off")) return;
+        if(o === right){
+          solved = true; active = false; cmpIdleStop(); stopNudge(); stopAudio(); cmpClear(root, "cmp-pulse cmp-hl-dg cmp-glow-num"); holdTurn(true);
+          cmpGood(o); cmpSignal(slide, wrongs === 0); cmpAnswered(slide, true, wrongs + 1, d.answer);
+          blank.textContent = d.answer; blank.classList.add("filled");
+          if(revealed){ T.after(cmpMs(900), ()=> cmpSolved(T, false)); return; }
+          cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0));
+          return;
+        }
+        const k = wrongs++; cmpWrongSignal(slide); cmpAnswered(slide, false, wrongs, +o.dataset.n); cmpBad(o); holdTurn(true);
+        active = false;
+        if(k === 0){ T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa1, ()=>{ setSwMood("point"); arm(); }); }); }
+        else if(k === 1){   // same-screen hint: 41 → its tens digit → its ones digit, in sync with the VO
+          T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.hint, ()=>{ cmpClear(root, "cmp-hl-dg cmp-glow-num"); cmpSay(T, A.return, ()=>{ setSwMood("point"); arm(); }); }, [
+            { at: 0, fn(){ ref.classList.add("cmp-glow-num"); } },
+            { at: d.cue_tens, fn(){ ref.classList.remove("cmp-glow-num"); ref.querySelector(".t").classList.add("cmp-hl-dg"); } },
+            { at: d.cue_ones, fn(){ ref.querySelector(".t").classList.remove("cmp-hl-dg"); ref.querySelector(".o").classList.add("cmp-hl-dg"); } }
+          ]); });
+        } else {            // show answer: outline the right card, disable the others; the child taps it
+          revealed = true;
+          opts.forEach(x => { if(x !== right) x.classList.add("cmp-off"); });
+          right.classList.add("cmp-outline"); T.after(600, ()=>{ if(!solved) placeNudge(right); });
+          GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
+          T.after(450, ()=> cmpSay(T, A.reveal, ()=>{ setSwMood("point"); arm(); }));
+        }
+      }));
+      setSwMood("talk");
+      holdTurn(true);
+      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
+    }
+  },
+
+  /* deck slide 17 — which statement is true? (45 < 54 vs 45 > 54) */
+  CMP_TRUE_STATEMENT: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio;
+      cmpPlain(T, slide); state.ownsAudio = true;
+      const card = (s)=> `<button class="cmp-stmt" data-s="${s}"><span class="cmp-xnum l">${cmpNum(d.a)}</span>${cmpCroc(s)}<span class="cmp-xnum r">${cmpNum(d.b)}</span></button>`;
+      const root = cmpEl(`<div class="cmp-panel cmp-truestmt dotted">${d.cards.map(card).join("")}</div>`);
+      host.appendChild(root);
+      const cards = cmpAll(root, ".cmp-stmt");
+      const right = cards.find(c => c.dataset.s === d.correct), wrong = cards.find(c => c !== right);
+      let active = false, wrongs = 0, solved = false, revealed = false;
+      root.classList.add("cmp-pre");
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active) cmpIdlePulse(revealed ? [right] : cards); }); };
+      cards.forEach(c => c.addEventListener("click", ()=>{
+        if(!active || solved || c.classList.contains("cmp-off")) return;
+        if(c === right){
+          solved = true; active = false; cmpIdleStop(); stopNudge(); stopAudio(); cmpClear(root, "cmp-pulse cmp-hl-dg cmp-open-on"); holdTurn(true);
+          cmpGood(c); cmpSignal(slide, wrongs === 0); cmpAnswered(slide, true, wrongs + 1, c.dataset.s);
+          if(revealed){ T.after(cmpMs(900), ()=> cmpSolved(T, false)); return; }
+          const parts = [c.querySelector(".cmp-xnum.l"), c.querySelector(".cmp-sym"), c.querySelector(".cmp-xnum.r")];
+          cmpSay(T, A.correct, ()=>{ parts.forEach(p => p.classList.remove("cmp-read")); cmpSolved(T, wrongs === 0); }, [
+            { at: 0.12, fn(){ parts[0].classList.add("cmp-read"); } },
+            { at: "चौवन", fn(){ parts[0].classList.remove("cmp-read"); parts[1].classList.add("cmp-read"); } },
+            { at: "से छोटा", fn(){ parts[1].classList.remove("cmp-read"); parts[2].classList.add("cmp-read"); } }
+          ]);
+          return;
+        }
+        const k = wrongs++; cmpWrongSignal(slide); cmpAnswered(slide, false, wrongs, c.dataset.s); cmpBad(c); holdTurn(true);
+        active = false;
+        if(k === 0){   // both cards' open sides glow equally, then both cards' numbers pulse — no answer marked
+          T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa1, ()=>{ cmpClear(root, "cmp-open-on"); setSwMood("point"); arm(); }, [
+            { at: 0, fn(){ cmpAll(root, ".cmp-sym").forEach(s => s.classList.add("cmp-open-on")); } },
+            { at: "ध्यान से", fn(){ cmpAll(root, ".cmp-xnum").forEach(e => cmpRe(e, "cmp-num-pulse")); } }
+          ]); });
+        } else {       // show answer: 4 and 5, then <; outline the right card; disable the wrong one
+          revealed = true; wrong.classList.add("cmp-off"); T.after(1200, ()=>{ if(!solved) placeNudge(right); });
+          GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
+          T.after(450, ()=> cmpSay(T, A.reveal, ()=>{ cmpClear(root, "cmp-hl-dg cmp-read"); setSwMood("point"); arm(); }, [
+            { at: 0, fn(){ cmpAll(right, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg")); } },
+            { at: "इसलिए", fn(){ cmpClear(right, "cmp-hl-dg"); right.querySelector(".cmp-sym").classList.add("cmp-read"); right.classList.add("cmp-outline"); } }
+          ]));
+        }
+      }));
+      setSwMood("talk");
+      holdTurn(true);
+      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
+    }
+  },
+
+  /* deck slides 18-19 — drag each number into "N से बड़ी" / "N से छोटी". Wrong attempts are tracked PER
+     NUMBER. A drop outside both boxes just returns the card (not an error). */
+  CMP_SORT: {
+    mount(host, slide){
+      const T = cmpSession(), d = slide.data, A = slide.audio, P = d.pivot;
+      cmpPlain(T, slide); state.ownsAudio = true;
+      const root = cmpEl(`<div class="cmp-panel cmp-sort plain">
+        <div class="cmp-bins">
+          <div class="cmp-bin big" data-k="big"><div class="cmp-bin-lbl">${d.labels[0]}</div><div class="cmp-bin-in"></div></div>
+          <div class="cmp-bin small" data-k="small"><div class="cmp-bin-lbl">${d.labels[1]}</div><div class="cmp-bin-in"></div></div>
+        </div>
+        <div class="cmp-chips">${d.items.map(n => `<div class="cmp-chip-slot"><button class="cmp-chip" data-n="${n}">${cmpNum(n)}</button></div>`).join("")}</div>
+      </div>`);
+      host.appendChild(root);
+      const bins = cmpAll(root, ".cmp-bin"), chips = cmpAll(root, ".cmp-chip");
+      const binFor = n => root.querySelector(n > P ? ".cmp-bin.big" : ".cmp-bin.small");
+      const wrongBy = {};
+      let active = false, busy = false, placed = 0, firstTryAll = true, forced = null;
+      bins.forEach(b => b.classList.add("cmp-pre")); chips.forEach(c => c.classList.add("cmp-pre"));
+      const remaining = ()=> chips.filter(c => !c.classList.contains("placed"));
+      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(!active || busy) return; if(forced){ cmpIdlePulse([forced, binFor(+forced.dataset.n)]); } else cmpIdlePulse(remaining()); }); };
+      const sc = ()=> parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+      const comparePop = (n, cb)=>{   // enlarge the card beside the pivot; tens digits highlighted equally
+        const eq = TENS(n) === TENS(P);
+        const pop = cmpEl(`<div class="cmp-cmp-pop"><span class="cmp-cmp-card">${cmpNum(n)}</span><span class="cmp-cmp-vs">?</span><span class="cmp-cmp-card piv">${cmpNum(P)}</span></div>`);
+        root.appendChild(pop); requestAnimationFrame(()=> pop.classList.add("show"));
+        cmpAll(pop, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg"));
+        const id = eq ? A.hint_equal_tens : A.hint;
+        const cues = eq ? [{ at: "अब इकाई", fn(){ cmpAll(pop, ".cmp-dg.t").forEach(e => e.classList.remove("cmp-hl-dg")); cmpAll(pop, ".cmp-dg.o").forEach(e => e.classList.add("cmp-hl-dg")); } }] : [];
+        cmpSay(T, id, ()=>{ T.after(400, ()=>{ pop.classList.remove("show"); T.after(300, ()=> pop.remove()); cb(); }); }, cues);
+      };
+      const drop = (chip, bin)=>{
+        const n = +chip.dataset.n, want = binFor(n);
+        if(!bin){ chip.style.transform = ""; return; }                    // outside both boxes: just return
+        if(forced && chip === forced && bin !== want){ chip.style.transform = ""; return; }   // WA3: only the right box accepts it
+        if(bin === want){
+          busy = true; cmpIdleStop(); stopAudio(); stopNudge(); holdTurn(true);
+          chip.style.transform = ""; chip.classList.add("placed"); chip.classList.remove("cmp-pulse", "cmp-outline");
+          bin.querySelector(".cmp-bin-in").appendChild(chip);
+          if(chip === forced){ forced = null; cmpClear(root, "cmp-bin-hl"); }
+          cmpRe(chip, "cmp-snap"); sfxCorrect(); setSwMood("happy");
+          const first = !wrongBy[n]; if(!first) firstTryAll = false;
+          cmpAnswered(slide, true, (wrongBy[n] || 0) + 1, n);
+          GameBus.emit(d.signal_name || "gender_sort_correct", { slide_id: slide.id, phase: slide.phase, value: n, first_try: first, attempts: (wrongBy[n] || 0) + 1 });
+          placed++;
+          const vo = d.correct_vo === "explain" ? A.explain[String(n)] : A.correct;
+          if(placed === d.items.length){
+            active = false;
+            recordResult(slide, firstTryAll);
+            cmpSay(T, vo, ()=>{ bins.forEach(b => cmpRe(b, "cmp-bin-done")); setSwMood("happy");
+              cmpSay(T, A.all_done, ()=> cmpSolved(T, firstTryAll)); });
+          } else cmpSay(T, vo, ()=>{ setSwMood("point"); arm(); });
+          return;
+        }
+        const k = (wrongBy[n] = (wrongBy[n] || 0) + 1);
+        cmpWrongSignal(slide); cmpAnswered(slide, false, k, n); busy = true; active = false; cmpIdleStop(); holdTurn(true);
+        sfxWrongSoft(); setSwMood("tryagain"); T.after(500, ()=> setSwMood("hint"));
+        chip.style.transition = "transform .35s ease"; chip.style.transform = "";
+        T.after(380, ()=>{ chip.style.transition = ""; cmpWiggle(chip); });
+        if(k === 1){ T.after(400, ()=> cmpSay(T, A.wa1, ()=>{ setSwMood("point"); arm(); })); }
+        else if(k === 2){ T.after(500, ()=>{ setSwMood("hint"); comparePop(n, ()=>{ setSwMood("point"); arm(); }); }); }
+        else {
+          forced = chip; want.classList.add("cmp-bin-hl"); chip.classList.add("cmp-outline"); T.after(900, ()=>{ if(forced === chip) placeNudge(chip); });
+          GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, value: n });
+          T.after(400, ()=> cmpSay(T, A.reveal[String(n)], ()=>{ setSwMood("point"); arm(); cmpPulse([chip, want]); }));
+        }
+      };
+      chips.forEach(chip => {
+        let sx = 0, sy = 0, down = false;
+        chip.addEventListener("pointerdown", (e)=>{
+          if(!active || busy || chip.classList.contains("placed")) return;
+          if(forced && chip !== forced) return;   // after a show-answer, finish that card first
+          down = true; sx = e.clientX; sy = e.clientY; chip.setPointerCapture(e.pointerId); chip.classList.add("dragging"); stopAudio();
+        });
+        chip.addEventListener("pointermove", (e)=>{ if(!down) return;
+          chip.style.transform = `translate(${(e.clientX - sx) / sc()}px,${(e.clientY - sy) / sc()}px) scale(1.08)`;
+          bins.forEach(b => { const r = b.getBoundingClientRect(); b.classList.toggle("hover", e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom); });
+        });
+        const up = (e)=>{ if(!down) return; down = false; chip.classList.remove("dragging"); bins.forEach(b => b.classList.remove("hover"));
+          const bin = bins.find(b => { const r = b.getBoundingClientRect(); return e && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; });
+          drop(chip, bin || null); };
+        chip.addEventListener("pointerup", up);
+        chip.addEventListener("pointercancel", ()=>{ down = false; chip.classList.remove("dragging"); chip.style.transform = ""; });
+      });
+      setSwMood("talk"); holdTurn(true);
+      T.after(200, ()=> bins.forEach((b, i)=> T.after(i * 200, ()=> b.classList.remove("cmp-pre"))));
+      cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); }, [
+        { at: 0.18, fn(){ chips.forEach((c, i)=> T.after(i * 90, ()=> c.classList.add("cmp-showing"))); } },
+        { at: d.cue_big, fn(){ cmpRe(root.querySelector(".cmp-bin.big"), "cmp-bin-say"); } },
+        { at: d.cue_small, fn(){ cmpRe(root.querySelector(".cmp-bin.small"), "cmp-bin-say"); } }
+      ]);
+      state.replayAudio = ()=>{ if(active && !busy) cmpSay(T, A.prompt, ()=>{}); };
+    }
+  }
+});
+
+/* =====================================================================================
+   SPACE_RACE — deck slides 20-22: pick a creature, fly up, clear 5 asteroid blockers by
+   choosing < or >, reach the space station. Wrong = error sound only (no hint/VO/hand, ever).
+   ===================================================================================== */
+const SR_CREATURES = {
+  dino:   { body: "#5BC236", dark: "#2F8A1E", fin: "#E8463C", ring: "#FFD23F" },
+  alien:  { body: "#B48BEA", dark: "#7A55B8", fin: "#3F8CEB", ring: "#FFD23F" },
+  dragon: { body: "#FF9A2E", dark: "#D0651A", fin: "#8B5BD6", ring: "#FFD23F" }
+};
+function srShipSVG(id){
+  const c = SR_CREATURES[id];
+  let head = "";
+  if(id === "dino") head = `<path d="M40 40 l6-14 6 12 6-14 6 13 6-12 4 15" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="52" rx="26" ry="22" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="74" cy="58" rx="13" ry="9" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/>
+      <circle cx="79" cy="56" r="1.8" fill="#1B2A4A"/>`;
+  if(id === "alien") head = `<path d="M48 34 Q42 16 36 12 M72 34 Q78 16 84 12" fill="none" stroke="#1B2A4A" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="36" cy="12" r="5" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2"/><circle cx="84" cy="12" r="5" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2"/>
+      <ellipse cx="60" cy="52" rx="27" ry="23" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="32" cy="52" rx="7" ry="10" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/><ellipse cx="88" cy="52" rx="7" ry="10" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/>`;
+  if(id === "dragon") head = `<path d="M30 70 Q14 52 22 38 Q30 52 40 58 Z M90 70 Q106 52 98 38 Q90 52 80 58 Z" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M44 36 l-4-14 10 9 Z M76 36 l4-14 -10 9 Z" fill="#FFD23F" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round"/>
+      <ellipse cx="60" cy="52" rx="26" ry="22" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
+      <ellipse cx="60" cy="62" rx="12" ry="7" fill="#FFD9A8" stroke="#1B2A4A" stroke-width="2"/>`;
+  return `<svg class="sr-ship-svg" viewBox="0 0 120 210" aria-hidden="true">
+    <g class="sr-flame"><path d="M44 168 Q60 214 76 168 Z" fill="#FFB020"/><path d="M51 168 Q60 198 69 168 Z" fill="#FFF0A0"/></g>
+    <path d="M30 128 L12 160 L34 156 Z M90 128 L108 160 L86 156 Z" fill="${c.fin}" stroke="#1B2A4A" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 64 C92 78 96 130 84 168 L36 168 C24 130 28 78 60 64 Z" fill="#F4F7FF" stroke="#1B2A4A" stroke-width="3.5"/>
+    <rect x="44" y="160" width="32" height="10" rx="4" fill="${c.fin}" stroke="#1B2A4A" stroke-width="3"/>
+    <circle cx="60" cy="122" r="13" fill="#7FD3FF" stroke="${c.ring}" stroke-width="5"/><circle cx="60" cy="122" r="13" fill="none" stroke="#1B2A4A" stroke-width="2"/>
+    <path d="M36 82 Q60 66 84 82" fill="none" stroke="#1B2A4A" stroke-width="3" stroke-linecap="round"/>
+    <g transform="translate(60 74) scale(1.42) translate(-60 -58)">
+    ${head}
+    <circle cx="50" cy="48" r="7" fill="#fff" stroke="#1B2A4A" stroke-width="2"/><circle cx="66" cy="48" r="7" fill="#fff" stroke="#1B2A4A" stroke-width="2"/>
+    <circle cx="51.5" cy="49" r="3.4" fill="#1B2A4A"/><circle cx="67.5" cy="49" r="3.4" fill="#1B2A4A"/>
+    <circle cx="52.5" cy="47.5" r="1.1" fill="#fff"/><circle cx="68.5" cy="47.5" r="1.1" fill="#fff"/>
+    <path d="M50 60 Q58 67 66 60" fill="#C2185B" stroke="#1B2A4A" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+function srRock(seed){
+  const pts = []; const N = 11;
+  for(let i = 0; i < N; i++){
+    const a = (Math.PI * 2 * i) / N, r = 46 + ((seed * 7 + i * 13) % 9) - 2;
+    pts.push((60 + Math.cos(a) * r).toFixed(1) + "," + (60 + Math.sin(a) * r * 0.92).toFixed(1));
+  }
+  return `<svg class="sr-rock-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <polygon points="${pts.join(" ")}" fill="#8C93A8" stroke="#2E3348" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="${34 + seed % 7}" cy="36" r="8" fill="#6E748A"/><circle cx="86" cy="${40 + seed % 9}" r="6" fill="#6E748A"/>
+    <circle cx="${40 + seed % 5}" cy="86" r="7" fill="#6E748A"/><circle cx="84" cy="82" r="5" fill="#6E748A"/>
+    <path class="sr-crack" d="M60 14 L54 40 L66 56 L50 76 L60 106 M66 56 L92 64" fill="none" stroke="#1D2133" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>`;
+}
+const SR_STATION = `<svg class="sr-station-svg" viewBox="0 0 400 220" aria-hidden="true">
+  <g class="sr-flags">${[...Array(9)].map((_, i)=> `<path d="M${30 + i * 40} 18 l14 24 l14 -24 Z" fill="${["#FF5A7A","#FFD23F","#4ED37B","#4EA3F0","#B48BEA"][i % 5]}"/>`).join("")}<path d="M24 18 Q200 34 376 18" fill="none" stroke="#B9C2FF" stroke-width="2"/></g>
+  <ellipse cx="200" cy="150" rx="190" ry="44" fill="#9AA6E8" stroke="#2B2F6B" stroke-width="5"/>
+  <ellipse cx="200" cy="112" rx="120" ry="66" fill="#C9D2FF" stroke="#2B2F6B" stroke-width="5"/>
+  <ellipse cx="200" cy="74" rx="60" ry="36" fill="#7FD3FF" stroke="#2B2F6B" stroke-width="5" opacity=".95"/>
+  ${[...Array(7)].map((_, i)=> `<rect x="${58 + i * 42}" y="136" width="26" height="14" rx="4" fill="#FFE27A" stroke="#2B2F6B" stroke-width="3"/>`).join("")}
+  <path d="M168 190 h64 l-8 26 h-48 Z" fill="#FFD23F" stroke="#2B2F6B" stroke-width="4" class="sr-dock"/>
+  <circle cx="200" cy="34" r="8" fill="#FFD23F" stroke="#2B2F6B" stroke-width="3"/><line x1="200" y1="40" x2="200" y2="50" stroke="#2B2F6B" stroke-width="4"/>
+</svg>`;
+
+/* soft procedural space music (no audio file needed) + applause */
+function srMusicStart(){
+  srMusicStop();
+  const ac = _ac(); if(!ac) return null;
+  const master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination);
+  master.gain.linearRampToValueAtTime(0.05, ac.currentTime + 2);
+  const chords = [[220, 277.2, 329.6], [196, 246.9, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
+  let k = 0, stop = false;
+  const bar = ()=>{
+    if(stop) return;
+    const t = ac.currentTime, ch = chords[k++ % chords.length];
+    ch.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      o.connect(g).connect(master); o.start(t); o.stop(t + 4.3); });
+    [0, 1, 2, 3].forEach(i => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle";
+      o.frequency.value = ch[i % 3] * 2 * (i === 3 ? 1.5 : 1); const ts = t + 0.5 + i * 0.9;
+      g.gain.setValueAtTime(0.0001, ts); g.gain.exponentialRampToValueAtTime(0.18, ts + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.8);
+      o.connect(g).connect(master); o.start(ts); o.stop(ts + 0.85); });
+  };
+  bar(); const iv = setInterval(bar, 3600);
+  CMP.music = { master, ac, muted: false, stop(){ stop = true; clearInterval(iv); try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.2); }catch(e){} setTimeout(()=>{ try{ master.disconnect(); }catch(e){} }, 800); } };
+  return CMP.music;
+}
+function srMusicStop(){ if(CMP.music){ CMP.music.stop(); CMP.music = null; } }
+function srMute(on){ const m = CMP.music; if(!m) return; m.muted = on; m.master.gain.cancelScheduledValues(m.ac.currentTime); m.master.gain.setTargetAtTime(on ? 0 : 0.05, m.ac.currentTime, 0.15); }
+function srApplause(){
+  const ac = _ac(); if(!ac) return;
+  const len = ac.sampleRate * 2.6, buf = ac.createBuffer(1, len, ac.sampleRate), ch = buf.getChannelData(0);
+  for(let i = 0; i < len; i++){ const t = i / ac.sampleRate; const clap = (Math.sin(t * 61) + Math.sin(t * 37 + 1) + Math.sin(t * 23 + 2)) > 1.6 ? 1 : 0.25;
+    ch[i] = (Math.random() * 2 - 1) * clap * Math.min(1, t * 3) * Math.max(0, 1 - t / 2.6); }
+  const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.8; g.gain.value = 0.22;
+  src.connect(bp).connect(g).connect(ac.destination); src.start();
+}
+
+SlideModules.SPACE_RACE = {
+  mount(host, slide){
+    const T = cmpSession(), d = slide.data, A = slide.audio;
+    state.ownsAudio = true;
+    $("stage").classList.add("cmp-game"); document.body.classList.add("cmp-game");
+    cmpNavOff(); $("navBtn").style.display = "none";
+    if(BGM.el) BGM.el.muted = true;      // the race has its own soft space music (the deck); the lesson track rests meanwhile
+    const root = cmpEl(`<div class="sr-root">
+      <div class="sr-sky"><div class="sr-stars s1"></div><div class="sr-stars s2"></div><div class="sr-deco"></div></div>
+      <div class="sr-top">
+        <div class="sr-progress">${d.blockers.map(()=> '<span class="sr-step"></span>').join("")}</div>
+        <button class="sr-sound" aria-label="संगीत"><span class="on">🔊</span><span class="off">🔇</span></button>
+      </div>
+      <div class="sr-station">${SR_STATION}</div>
+      <div class="sr-blocker"></div>
+      <div class="sr-lanes"></div>
+      <div class="sr-panel"><button class="sr-btn" data-s="<">${cmpSym("<")}</button><button class="sr-btn" data-s=">">${cmpSym(">")}</button></div>
+      <div class="sr-select">
+        <div class="sr-title">${slide.prompt_hi}</div>
+        <div class="sr-cards">${d.creatures.map(c => `<button class="sr-card" data-id="${c.id}">${srShipSVG(c.id)}</button>`).join("")}</div>
+        <button class="sr-go" disabled>शुरू करें</button>
+      </div>
+      <div class="sr-finish"><div class="sr-fx"></div><div class="sr-msg">${cmpText(A.finish) || ""}</div><button class="sr-again">फिर से खेलें ↻</button></div>
+    </div>`);
+    host.appendChild(root);
+    const sel = root.querySelector(".sr-select"), go = sel.querySelector(".sr-go");
+    const lanes = root.querySelector(".sr-lanes"), blockerEl = root.querySelector(".sr-blocker");
+    const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step");
+    const sky = root.querySelector(".sr-sky"), deco = root.querySelector(".sr-deco");
+    const finish = root.querySelector(".sr-finish"), station = root.querySelector(".sr-station");
+    let picked = null, idx = 0, inputOpen = false, wrongs = 0, speed = 0, target = 0, y = 0, raf = 0, last = 0;
+
+    /* background scroll (stars + drifting planets/asteroids) */
+    const decoItems = [];
+    const addDeco = (top)=>{
+      const kinds = ["planet p1", "planet p2", "planet p3", "mini", "mini", "mini"];
+      const k = kinds[(Math.random() * kinds.length) | 0];
+      const el = document.createElement("span"); el.className = "sr-d " + k;
+      const side = Math.random() < 0.5;   // keep decoration at the edges, away from the question + controls
+      el.style.left = (side ? 2 + Math.random() * 12 : 82 + Math.random() * 13) + "%";
+      el.dataset.y = top; deco.appendChild(el); decoItems.push(el);
+    };
+    for(let i = 0; i < 4; i++) addDeco(-100 + i * 220);
+    const loop = (t)=>{
+      if(!T.alive()){ cancelAnimationFrame(raf); return; }
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
+      speed += (target - speed) * Math.min(1, dt * 2.5);
+      y += speed * dt;
+      sky.style.setProperty("--y1", (y * 0.35).toFixed(1) + "px"); sky.style.setProperty("--y2", (y * 0.7).toFixed(1) + "px");
+      decoItems.slice().forEach(el => { const ny = +el.dataset.y + speed * dt * 0.9; el.dataset.y = ny; el.style.transform = `translateY(${ny}px)`;
+        if(ny > 820){ el.remove(); decoItems.splice(decoItems.indexOf(el), 1); addDeco(-160 - Math.random() * 120); } });
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    /* sound toggle (music only — VO always plays) */
+    const sound = root.querySelector(".sr-sound");
+    sound.onclick = ()=>{ const m = !sound.classList.contains("muted"); sound.classList.toggle("muted", m); srMute(m); };
+    srMusicStart();
+
+    /* 1. character selection */
+    sel.querySelectorAll(".sr-card").forEach(c => c.onclick = ()=>{
+      sel.querySelectorAll(".sr-card").forEach(x => x.classList.remove("on")); c.classList.add("on"); picked = c.dataset.id;
+      sfxTap(); go.disabled = false; go.classList.add("on");
+    });
+    cmpSay(T, A.choose, null);
+    cmpIdle(T, 7000, ()=>{ if(!picked) cmpPulse(cmpAll(sel, ".sr-card")); else cmpPulse(go); });
+    go.onclick = ()=>{ if(go.disabled) return; cmpIdleStop(); start(); };
+
+    /* 2. race begins — selected creature in the centre lane, companions either side */
+    const start = ()=>{
+      sel.classList.add("gone"); T.after(450, ()=> sel.remove());
+      const order = d.creatures.map(c => c.id).filter(id => id !== picked); order.splice(1, 0, picked);
+      lanes.innerHTML = order.map(id => `<div class="sr-ship ${id === picked ? "me" : ""}" data-id="${id}">${srShipSVG(id)}</div>`).join("");
+      root.classList.add("racing");
+      GameBus.emit("space_race_started", { slide_id: slide.id, creature: picked });
+      cmpSay(T, A.start, ()=>{ target = 260; T.after(1600, nextBlocker); });
+      T.after(500, ()=>{ target = 160; });
+    };
+    /* 5. blocker: number · empty symbol slot · number, stopping all three ships */
+    const nextBlocker = ()=>{
+      const [a, b] = d.blockers[idx]; wrongs = 0;
+      blockerEl.innerHTML = `<div class="sr-rock n">${srRock(idx * 3 + 1)}<span class="sr-rnum">${a}</span></div>
+        <div class="sr-rock mid">${srRock(idx * 3 + 2)}<span class="sr-slot"></span></div>
+        <div class="sr-rock n">${srRock(idx * 3 + 3)}<span class="sr-rnum">${b}</span></div>`;
+      blockerEl.className = "sr-blocker coming";
+      T.after(60, ()=> blockerEl.classList.add("in"));
+      T.after(1300, ()=>{ target = 0; });
+      T.after(2300, ()=>{ blockerEl.classList.add("settled"); openInput(); });
+    };
+    const openInput = ()=>{ inputOpen = true; btns.forEach(x => x.classList.add("live"));
+      cmpIdle(T, 7000, ()=>{ if(inputOpen) cmpPulse(btns); }); };
+    const closeInput = ()=>{ inputOpen = false; btns.forEach(x => x.classList.remove("live")); };
+    /* 6. answer: the chosen symbol moves from the panel into the middle asteroid */
+    btns.forEach(btn => btn.onclick = ()=>{
+      if(!inputOpen) return;
+      closeInput(); cmpIdleStop();
+      const [a, b] = d.blockers[idx], want = a > b ? ">" : "<", ok = btn.dataset.s === want;
+      const slot = blockerEl.querySelector(".sr-slot");
+      const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+      const rb = btn.getBoundingClientRect(), rs = slot.getBoundingClientRect();
+      const fly = cmpEl(`<span class="sr-fly">${cmpSym(btn.dataset.s)}</span>`); slot.appendChild(fly);
+      fly.style.transform = `translate(${(rb.left + rb.width / 2 - rs.left - rs.width / 2) / sc}px, ${(rb.top + rb.height / 2 - rs.top - rs.height / 2) / sc}px)`;
+      void fly.offsetWidth; fly.classList.add("go"); fly.style.transform = "";
+      T.after(560, ()=>{
+        if(ok){ clearBlocker(fly); return; }
+        wrongs++; GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, blocker: idx + 1, attempts: wrongs });
+        cmpAnswered(slide, false, wrongs, btn.dataset.s);
+        sfxWrongSoft(); cmpRe(blockerEl, "shake"); fly.classList.add("bad");
+        T.after(700, ()=>{ fly.classList.add("out"); T.after(300, ()=>{ fly.remove(); openInput(); }); });
+      });
+    });
+    /* 7. only the right symbol clears it: crack → break apart → drift away → fly on */
+    const clearBlocker = (fly)=>{
+      fly.classList.add("good"); sfxCorrect(); cmpAnswered(slide, true, wrongs + 1, d.blockers[idx][0] > d.blockers[idx][1] ? ">" : "<");
+      GameBus.emit("space_race_blocker", { slide_id: slide.id, blocker: idx + 1, first_try: wrongs === 0, attempts: wrongs + 1 });
+      T.after(450, ()=>{
+        blockerEl.classList.add("crack");
+        T.after(500, ()=>{
+          blockerEl.classList.add("break");
+          cmpAll(blockerEl, ".sr-rock").forEach((r, i)=>{
+            for(let k = 0; k < 6; k++){ const p = document.createElement("i"); p.className = "sr-bit";
+              const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 160;
+              p.style.setProperty("--dx", (Math.cos(ang) * dist).toFixed(0) + "px"); p.style.setProperty("--dy", (Math.sin(ang) * dist - 40).toFixed(0) + "px");
+              p.style.setProperty("--r", ((Math.random() * 360) | 0) + "deg"); r.appendChild(p); }
+          });
+          steps[idx].classList.add("done"); idx++;
+          target = 260;
+          T.after(1500, ()=>{ blockerEl.className = "sr-blocker"; blockerEl.innerHTML = "";
+            if(idx < d.blockers.length) T.after(700, nextBlocker); else T.after(600, arrive); });
+        });
+      });
+    };
+    /* 8. finish: the station appears; the selected creature leads the arrival, the companions follow */
+    const arrive = ()=>{
+      root.classList.add("arriving"); station.classList.add("in"); target = 120;
+      T.after(1400, ()=>{ target = 0; });
+      T.after(1600, ()=>{
+        const ships = cmpAll(lanes, ".sr-ship"); const me = ships.find(s => s.classList.contains("me"));
+        me.classList.add("dock"); ships.filter(s => s !== me).forEach((s, i)=> T.after(500 + i * 350, ()=> s.classList.add("dock")));
+      });
+      T.after(3000, ()=>{
+        finish.classList.add("show"); srApplause(); sfxCorrect();
+        const fx = finish.querySelector(".sr-fx"); for(let i = 0; i < 26; i++){ const s = document.createElement("i"); s.className = "sr-star";
+          s.style.left = (Math.random() * 100) + "%"; s.style.animationDelay = (Math.random() * 1.2) + "s"; s.style.setProperty("--s", (0.6 + Math.random() * 0.9).toFixed(2)); fx.appendChild(s); }
+        GameBus.emit(d.signal_name || "space_race_completed", { slide_id: slide.id, phase: slide.phase, creature: picked });
+        cmpSay(T, A.finish, ()=>{ $("navBtn").style.display = ""; cmpSolved(T, true); });
+      });
+    };
+    root.querySelector(".sr-again").onclick = ()=>{ cmpIdleStop(); mountSlide(state.idx); };
+    state.replayAudio = ()=>{ if(!picked) cmpSay(T, A.choose); };
+  }
+};
+
+/* ---------------- slide-change cleanup (wraps the engine's mountSlide; behaviour otherwise unchanged) ---------------- */
+const _cmpMountSlide = mountSlide;
+mountSlide = function(idx){
+  CMP.tok++; CMP.timers.forEach(clearTimeout); CMP.timers = []; cmpIdleStop(); srMusicStop();
+  const st = $("stage"); st.classList.remove("cmp-wide", "cmp-game", "cmp-dimmed"); document.body.classList.remove("cmp-game");
+  if(BGM.el) BGM.el.muted = false;
+  document.querySelectorAll(".cmp-overlay").forEach(o => o.remove());
+  return _cmpMountSlide(idx);
+};
+
+/* ---------------- the landing picture (card.landing_hero.kind "cmp_story") ----------------
+   The shell draws the landing (sky, card, title, waving Swiftee, speaker, play button). This fills its picture
+   slot the way the reference's own landing does: the two children come in from either side with their block
+   trays (34 / 26) as the loader lifts. The play button still arrives only once the greeting is over (the shell). */
+(function cmpLanding(){
+  const h = CARD.landing_hero, el = document.getElementById("sgHero");
+  if(!h || h.kind !== "cmp_story" || !el) return;
+  el.innerHTML = `<div class="cmp-land">${cmpImg(h.left.kid, "cmp-land-kid l")}
+    <div class="cmp-land-trays">${cmpTray(h.left.n)}${cmpTray(h.right.n)}</div>${cmpImg(h.right.kid, "cmp-land-kid r")}</div>`;
+  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
+  if(document.body.classList.contains("loaded")) go();
+  else new MutationObserver((m, o)=>{ if(document.body.classList.contains("loaded")){ o.disconnect(); go(); } })
+         .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+

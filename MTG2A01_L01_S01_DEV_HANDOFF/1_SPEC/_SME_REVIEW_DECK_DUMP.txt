@@ -1,0 +1,285 @@
+size 12191675 6858000
+
+===== SLIDE 1 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;84;p1 @(209020,2377440,10728600,985200) :: MTG2A01_L01_S01  | Page-by-page review · 33 pages
+
+===== SLIDE 2 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;89;p2 @(640080,457200,10911535,822960) :: Overall recommendations & open questions
+- [TEXT_BOX (17)] Google Shape;90;p2 @(822960,1463040,10545775,4937760) :: • ﻿{"overview": "किसके संतरे ज़्यादा? — G2 comparing numbers 1-99 with < and >. Story (Rani 43 vs Mohan 47) -> ten-orange baskets (dahai/ikai) -> tens first, then ones -> 27 vs 72 misconception beat -> symbol as a mouth opening toward the bigger number -> read left to right. Guided 6 / Practice 10 (fill symbol, order, sort around 50/30, between 47 and 59, true statement). Fixed in self-review: landing title hidden by hero image (now a 3-tile strip). Open for SME: (1) skill-code clash - kit map says MTG2A01_L01_S01 = counting 51-99; (2) VO not generated (no Gemini key) - all 88 lines are written; (3) characters are simple vector art; (4) the connect-in-increasing-order grid game needs a new engine mechanic (spec in README)."}
+
+===== SLIDE 3 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;95;p3 @(365760,137160,7680960,548640) :: Page 1 · 01_landing.png
+- [PICTURE (13)] Google Shape;96;p3 @(50052,5910599,1692876,947399) IMG=image.png (2046, 1145) blob=1113106 :: 
+- [PICTURE (13)] Google Shape;97;p3 @(685775,569675,8764227,4932501) IMG=image.png (1672, 941) blob=1474840 :: 
+
+===== SLIDE 4 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;102;p4 @(365760,137160,7680960,548640) :: Page 2 · 02_STORY_SCENE.png
+- [PICTURE (13)] Google Shape;103;p4 @(8,5858918,1670073,934649) IMG=image.png (2046, 1145) blob=320251 :: 
+- [PICTURE (13)] Google Shape;104;p4 @(152400,838200,5536126,3115724) IMG=image.png (1672, 941) blob=1533602 :: 
+- [TABLE (19)] Google Shape;105;p4 @(5803125,357900,3000000,3000000) :: 
+   ROW: Recommendations ||  || 
+   ROW: Step || Voice-over  || Visual / Animation
+   ROW: 1 || “आरू और परी ब्लॉक्स से घर बना रहे हैं।  || Reveal both children and their trays.“
+   ROW: 2 || आइए देखें—किसके पास ज़्यादा ब्लॉक्स हैं! || ”Highlight each tray in turn. 
+   ROW: 3 || एक पट्टी में दस ब्लॉक्स हैं। यानी एक दहाई।” || Enlarge one rod; highlight its ten blocks in sequence. 
+
+   ROW: 4 || “आरू के पास तीन दहाई और चार इकाई—चौंतीस ब्लॉक्स हैं।” || Highlight his rods, then loose blocks. Reveal 34. 
+   ROW: 5 || परी के पास दो दहाई और छह इकाई—छब्बीस ब्लॉक्स हैं।”.  || Highlight her rods, then loose blocks. Reveal 26
+   ROW: Idle (7s) ||  || 
+- [TEXT_BOX (17)] Google Shape;106;p4 @(365750,495825,4132200,284400) :: Write the instructional text here 
+- [TEXT_BOX (17)] Google Shape;107;p4 @(1670075,6109825,3389400,572700) :: *Que Explan - Question explanation  | *CR - Correct Response | *WR - Wrong attempt
+
+===== SLIDE 5 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;112;p5 @(365760,137160,7680960,548640) :: Page 3 · 03_MEET_COMPARE.png
+- [PICTURE (13)] Google Shape;113;p5 @(-80547,6293946,876425,490475) IMG=image.png (2046, 1145) blob=260172 :: 
+- [TABLE (19)] Google Shape;114;p5 @(4755825,137150,3000000,3000000) :: 
+   ROW: Recommendations: in the image: remove names; only keep the number icon(numerical 34 and 26 as headers) ||  || 
+   ROW: Step || Voice-over  || Visual / Animation
+   ROW: 1 || पहले दहाई देखिए।” || Fade the loose blocks slightly; keep rods bright. 
+
+   ROW: 2 || तीन दहाई, दो दहाई से ज़्यादा हैं।”  || Align two matching pairs of rods. Highlight Aaru’s extra rod. 
+   ROW: 3 || “इसलिए चौंतीस, छब्बीस से बड़ा है।”  || Restore all blocks. Highlight 34 and 26. 
+   ROW: 4 || “अब बड़ी संख्या पर टैप कीजिए।”  || Remove highlights; activate both number buttons. 
+   ROW: 5 || Correct: “ chime and confetti; no VO || 34 glows  and soft chime. 
+   ROW: 6 || Incorrect: “दहाई देखिए। फिर से चुनिए।”  || 26 wiggles; highlight the rods for another attempt. 
+   ROW: idle screen 10s || बड़ी संख्या pr टैप कीजिए।”  || Both number buttons pulse gently together, without revealing the answer. Reset the idle timer after any tap. An inactivity nudge does not count as an incorrect attempt.
+
+- [PICTURE (13)] Google Shape;115;p5 @(152400,838200,4451026,2506532) IMG=image.png (1671, 941) blob=1595273 :: 
+- [PICTURE (13)] Google Shape;116;p5 @(152400,3497132,4451027,2505034) IMG=image.png (1672, 941) blob=1511023 :: 
+
+===== SLIDE 6 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;121;p6 @(365760,137160,7680960,548640) :: Page 4 · 04_STORY_SCENE.png
+- [PICTURE (13)] Google Shape;122;p6 @(60955,6345720,800226,447850) IMG=image.png (2046, 1145) blob=356714 :: 
+- [TABLE (19)] Google Shape;123;p6 @(6264625,346925,3000000,3000000) :: 
+   ROW: Recommendations ||  || 
+   ROW: Step || VO || Animation
+   ROW: 1 || “अब चौंतीस और अड़तीस को देखिए।” || Reveal both block groups and their numbers.
+   ROW: 2 || “दोनों में तीन-तीन दहाई हैं।” || Highlight the three rods on each side together.
+   ROW: 3 || “दहाई बराबर हैं, तो इकाई देखिए।” || Fade the rods slightly; highlight the loose blocks and digits 4 and 8.
+   ROW: 4 || “आठ इकाई, चार इकाई से ज़्यादा हैं।” || Align four matching pairs of loose blocks. Glow the four extra blocks on the right.
+   ROW: 5 || “इसलिए अड़तीस, चौंतीस से बड़ा है।” || Highlight 38 and its full block group. Enable Next.
+   ROW: Idle 7s ||  || Idle for 7 seconds after completion: Pulse the Next arrow. 
+   ROW: … ||  || 
+- [PICTURE (13)] Google Shape;124;p6 @(152400,838200,5959826,3356192) IMG=image.png (1671, 941) blob=1619897 :: 
+
+===== SLIDE 7 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;129;p7 @(365760,137160,7680960,548640) :: Page 5 · 05_STORY_SCENE.png
+- [PICTURE (13)] Google Shape;130;p7 @(3,5933822,1263952,707375) IMG=image.png (2046, 1145) blob=397722 :: 
+- [TABLE (19)] Google Shape;131;p7 @(5340400,137100,3000000,3000000) :: 
+   ROW: Recommendations ||  || 
+   ROW: Step || VO || Animation
+   ROW: 1 || “अड़तीस, चौंतीस से बड़ा है।” || Move 38 and its blocks to the left, 34 and its blocks to the right. Fade the blocks; enlarge the numbers.
+   ROW: 2 || “इसे लिखने के लिए यह चिन्ह लगाते हैं।” || Reveal > between them: 38 > 34.
+   ROW: 3 || “चिन्ह का खुला हिस्सा बड़ी संख्या की ओर है।” || Trace the two arms of >; highlight its open side facing 38.
+   ROW: 4 || “इसे hum padhte hain—अड़तीस, चौंतीस से बड़ा है।” || Highlight 38 → > → 34 in sync with the VO. Enable Next.
+- [PICTURE (13)] Google Shape;132;p7 @(152400,838200,5187999,2919801) IMG=image.png (1672, 941) blob=1600431 :: 
+
+===== SLIDE 8 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;137;p8 @(365760,137160,7680960,548640) :: Page 6 · 06_STORY_SCENE.png
+- [PICTURE (13)] Google Shape;138;p8 @(2,5885973,1427249,798749) IMG=image.png (2046, 1145) blob=264435 :: 
+- [TABLE (19)] Google Shape;139;p8 @(5340400,137100,3000000,3000000) :: 
+   ROW: Recommendations ||  || 
+   ROW: Step || VO || Visual / Animation
+   ROW: 1 || “परी के पास आरू से adhik ब्लॉक्स हैं।” || दोनों अपनी trays के साथ दिखें। परी की tray हल्की highlight हो।
+   ROW: 2 || “अब दोनों अपने-अपने ब्लॉक्स से घर बनाएँगे।” || आरू और परी ब्लॉक्स जोड़कर घर बनाने लगें।
+   ROW: 3 || “आइए, अब कुछ और संख्याओं की तुलना करें!” || दोनों मुस्कुराएँ। Next arrow active हो; tap करने पर guided practice का पहला सवाल खुले।
+- [PICTURE (13)] Google Shape;140;p8 @(152400,838200,5035600,2834031) IMG=image.png (1672, 941) blob=1733588 :: 
+
+===== SLIDE 9 layout=BLANK
+- [PICTURE (13)] Google Shape;145;h71ddf95343457c02_0_44 @(152400,152400,3920748,2206600) IMG=image.png (1672, 941) blob=1400236 :: 
+- [TABLE (19)] Google Shape;146;h71ddf95343457c02_0_44 @(4294325,281600,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “बड़ी संख्या पर टैप कीजिए।” || Reveal both cards together. Keep them equally prominent; activate after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! बयालीस बड़ी संख्या है।” || 42’s card glows with a tick and soft chime. Enable Next.
+   ROW: 3 || Correct — Explanatory VO (alternative) || “शाबाश! चार दहाई, तीन दहाई से ज़्यादा हैं। इसलिए बयालीस बड़ा है।” || Highlight the four rods under 42, then the three rods under 35. Finish with a tick and chime; enable Next.
+   ROW: 4 || Wrong attempt 1 — Hint || “दहाई की पट्टियाँ देखिए। किसमें ज़्यादा दहाई हैं?” || 35’s card wiggles with a soft error sound. Then highlight both sets of ten-rods equally; fade the unit blocks slightly. Keep both cards active without marking the answer.
+   ROW: 5 || Wrong attempt 2 — Show answer || “चार दहाई, तीन दहाई से ज़्यादा हैं। बयालीस बड़ी संख्या है। उस पर टैप कीजिए।” || Highlight the four rods under 42, then outline its whole card. Disable 35. After the child taps 42, show tick and chime; enable Next.
+   ROW: 6 || 7 seconds idle || No VO. || Pulse both active cards gently. After the second wrong attempt, pulse only 42’s card. Don’t count inactivity as a wrong attempt.
+   ROW: … ||  ||  || 
+
+===== SLIDE 10 layout=BLANK
+- [PICTURE (13)] Google Shape;151;h71ddf95343457c02_0_1 @(152400,152400,4201552,2364625) IMG=image.png (1672, 941) blob=1409948 :: 
+- [TABLE (19)] Google Shape;152;h71ddf95343457c02_0_1 @(4294325,281600,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “बड़ी संख्या पर टैप कीजिए।” || Reveal 38 and 52 together. Keep both equally prominent; activate after the VO.
+   ROW: 2 || Correct: 52 || “शाबाश! बावन बड़ी संख्या है।” || 52 glows and soft chime. Enable Next.
+   ROW: 3 || Wrong attempt 1 || “एक बार फिर देखिए। बड़ी संख्या चुनिए।” || 38 wiggles with a soft error sound. Keep both cards active.
+   ROW: 4 || Wrong attempt 2 || “पहले दहाई देखिए। किसमें ज़्यादा दहाई हैं?” || Highlight the tens digits 3 and 5. Keep both cards active.
+   ROW: 5 || Wrong attempt 3 || “पाँच दहाई, तीन दहाई से ज़्यादा हैं। बावन बड़ी संख्या है। उस पर टैप कीजिए।” || Highlight 5, then outline the full 52 card. Disable 38. After the child taps 52, show tick and chime; enable Next.
+   ROW: 6 || 7s idle || No VO. || Pulse both active cards gently. Don’t reveal the answer or count inactivity as a wrong attempt.
+   ROW: … ||  ||  || 
+
+===== SLIDE 11 layout=BLANK
+- [TABLE (19)] Google Shape;157;p20 @(4294325,281600,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “बड़ी संख्या पर टैप कीजिए।” || Reveal both cards together. Keep them equally prominent; activate after the VO.
+   ROW: 2 || Correct: 64 || “शाबाश! चौंसठ बड़ी संख्या है।”  || 64 glows with a tick and soft chime. Enable Next.
+   ROW: 4 || Wrong attempt 1 || “दोनों में छह दहाई हैं। अब इकाई देखकर चुनिए।” || Highlight both 6s during the first sentence. Shift the highlight to 4 and 1 during the second. Keep both cards active.
+   ROW: 5 || Wrong attempt 2 || “चार इकाई, एक इकाई से ज़्यादा हैं। चौंसठ बड़ी संख्या है। उस पर टैप कीजिए।” || Highlight 4, then outline the full 64 card. Disable 61. After the child taps 64, show the tick and chime; enable Next.
+   ROW: 6 || First 7s idle — tapping tutorial || No VO. || On this first question only, a ghost hand demonstrates tapping 64. The demonstration does not submit the answer.
+   ROW: … || Later 7s idle — here and in subsequent questions || No VO. || Pulse both active cards gently without revealing the answer. Inactivity does not count as a wrong attempt.
+- [PICTURE (13)] Google Shape;158;p20 @(0,823292,4375624,2462599) IMG=image.png (1672, 941) blob=1266622 :: 
+  NOTES: first wrong attempt mein second wrong attempt ka hint aana hai. remove WA3
+
+===== SLIDE 12 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;163;p21 @(365760,137160,7680960,548640) :: Page 19 · 19_PATTERN_BUILD.png
+- [PICTURE (13)] Google Shape;164;p21 @(256900,731525,3674048,2056151) IMG=image.png (2046, 1145) blob=118083 :: 
+- [TABLE (19)] Google Shape;165;p21 @(4120225,230375,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “सही चिन्ह चुनिए।” || Reveal 64 □ 61 and both symbol buttons together. Activate the options after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! चौंसठ, इकसठ से बड़ी संख्या है।” || Move > into the blank to form 64 > 61. Show a green glow and play a soft chime. Highlight the expression in sync with the VO, then enable Next.
+   ROW: 3 || Correct — Explanatory VO (alternative) || “शाबाश! दोनों में छह दहाई हैं। चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।” || Move > into the blank. Highlight both 6s, followed by 4 and 1, in sync with the VO. Finish with a green glow around 64 > 61 and enable Next.
+   ROW: 4 || Wrong attempt 1 || चिन्ह का मुँह बड़ी संख्या की ओर खुलता है। अब फिर से चुनिए।”
+ || The incorrect symbol enters the blank, wiggles with a soft error sound, then returns to its button. Briefly highlight the open sides of both symbols equally, without revealing the correct answer. Reactivate both options 
+
+   ROW: 5 || Wrong attempt 2 — Hint pop-up || “दोनों की दहाई देखिए। दहाई बराबर हैं। अब इकाई देखकर बड़ी संख्या पहचानिए।” || Dim the main screen and open a hint pop-up. Show 64 on the left and 61 on the right, each with separate दहाई–इकाई columns. Under 64, show 6 vertical ten-cell rods and 4 unit blocks. Under 61, show 6 vertical ten-cell rods and 1 unit block. Highlight both sets of rods together, then both sets of unit blocks. Keep matching blocks aligned. Do not highlight the correct number or show the symbol.
+   ROW: 6 || Return from hint || “अब सही चिन्ह चुनिए।” || Enable the return arrow after the hint finishes. On tap, close the pop-up and restore 64 □ 61, with both symbol buttons active.
+   ROW: … || Wrong attempt 3 — Show answer || चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिन्ह आएगा।” || Highlight 64 and automatically place > in the blank. Highlight the symbol’s open side facing 64. Disable both options and enable Next after the explanation.
+   ROW:  || 7 seconds idle || No VO. || Gently pulse both active symbol buttons. In the hint pop-up, pulse the return arrow once it is active. Do not count inactivity as a wrong attempt.
+
+===== SLIDE 13 layout=BLANK
+- [PICTURE (13)] Google Shape;170;p25 @(-418775,292475,4247302,2376951) IMG=image.png (2046, 1145) blob=109142 :: 
+- [TABLE (19)] Google Shape;171;p25 @(3891550,292475,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “सही चिन्ह चुनिए।” || Reveal 76 □ 67 and both symbol buttons together. Activate after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।”  || Move > into the blank. Show green glow and soft chime. Highlight the expression with the VO; enable Next.
+   ROW: 3 || Wrong attempt 1 || चिन्ह का मुँह बड़ी संख्या की ओर खुलता है। अब फिर से चुनिए।”
+ || The incorrect symbol enters the blank, wiggles with a soft error sound, then returns to its button. Briefly highlight the open sides of both symbols equally, without revealing the correct answer. Reactivate both options 
+
+   ROW: 4 || Wrong attempt 2 — Hint pop-up || “दोनों की दहाई देखिए। दहाई की तुलना करके बड़ी संख्या पहचानिए।” || Dim the main screen; open a pop-up. Show 76 on the left: 7 ten-rods, 6 unit blocks; 67 on the right: 6 ten-rods, 7 unit blocks, in separate दहाई–इकाई columns. Highlight both sets of rods together. Keep blocks aligned and equally sized. Don’t highlight the larger number or show the symbol.
+   ROW: 5 || Return from hint || “अब सही चिन्ह चुनिए।” || Enable the return arrow after the hint finishes. On tap, close the pop-up and restore 76 □ 67, with both options active.
+   ROW: … || Wrong attempt 3 — Show answer || “छिहत्तर, सड़सठ से बड़ी  है। इसलिए यह चिन्ह आएगा।” || Highlight 76 and automatically place > in the blank. Highlight its open side facing 76. Disable both options; enable Next after the explanation.
+   ROW:  || 7 seconds idle || No VO. || Gently pulse both active symbol buttons. In the hint pop-up, pulse the return arrow once active. Don’t count inactivity as a wrong attempt.
+
+===== SLIDE 14 layout=BLANK
+- [PICTURE (13)] Google Shape;176;p22 @(115374,176351,3776174,2113292) IMG=image.png (2046, 1145) blob=108908 :: 
+- [TABLE (19)] Google Shape;177;p22 @(3891550,292475,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “सही चिन्ह चुनिए।” || Reveal 29 □ 41 and both symbol buttons together. Activate after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! उनतीस, इकतालीस ससे छोटी संख्या है।” || Move < into the blank: 29 < 41. Show green glow and soft chime. Highlight the expression with the VO; enable Next.
+   ROW: 3 || Wrong attempt 1 || चिन्ह का मुँह बड़ी संख्या की ओर खुलता है। अब फिर से चुनिए।”
+ || The incorrect symbol enters the blank, wiggles with a soft error sound, then returns to its button. Briefly highlight the open sides of both symbols equally, without revealing the correct answer. Reactivate both options 
+
+   ROW: 5 || Wrong attempt 2 — Hint pop-up || “दोनों की दहाई देखिए। दहाई की तुलना करके बड़ी संख्या पहचानिए।” || Dim the main screen; open a pop-up. Show 29 on the left: 2 ten-rods, 9 unit blocks; 41 on the right: 4 ten-rods, 1 unit block, in separate दहाई–इकाई columns. Highlight both sets of rods together. Keep blocks aligned and equally sized. Don’t highlight the larger number or show the symbol.
+   ROW: 6 || Return from hint || “अब सही चिन्ह चुनिए।” || Enable the return arrow after the hint finishes. On tap, close the pop-up and restore 29 □ 41, with both options active.
+   ROW: … || Wrong attempt 3 — Show answer || “उनतीस, इकतालीस से छोटा है। इसलिए यह चिन्ह आएगा।” || Highlight 41, the larger number, and automatically place < in the blank. Highlight its open side facing 41. Disable both options; enable Next after the explanation.
+   ROW:  || 7 seconds idle || No VO. || Gently pulse both active symbol buttons. In the hint pop-up, pulse the return arrow once active. Don’t count inactivity as a wrong attempt.
+
+===== SLIDE 15 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;182;p26 @(365754,137154,4338000,173700) :: Page 24 · 24_STORY_QUESTION.png
+- [PICTURE (13)] Google Shape;183;p26 @(104475,1158650,3749924,2098599) IMG=image.png (2046, 1145) blob=136887 :: 
+- [TABLE (19)] Google Shape;184;p26 @(3902425,103488,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “कौन-सी संख्या (इकतालीस) 41 से छोटी है?  || Reveal all three cards together; activate after the VO. Show 41 above the options as a reference.
+   ROW: 2 || Correct — Short VO || “शाबाश! उनतालीस, इकतालीस से छोटी है।” || 39 glows and soft chime. Enable Next.
+   ROW: 3 || Wrong attempt 1 || “एक बार फिर देखिए।  || Selected card wiggles with a soft error sound. Keep all options active.
+   ROW: 4 || Wrong attempt 2 — Hint pop-up || “इकतालीस में चार दहाई और एक इकाई है। इससे छोटी संख्या देखकर चुनिए।” || On the same screen, highlight 41, then 4 during “चार दहाई” and 1 during “एक इकाई।” Keep all answer options active without highlighting the correct answer. No blocks or pop-up. 
+
+   ROW: 5 || Return from hint || “अब इकतालीस से छोटी संख्या चुनिए।” || Enable the return arrow after the hint. On tap, restore the question with all three cards active.
+   ROW: … || Wrong attempt 3 — Show answer || “उनतालीस, इकतालीस से छोटी है।  || Outline 39 and disable 43 and 50. After the child taps 39, show tick and chime; enable Next.
+   ROW:  || 7 seconds idle || No VO. || Pulse all active answer cards gently. In the hint pop-up, pulse the return arrow once active. Don’t count inactivity as a wrong attempt.
+- [PICTURE (13)] Google Shape;185;p26 @(1523563,1572652,911750,466801) IMG=image.png (1752, 897) blob=973875 :: 
+
+===== SLIDE 16 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;190;p29 @(365760,137160,7680960,548640) :: Page 27 · 27_STORY_QUESTION.png
+- [PICTURE (13)] Google Shape;191;p29 @(365750,731525,3346049,1872576) IMG=image.png (2046, 1145) blob=135804 :: 
+- [TABLE (19)] Google Shape;192;p29 @(3902425,103488,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || उनचास किस संख्या से छोटी है? उस संख्या पर टैप कीजिए।
+ || Reveal all three cards together; activate after the VO. Show 49 above the options as a reference.
+   ROW: 2 || Correct — Short VO || “शाबाश! इक्यावन, उनचास से बड़ी संख्या है।।” || 51 glows and soft chime. Enable Next.
+   ROW: 3 || Correct — Explanatory VO (alternative) || “शाबाश! पाँच दहाई, चार दहाई से ज़्यादा हैं। इसलिए इक्यावन, उनचास से बड़ा है।” || Highlight 51, then reference number 49, with the VO. Finish with green glow and chime; enable Next.
+   ROW: 4 || Wrong attempt 1 || फिर से कोशिश कीजिए।  || Selected card wiggles with a soft error sound. Keep all options active.
+   ROW: 5 || Wrong attempt 2 — Hint pop-up || उनचास में चार दहाई और नौ इकाई हैं। इससे बड़ी संख्या देखकर चुनिए।” || On the same screen, highlight 49, then 4 during “चार दहाई” and 9 during “नौ इकाई।” Keep all answer options active without highlighting the correct answer. No blocks or pop-up. 
+   ROW: 6 || Return from hint || “अब उनचास से बड़ी संख्या चुनिए।” || Enable the return arrow after the hint. On tap, restore the question with all three cards active.
+   ROW: … || Wrong attempt 3 — Show answer || “इक्यावन, उनचास से बड़ी है। || Highlight 51 and disable 47 and 39. After the child taps 51, show tick and chime; enable Next.
+   ROW:  || 7 seconds idle || No VO. || Pulse all active answer cards gently. In the hint pop-up, pulse the return arrow once active. Don’t count inactivity as a wrong attempt.
+- [PICTURE (13)] Google Shape;193;p29 @(1542187,1098901,993174,496576) IMG=image.png (1774, 887) blob=1009001 :: 
+
+===== SLIDE 17 layout=BLANK
+- [PICTURE (13)] Google Shape;198;p32 @(365755,731522,3510777,1964751) IMG=image.png (2046, 1145) blob=159596 :: 
+- [TABLE (19)] Google Shape;199;p32 @(3902425,103488,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || ““किस संख्या वाक्य में तुलना सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।”
+ || Reveal both cards together; keep them equally prominent. Activate after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! पैंतालीस, चौवन से छोटा है।” || 45 < 54 glows with a tick and soft chime. Highlight 45, then <, then 54 with the VO. Enable Next.
+   ROW: 3 || Wrong attempt 1— Hint || चिन्ह का मुँह बड़ी संख्या की ओर खुलता है। ध्यान से देखकर सही कार्ड चुनिए।” || दोनों cards में चिन्ह के खुले हिस्से को एक साथ, समान रूप से highlight करें। फिर दोनों cards के 45 और 54 हल्के pulse हों, ताकि बच्चा जाँचे कि खुला हिस्सा किस संख्या की ओर है। किसी संख्या को बड़ा बताकर या किसी card को सही बताकर highlight न करें। दोनों cards active रहें। 
+
+   ROW: 4 || Wrong attempt 2 — Show answer || “चार दहाई, पाँच दहाई से कम हैं। इसलिए पैंतालीस, चौवन से छोटा है।  || In 45 < 54, highlight 4 and 5, then <. Outline the whole correct card and disable the wrong card. After the child taps, show tick and chime; enable Next.
+   ROW: … || 7 seconds idle || No VO. || Pulse both active cards gently without revealing the answer. After the third wrong attempt, pulse only the active correct card. Don’t count inactivity as a wrong attempt.
+   ROW:  ||  ||  || 
+
+===== SLIDE 18 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;204;p23 @(365760,137160,7680960,548640) :: Page 21 · 21_SORT_GENDER.png
+- [PICTURE (13)] Google Shape;205;p23 @(115375,731525,3735101,2090301) IMG=image.png (2046, 1145) blob=131453 :: 
+- [TABLE (19)] Google Shape;206;p23 @(3902425,103488,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “हर संख्या को खींचकर सही डिब्बे में रखिए—पचास से बड़ी या पचास से छोटी।” || Reveal both labelled boxes, then all six number cards. Highlight each box as its label is spoken. Activate cards after the VO. Keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! सही जगह रखा।” || Card snaps into the box with a soft chime and brief green glow. Lock the placed card; keep remaining cards active.
+   ROW: 3 || Correct — Explanatory VO (alternative) || Example: “शाबाश! उनचास, पचास से छोटा है।” || Card snaps into the correct box. Highlight its number and the box label with the VO. Use the selected number’s comparison.
+   ROW: 4 || Wrong attempt 1 || “फिर से कोशिश कीजिए।”  || Card wiggles with a soft error sound and returns to its original position.
+   ROW: 5 || Wrong attempt 2 — Hint || “ध्यान से देखिए। यह संख्या 50 से बड़ी है या छोटी?”  || Enlarge the selected card beside 50. Highlight both tens digits equally. Keep both boxes neutral; don’t reveal the destination. Return the card for another attempt.
+   ROW: 6 || Wrong attempt 3 — Show answer || Example: “उनचास, पचास से छोटा है। इसे इस डिब्बे में रखिए।” || Highlight the correct box and pulse the selected card. Allow that card to enter only the correct box. After the child places it, play a chime and lock it.
+   ROW: … || All cards sorted || “शाबाश! आपने सभी संख्याएँ सही जगह रखीं।” || Both completed boxes glow briefly. Enable Next.
+   ROW:  || 7 seconds idle || No VO. || Pulse the remaining cards gently. After a third wrong attempt, pulse the selected card and its highlighted destination. Don’t count inactivity as a wrong attempt.
+- [TEXT_BOX (17)] Google Shape;207;p23 @(185075,3746325,3000000,1870800) :: For 55’s -attempt hint:“दहाई बराबर हैं। अब इकाई देखकर तुलना कीजिए।”Highlight both 5s in the tens place, then the ones digits 5 and 0, without marking a box. | Track wrong attempts separately for each number. A drop outside both boxes simply returns the card and does not count as an error.
+
+===== SLIDE 19 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;212;p28 @(365760,137160,7680960,548640) :: Page 26 · 26_SORT_GENDER.png
+- [PICTURE (13)] Google Shape;213;p28 @(104475,685800,3622274,2027151) IMG=image.png (2046, 1145) blob=129684 :: 
+- [TABLE (19)] Google Shape;214;p28 @(3826225,67563,3000000,3000000) :: 
+   ROW: Recommendations ||  ||  || 
+   ROW: Step || Stage || VO || Visual / Animation
+   ROW: 1 || Question || “हर संख्या को खींचकर सही डिब्बे में रखिए—तीस से बड़ी या तीस से छोटी।” || Reveal both boxes, then all six cards. Highlight each box as its label is spoken. Activate cards after the VO; keep Next disabled.
+   ROW: 2 || Correct — Short VO || “शाबाश! सही जगह रखा।” || Card snaps into the box with a soft chime and brief green glow. Lock it; keep remaining cards active.
+   ROW: 3 || Correct — Explanatory VO (alternative) || Example: “शाबाश! अट्ठाईस, तीस से छोटा है।” || Card snaps into the correct box. Highlight the number and box label with the VO. Use the selected number’s comparison.
+   ROW: 4 || Wrong attempt 1 || फिर से कोशिश कीजिए।”  || Card wiggles with a soft error sound and returns to its original position.
+   ROW: 5 || Wrong attempt 2 — Hint || ““ध्यान से देखिए। यह संख्या 30 से बड़ी है या छोटी?”  || Enlarge the selected card beside 30. Highlight both tens digits equally. Keep both boxes neutral; don’t reveal the destination. Return the card for another attempt.
+   ROW: 6 || Wrong attempt 3 — Show answer || Example: “अट्ठाईस, तीस से छोटा है। इसे इस डिब्बे में रखिए।” || Highlight the correct box and pulse the selected card. Allow that card to enter only the correct box. After placement, play a chime and lock it.
+   ROW: … || All cards sorted || “शाबाश! आपने सभी संख्याएँ सही जगह रखीं।” || Both completed boxes glow briefly. Enable Next.
+   ROW:  || 7 seconds idle || No VO. || Pulse remaining cards gently. After a third wrong attempt, pulse only the selected card and its highlighted destination. Don’t count inactivity as a wrong attempt.
+
+===== SLIDE 20 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;219;p27 @(365760,137160,7680900,307800) :: Page 25 · GAME
+- [TABLE (19)] Google Shape;220;p27 @(199863,544275,3000000,3000000) :: 
+   ROW: Screen / Stage || Visual and behaviour
+   ROW: 1. Character selection || Show three playful space creatures with their spaceships against a 2D dark-blue space background. The child taps one character. Highlight the selection and activate “शुरू करें”.
+   ROW: 2. Race begins || Show all three creatures near the bottom of the screen, in separate vertical lanes. Clearly mark the selected character with a coloured outline. The other two act as race companions. All ships face upward.
+   ROW: 3. Symbol controls || Place a fixed control panel below the creatures, containing two large tappable buttons: <** and **>. These controls remain in the same position throughout gameplay.
+   ROW: 4. Upward movement || The creatures fly vertically upward. Scroll stars, planets and small asteroids downward to create movement. Keep the creatures within the lower part of the screen so the upcoming blocker remains visible above them.
+   ROW: 5. Asteroid blocker appears || Bring a cluster of three large asteroids into view, blocking the route across the lanes. Arrange them left to right: number asteroid · empty symbol asteroid · number asteroid. Example: 64 □ 61. Stop all three creatures at a safe distance below it.
+   ROW: 6. Child answers || Activate the symbol buttons once the blocker settles. On tap, the chosen symbol moves from the control panel into the middle asteroid. Read the comparison left to right, even though the race moves upward.
+   ROW: 7. Blocker clears || Only a correct symbol clears the blocker. The asteroids crack, break into small pieces and drift away. The creatures resume upward flight. After a short travel sequence, the next blocker appears with a new number pair.
+   ROW: 8. Finish || After the fifth blocker, reveal the space station above. The selected character leads the arrival, followed by the companions. Show a star celebration, applause and “फिर से खेलें”.
+- [TEXT_BOX (17)] Google Shape;221;p27 @(365750,5094525,6090600,1399800) :: Opening VO | “अपने साथी को चुनिए।” | After the race begins: | “अंतरिक्ष स्टेशन तक पहुँचिए! सही चिन्ह चुनकर रास्ता खोलिए।”
+
+===== SLIDE 21 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;226;h267c5e5bf35f65d_0_13 @(3243950,213875,5912100,1440600) :: FEEDBACK: | गेम में हर गलत प्रयास पर सिर्फ error sound आएगा। पत्थरों की रुकावट बनी रहेगी और दोनों चिन्ह active रहेंगे, ताकि बच्चा फिर कोशिश कर सके। | तीसरे गलत प्रयास पर भी यही होगा—कोई hint, VO या hand gesture नहीं आएगा। सही चिन्ह चुनने पर ही रास्ता खुलेगा और पात्र आगे बढ़ेंगे।
+- [TABLE (19)] Google Shape;227;h267c5e5bf35f65d_0_13 @(152400,152400,3000000,3000000) :: 
+   ROW: Blocker || Number pair || Correct comparison
+   ROW: 1 || 24 □ 42 || 24 < 42
+   ROW: 2 || 64 □ 61 || 64 > 61
+   ROW: 3 || 76 □ 67 || 76 > 67
+   ROW: 4 || 29 □ 41 || 29 < 41
+   ROW: 5 || 58 □ 53 || 58 > 53
+- [TEXT_BOX (17)] Google Shape;228;h267c5e5bf35f65d_0_13 @(512850,3191925,9775500,2046600) :: 
+- [TEXT_BOX (17)] Google Shape;229;h267c5e5bf35f65d_0_13 @(175375,2898025,10689900,3189600) :: Development rules | Keep numbers and the blank large, clear and unobstructed. Use the same left-to-right arrangement for every blocker. | All three creatures stop at each blocker. Companions must not cross it independently or finish before the child. | Reset the wrong-attempt count for each new blocker. Wrong answers do not restart the race or remove progress. | Accept only one tap at a time. Pause input during symbol movement, feedback and asteroid-breaking animations. | Use a small five-step progress indicator, filling one step after each cleared blocker. | Keep background movement gentle and decorative objects away from the question and controls. | Play soft space music continuously, with a sound toggle. Keep VO clearly audible above the music. | Finish VO:“वाह! आप अंतरिक्ष स्टेशन पहुँच गए!”
+
+===== SLIDE 22 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;234;h267c5e5bf35f65d_1_10 @(0,0,8317800,615600) :: यह 2D mood board background, character selection, vertical flight, asteroid blocker, रास्ता खुलने और finish celebration का visual reference दिखाता है। 
+- [PICTURE (13)] Google Shape;235;h267c5e5bf35f65d_1_10 @(152400,983700,8582849,5721900) IMG=image.png (1536, 1024) blob=1855720 :: 
+
+===== SLIDE 23 layout=BLANK
+- [TEXT_BOX (17)] Google Shape;240;p35 @(365760,137160,7680960,548640) :: Page 33 · 33_CELEBRATION.png
+- [PICTURE (13)] Google Shape;241;p35 @(365760,731520,7680960,4298571) IMG=image.png (2046, 1145) blob=1628363 :: 
+- [TEXT_BOX (17)] Google Shape;242;p35 @(8229600,731520,3596335,5760720) :: Recommendations | • —

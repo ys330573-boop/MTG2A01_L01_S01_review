@@ -1,0 +1,1424 @@
+{
+  "version": "0.1",
+  "skill_code": "MTG2A01_L01_S01",
+  "lo_code": "MTG2A01_L01",
+  "grade": "G2",
+  "attribute": "A01",
+  "skill_type": "CORE",
+  "part_label": "",
+  "theme": "toybox",
+  "landing_hero": {
+    "kind": "concept_strip",
+    "title_first": true,
+    "cells": [
+      {
+        "type": "image",
+        "src": "assets/Images/hero_tens.png",
+        "label": "दहाई"
+      },
+      {
+        "type": "image",
+        "src": "assets/Images/hero_mouth.png",
+        "label": "चिह्न"
+      },
+      {
+        "type": "image",
+        "src": "assets/Images/hero_one.png",
+        "label": "इकाई"
+      }
+    ]
+  },
+  "title": {
+    "hi": "किसके संतरे ज़्यादा?",
+    "en": "Comparing groups and numbers (1-99) using < and >"
+  },
+  "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
+  "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
+  "number_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "dt_fallback": null,
+  "phase_distribution": {
+    "tutorial": 15,
+    "guided": 6,
+    "practice": 11
+  },
+  "scaffold_rules": {
+    "nudge_timeout_ms": {
+      "guided": 5000,
+      "independent": 8000
+    },
+    "max_attempts": 3
+  },
+  "signals_expected": [
+    "slide_entered",
+    "slide_completed",
+    "scene_tap_first_try",
+    "pattern_extend_correct",
+    "gender_sort_correct",
+    "story_question_first_try",
+    "answer_wrong",
+    "lesson_completed",
+    "mastery_score"
+  ],
+  "_emoji_fallback": {
+    "obj_orange": "🍊",
+    "hero_tens": "🍊",
+    "hero_mouth": "🍊",
+    "hero_one": "🍊",
+    "sc_orchard": "🍊",
+    "sc_loose": "🍊",
+    "sc_bundled": "🍊",
+    "sc_chart": "🍊",
+    "sc_tens_first": "🍊",
+    "sc_ones_next": "🍊",
+    "sc_27_72": "🍊",
+    "sc_symbol_gt": "🍊",
+    "sc_symbol_lt": "🍊",
+    "sc_read_lr": "🍊",
+    "sc_story_end": "🍊",
+    "tis_35_53": "🍊",
+    "tis_64_61": "🍊",
+    "tis_45_54": "🍊"
+  },
+  "slides": [
+    {
+      "id": "T01",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "रानी और मोहन ने बाग़ से संतरे तोड़े। दोनों कहते हैं — मेरे संतरे ज़्यादा हैं!",
+      "audio": {
+        "narration": "vo_t01"
+      },
+      "data": {
+        "image_id": "sc_orchard",
+        "alt_hi": "रानी और मोहन ने बाग़ से संतरे तोड़े। दोनों कहते हैं — मेरे संतरे ज़्यादा हैं!",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T02",
+      "phase": "tutorial",
+      "eis": "enactive",
+      "type": "MEET_COMPARE",
+      "prompt_hi": "पहले थोड़े संतरों से समझते हैं। ऊपर रानी के संतरे, नीचे मोहन के।",
+      "audio": {
+        "count_intro": "vo_t02_count",
+        "explain": "vo_t02_explain"
+      },
+      "data": {
+        "auto": true,
+        "a_object": {
+          "img": "obj_orange",
+          "emoji": "🍊",
+          "word_hi": "संतरा",
+          "word_pl": "संतरे",
+          "g": "m"
+        },
+        "a_count": 6,
+        "b_object": {
+          "img": "obj_orange",
+          "emoji": "🍊",
+          "word_hi": "संतरा",
+          "word_pl": "संतरे",
+          "g": "m"
+        },
+        "b_count": 4,
+        "outcome": "more",
+        "label_hi": "6, 4 से ज़्यादा"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T03",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "बाग़ में और संतरे थे! अब रानी के पास 43 संतरे हैं, मोहन के पास 47। इतने संतरे गिनना मुश्किल है!",
+      "audio": {
+        "narration": "vo_t03"
+      },
+      "data": {
+        "image_id": "sc_loose",
+        "alt_hi": "बाग़ में और संतरे थे! अब रानी के पास 43 संतरे हैं, मोहन के पास 47। इतने संतरे गिनना मुश्किल है!",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T04",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "चलिए, दस-दस संतरों की टोकरी भरते हैं। दस का एक समूह यानी एक दहाई। बचे हुए संतरे इकाई हैं।",
+      "audio": {
+        "narration": "vo_t04"
+      },
+      "data": {
+        "image_id": "sc_bundled",
+        "alt_hi": "चलिए, दस-दस संतरों की टोकरी भरते हैं। दस का एक समूह यानी एक दहाई। बचे हुए संतरे इकाई हैं।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T05",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "43 में 4 दहाई और 3 इकाई हैं। 47 में 4 दहाई और 7 इकाई हैं।",
+      "audio": {
+        "narration": "vo_t05"
+      },
+      "data": {
+        "image_id": "sc_chart",
+        "alt_hi": "43 में 4 दहाई और 3 इकाई हैं। 47 में 4 दहाई और 7 इकाई हैं।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T06",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "दो संख्याओं की तुलना में सबसे पहले दहाई देखिए। दोनों में 4 दहाई हैं — दहाई बराबर हैं।",
+      "audio": {
+        "narration": "vo_t06"
+      },
+      "data": {
+        "image_id": "sc_tens_first",
+        "alt_hi": "दो संख्याओं की तुलना में सबसे पहले दहाई देखिए। दोनों में 4 दहाई हैं — दहाई बराबर हैं।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T07",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "दहाई बराबर हों, तो इकाई देखिए। 7 इकाई, 3 इकाई से ज़्यादा हैं। इसलिए 47, 43 से बड़ा है।",
+      "audio": {
+        "narration": "vo_t07"
+      },
+      "data": {
+        "image_id": "sc_ones_next",
+        "alt_hi": "दहाई बराबर हों, तो इकाई देखिए। 7 इकाई, 3 इकाई से ज़्यादा हैं। इसलिए 47, 43 से बड़ा है।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T08",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "अब 27 और 72 देखिए। 72 में 7 दहाई हैं, 27 में सिर्फ़ 2। जिसकी दहाई ज़्यादा, वही संख्या बड़ी!",
+      "audio": {
+        "narration": "vo_t08"
+      },
+      "data": {
+        "image_id": "sc_27_72",
+        "alt_hi": "अब 27 और 72 देखिए। 72 में 7 दहाई हैं, 27 में सिर्फ़ 2। जिसकी दहाई ज़्यादा, वही संख्या बड़ी!",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T09",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "27 की इकाई 7 है, पर उससे धोखा मत खाइए। पहले दहाई देखते हैं। इसलिए 72, 27 से बड़ा है।",
+      "audio": {
+        "narration": "vo_t09"
+      },
+      "data": {
+        "image_id": "sc_27_72",
+        "alt_hi": "27 की इकाई 7 है, पर उससे धोखा मत खाइए। पहले दहाई देखते हैं। इसलिए 72, 27 से बड़ा है।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T10",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "इस चिह्न को देखिए। इसका मुँह हमेशा बड़ी संख्या की ओर खुलता है। यहाँ मुँह 47 की ओर खुला है।",
+      "audio": {
+        "narration": "vo_t10"
+      },
+      "data": {
+        "image_id": "sc_symbol_gt",
+        "alt_hi": "इस चिह्न को देखिए। इसका मुँह हमेशा बड़ी संख्या की ओर खुलता है। यहाँ मुँह 47 की ओर खुला है।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T11",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "इसे पढ़ते हैं: 47, 43 से बड़ा है। यह चिह्न है — 'से बड़ा'।",
+      "audio": {
+        "narration": "vo_t11"
+      },
+      "data": {
+        "image_id": "sc_symbol_gt",
+        "alt_hi": "इसे पढ़ते हैं: 47, 43 से बड़ा है। यह चिह्न है — 'से बड़ा'।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T12",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "अब 43 पहले लिखा है। मुँह फिर भी बड़ी संख्या 47 की ओर खुला है। यह चिह्न है — 'से छोटा'।",
+      "audio": {
+        "narration": "vo_t12"
+      },
+      "data": {
+        "image_id": "sc_symbol_lt",
+        "alt_hi": "अब 43 पहले लिखा है। मुँह फिर भी बड़ी संख्या 47 की ओर खुला है। यह चिह्न है — 'से छोटा'।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T13",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "हम हमेशा बाएँ से दाएँ पढ़ते हैं — पहले 43, फिर चिह्न, फिर 47।",
+      "audio": {
+        "narration": "vo_t13"
+      },
+      "data": {
+        "image_id": "sc_read_lr",
+        "alt_hi": "हम हमेशा बाएँ से दाएँ पढ़ते हैं — पहले 43, फिर चिह्न, फिर 47।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T14",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "तो इसे पढ़ेंगे: 43, 47 से छोटा है।",
+      "audio": {
+        "narration": "vo_t14"
+      },
+      "data": {
+        "image_id": "sc_read_lr",
+        "alt_hi": "तो इसे पढ़ेंगे: 43, 47 से छोटा है।",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "T15",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "STORY_SCENE",
+      "prompt_hi": "मोहन के 47 संतरे, रानी के 43 संतरों से ज़्यादा हैं। मोहन के संतरे ज़्यादा निकले!",
+      "audio": {
+        "narration": "vo_t15"
+      },
+      "data": {
+        "image_id": "sc_story_end",
+        "alt_hi": "मोहन के 47 संतरे, रानी के 43 संतरों से ज़्यादा हैं। मोहन के संतरे ज़्यादा निकले!",
+        "emoji": "🍊"
+      },
+      "signals": {
+        "on_complete": []
+      }
+    },
+    {
+      "id": "G01",
+      "phase": "guided",
+      "eis": "iconic",
+      "type": "TAP_IN_SCENE",
+      "prompt_hi": "रानी के पास 35 संतरे, मोहन के पास 53। किसके संतरे ज़्यादा हैं? उन पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g01_prompt",
+        "correct": "vo_g01_correct",
+        "try_again": "vo_g01_try"
+      },
+      "data": {
+        "image_id": "tis_35_53",
+        "alt_hi": "बाईं ओर रानी के 35 संतरे, दाईं ओर मोहन के 53 संतरे",
+        "hotspots": [
+          {
+            "x": 2,
+            "y": 4,
+            "w": 47,
+            "h": 92,
+            "correct": false
+          },
+          {
+            "x": 51,
+            "y": 4,
+            "w": 47,
+            "h": 92,
+            "correct": true
+          }
+        ],
+        "signal_name": "scene_tap_first_try"
+      },
+      "signals": {
+        "on_complete": [
+          "scene_tap_first_try"
+        ]
+      }
+    },
+    {
+      "id": "G02",
+      "phase": "guided",
+      "eis": "iconic",
+      "type": "TAP_IN_SCENE",
+      "prompt_hi": "64 और 61 — दोनों में 6 दहाई हैं। अब इकाई देखिए। बड़ी संख्या पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_g02_prompt",
+        "correct": "vo_g02_correct",
+        "try_again": "vo_g02_try"
+      },
+      "data": {
+        "image_id": "tis_64_61",
+        "alt_hi": "बाईं ओर 64 का कार्ड, दाईं ओर 61 का कार्ड",
+        "hotspots": [
+          {
+            "x": 6,
+            "y": 16,
+            "w": 41,
+            "h": 59,
+            "correct": true
+          },
+          {
+            "x": 53,
+            "y": 16,
+            "w": 41,
+            "h": 59,
+            "correct": false
+          }
+        ],
+        "signal_name": "scene_tap_first_try"
+      },
+      "signals": {
+        "on_complete": [
+          "scene_tap_first_try"
+        ]
+      }
+    },
+    {
+      "id": "G03",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "64 और 61 के बीच सही चिह्न रखिए। मुँह बड़ी संख्या की ओर खुलेगा।",
+      "audio": {
+        "prompt": "vo_g03_prompt",
+        "correct": "vo_g03_correct",
+        "hint": "vo_g03_hint",
+        "try_again": "vo_g03_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "64"
+          },
+          {
+            "emoji": "&gt;"
+          },
+          {
+            "emoji": "61"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "G04",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "29 और 41 के बीच सही चिह्न रखिए।",
+      "audio": {
+        "prompt": "vo_g04_prompt",
+        "correct": "vo_g04_correct",
+        "hint": "vo_g04_hint",
+        "try_again": "vo_g04_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "29"
+          },
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "41"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "G05",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "SORT_GENDER",
+      "prompt_hi": "हर संख्या को खींचकर सही डिब्बे में रखिए — 50 से बड़ी या 50 से छोटी।",
+      "audio": {
+        "prompt": "vo_g05_prompt",
+        "correct": "vo_g05_correct",
+        "try_again": "vo_g05_try"
+      },
+      "data": {
+        "bins": [
+          {
+            "gender": "M",
+            "label": "50 से बड़ी"
+          },
+          {
+            "gender": "F",
+            "label": "50 से छोटी"
+          }
+        ],
+        "items": [
+          {
+            "gender": "M",
+            "emoji": "72",
+            "word_hi": ""
+          },
+          {
+            "gender": "F",
+            "emoji": "38",
+            "word_hi": ""
+          },
+          {
+            "gender": "M",
+            "emoji": "55",
+            "word_hi": ""
+          },
+          {
+            "gender": "F",
+            "emoji": "49",
+            "word_hi": ""
+          },
+          {
+            "gender": "M",
+            "emoji": "61",
+            "word_hi": ""
+          },
+          {
+            "gender": "F",
+            "emoji": "27",
+            "word_hi": ""
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "gender_sort_correct"
+        ]
+      }
+    },
+    {
+      "id": "G06",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "इन संख्याओं को छोटी से बड़ी के क्रम में रखिए। सबसे छोटी संख्या पहले।",
+      "audio": {
+        "prompt": "vo_g06_prompt",
+        "correct": "vo_g06_correct",
+        "hint": "vo_g06_hint",
+        "try_again": "vo_try_again",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "27"
+          },
+          {
+            "emoji": "34"
+          },
+          {
+            "emoji": "43"
+          },
+          {
+            "emoji": "72"
+          }
+        ],
+        "blanks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "tray": [
+          {
+            "emoji": "43"
+          },
+          {
+            "emoji": "72"
+          },
+          {
+            "emoji": "27"
+          },
+          {
+            "emoji": "34"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P01",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "76 और 67 के बीच सही चिह्न रखिए।",
+      "audio": {
+        "prompt": "vo_p01_prompt",
+        "correct": "vo_p01_correct",
+        "hint": "vo_p01_hint",
+        "try_again": "vo_p01_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "76"
+          },
+          {
+            "emoji": "&gt;"
+          },
+          {
+            "emoji": "67"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P02",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "STORY_QUESTION",
+      "prompt_hi": "कौन-सी संख्या 41 से छोटी है? उस पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_p02_prompt",
+        "correct": "vo_p02_correct",
+        "try_again": "vo_try_again",
+        "hint": "vo_p02_hint",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "stim_hi": "प्रश्न सुनिए",
+        "options": [
+          {
+            "emoji": "43",
+            "audio": "vo_num_43",
+            "correct": false
+          },
+          {
+            "emoji": "39",
+            "audio": "vo_num_39",
+            "correct": true
+          },
+          {
+            "emoji": "50",
+            "audio": "vo_num_50",
+            "correct": false
+          }
+        ],
+        "mastery": true,
+        "signal_name": "story_question_first_try"
+      },
+      "signals": {
+        "on_complete": [
+          "story_question_first_try"
+        ]
+      }
+    },
+    {
+      "id": "P03",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "38 और 83 के बीच सही चिह्न रखिए।",
+      "audio": {
+        "prompt": "vo_p03_prompt",
+        "correct": "vo_p03_correct",
+        "hint": "vo_p03_hint",
+        "try_again": "vo_p03_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "38"
+          },
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "83"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P04",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "SORT_GENDER",
+      "prompt_hi": "हर संख्या को खींचकर सही डिब्बे में रखिए — 30 से बड़ी या 30 से छोटी।",
+      "audio": {
+        "prompt": "vo_p04_prompt",
+        "correct": "vo_p04_correct",
+        "try_again": "vo_p04_try"
+      },
+      "data": {
+        "bins": [
+          {
+            "gender": "M",
+            "label": "30 से बड़ी"
+          },
+          {
+            "gender": "F",
+            "label": "30 से छोटी"
+          }
+        ],
+        "items": [
+          {
+            "gender": "F",
+            "emoji": "28",
+            "word_hi": ""
+          },
+          {
+            "gender": "M",
+            "emoji": "31",
+            "word_hi": ""
+          },
+          {
+            "gender": "F",
+            "emoji": "13",
+            "word_hi": ""
+          },
+          {
+            "gender": "M",
+            "emoji": "92",
+            "word_hi": ""
+          },
+          {
+            "gender": "F",
+            "emoji": "19",
+            "word_hi": ""
+          },
+          {
+            "gender": "M",
+            "emoji": "40",
+            "word_hi": ""
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "gender_sort_correct"
+        ]
+      }
+    },
+    {
+      "id": "P05",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "STORY_QUESTION",
+      "prompt_hi": "कौन-सी संख्या 49 से बड़ी है? उस पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_p05_prompt",
+        "correct": "vo_p05_correct",
+        "try_again": "vo_try_again",
+        "hint": "vo_p05_hint",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "stim_hi": "प्रश्न सुनिए",
+        "options": [
+          {
+            "emoji": "47",
+            "audio": "vo_num_47",
+            "correct": false
+          },
+          {
+            "emoji": "39",
+            "audio": "vo_num_39",
+            "correct": false
+          },
+          {
+            "emoji": "51",
+            "audio": "vo_num_51",
+            "correct": true
+          }
+        ],
+        "mastery": true,
+        "signal_name": "story_question_first_try"
+      },
+      "signals": {
+        "on_complete": [
+          "story_question_first_try"
+        ]
+      }
+    },
+    {
+      "id": "P06",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "इन संख्याओं को छोटी से बड़ी के क्रम में रखिए।",
+      "audio": {
+        "prompt": "vo_p06_prompt",
+        "correct": "vo_p06_correct",
+        "hint": "vo_p06_hint",
+        "try_again": "vo_try_again",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "47"
+          },
+          {
+            "emoji": "59"
+          },
+          {
+            "emoji": "74"
+          },
+          {
+            "emoji": "95"
+          }
+        ],
+        "blanks": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "tray": [
+          {
+            "emoji": "74"
+          },
+          {
+            "emoji": "95"
+          },
+          {
+            "emoji": "47"
+          },
+          {
+            "emoji": "59"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P07",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "47 और 59 के बीच आने वाली संख्या रखिए।",
+      "audio": {
+        "prompt": "vo_p07_prompt",
+        "correct": "vo_p07_correct",
+        "hint": "vo_p07_hint",
+        "try_again": "vo_try_again",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "47"
+          },
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "52"
+          },
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "59"
+          }
+        ],
+        "blanks": [
+          2
+        ],
+        "tray": [
+          {
+            "emoji": "61"
+          },
+          {
+            "emoji": "52"
+          },
+          {
+            "emoji": "45"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P08",
+      "phase": "practice",
+      "eis": "iconic",
+      "type": "TAP_IN_SCENE",
+      "prompt_hi": "कौन-सा सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_p08_prompt",
+        "correct": "vo_p08_correct",
+        "try_again": "vo_p08_try"
+      },
+      "data": {
+        "image_id": "tis_45_54",
+        "alt_hi": "दो कार्ड: बाईं ओर 45 से छोटा 54, दाईं ओर 45 से बड़ा 54",
+        "hotspots": [
+          {
+            "x": 4,
+            "y": 22,
+            "w": 44,
+            "h": 52,
+            "correct": true
+          },
+          {
+            "x": 52,
+            "y": 22,
+            "w": 44,
+            "h": 52,
+            "correct": false
+          }
+        ],
+        "signal_name": "scene_tap_first_try"
+      },
+      "signals": {
+        "on_complete": [
+          "scene_tap_first_try"
+        ]
+      }
+    },
+    {
+      "id": "P09",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "90 और 99 के बीच सही चिह्न रखिए।",
+      "audio": {
+        "prompt": "vo_p09_prompt",
+        "correct": "vo_p09_correct",
+        "hint": "vo_p09_hint",
+        "try_again": "vo_p09_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "90"
+          },
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "99"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "P10",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "PATTERN_BUILD",
+      "prompt_hi": "86 और 68 के बीच सही चिह्न रखिए।",
+      "audio": {
+        "prompt": "vo_p10_prompt",
+        "correct": "vo_p10_correct",
+        "hint": "vo_p10_hint",
+        "try_again": "vo_p10_try",
+        "reveal": "vo_reveal"
+      },
+      "data": {
+        "items": [
+          {
+            "emoji": "86"
+          },
+          {
+            "emoji": "&gt;"
+          },
+          {
+            "emoji": "68"
+          }
+        ],
+        "blanks": [
+          1
+        ],
+        "tray": [
+          {
+            "emoji": "&lt;"
+          },
+          {
+            "emoji": "&gt;"
+          }
+        ]
+      },
+      "signals": {
+        "on_complete": [
+          "pattern_extend_correct"
+        ]
+      }
+    },
+    {
+      "id": "CEL",
+      "phase": "practice",
+      "eis": "enactive",
+      "type": "CELEBRATION",
+      "prompt_hi": "शाबाश! आपने संख्याओं की तुलना करना सीख लिया!",
+      "audio": {
+        "prompt": "vo_well_done"
+      },
+      "data": {
+        "end_subtitle": "पहले दहाई, फिर इकाई!"
+      }
+    }
+  ],
+  "assets": {
+    "audio": {
+      "vo_g01_correct": "assets/Audio/vo_g01_correct.mp3",
+      "vo_g01_prompt": "assets/Audio/vo_g01_prompt.mp3",
+      "vo_g01_try": "assets/Audio/vo_g01_try.mp3",
+      "vo_g02_correct": "assets/Audio/vo_g02_correct.mp3",
+      "vo_g02_prompt": "assets/Audio/vo_g02_prompt.mp3",
+      "vo_g02_try": "assets/Audio/vo_g02_try.mp3",
+      "vo_g03_correct": "assets/Audio/vo_g03_correct.mp3",
+      "vo_g03_hint": "assets/Audio/vo_g03_hint.mp3",
+      "vo_g03_prompt": "assets/Audio/vo_g03_prompt.mp3",
+      "vo_g03_try": "assets/Audio/vo_g03_try.mp3",
+      "vo_g04_correct": "assets/Audio/vo_g04_correct.mp3",
+      "vo_g04_hint": "assets/Audio/vo_g04_hint.mp3",
+      "vo_g04_prompt": "assets/Audio/vo_g04_prompt.mp3",
+      "vo_g04_try": "assets/Audio/vo_g04_try.mp3",
+      "vo_g05_correct": "assets/Audio/vo_g05_correct.mp3",
+      "vo_g05_prompt": "assets/Audio/vo_g05_prompt.mp3",
+      "vo_g05_try": "assets/Audio/vo_g05_try.mp3",
+      "vo_g06_correct": "assets/Audio/vo_g06_correct.mp3",
+      "vo_g06_hint": "assets/Audio/vo_g06_hint.mp3",
+      "vo_g06_prompt": "assets/Audio/vo_g06_prompt.mp3",
+      "vo_landing": "assets/Audio/vo_landing.mp3",
+      "vo_num_1": "assets/Audio/vo_num_1.mp3",
+      "vo_num_2": "assets/Audio/vo_num_2.mp3",
+      "vo_num_3": "assets/Audio/vo_num_3.mp3",
+      "vo_num_39": "assets/Audio/vo_num_39.mp3",
+      "vo_num_4": "assets/Audio/vo_num_4.mp3",
+      "vo_num_43": "assets/Audio/vo_num_43.mp3",
+      "vo_num_47": "assets/Audio/vo_num_47.mp3",
+      "vo_num_5": "assets/Audio/vo_num_5.mp3",
+      "vo_num_50": "assets/Audio/vo_num_50.mp3",
+      "vo_num_51": "assets/Audio/vo_num_51.mp3",
+      "vo_num_6": "assets/Audio/vo_num_6.mp3",
+      "vo_p01_correct": "assets/Audio/vo_p01_correct.mp3",
+      "vo_p01_hint": "assets/Audio/vo_p01_hint.mp3",
+      "vo_p01_prompt": "assets/Audio/vo_p01_prompt.mp3",
+      "vo_p01_try": "assets/Audio/vo_p01_try.mp3",
+      "vo_p02_correct": "assets/Audio/vo_p02_correct.mp3",
+      "vo_p02_hint": "assets/Audio/vo_p02_hint.mp3",
+      "vo_p02_prompt": "assets/Audio/vo_p02_prompt.mp3",
+      "vo_p03_correct": "assets/Audio/vo_p03_correct.mp3",
+      "vo_p03_hint": "assets/Audio/vo_p03_hint.mp3",
+      "vo_p03_prompt": "assets/Audio/vo_p03_prompt.mp3",
+      "vo_p03_try": "assets/Audio/vo_p03_try.mp3",
+      "vo_p04_correct": "assets/Audio/vo_p04_correct.mp3",
+      "vo_p04_prompt": "assets/Audio/vo_p04_prompt.mp3",
+      "vo_p04_try": "assets/Audio/vo_p04_try.mp3",
+      "vo_p05_correct": "assets/Audio/vo_p05_correct.mp3",
+      "vo_p05_hint": "assets/Audio/vo_p05_hint.mp3",
+      "vo_p05_prompt": "assets/Audio/vo_p05_prompt.mp3",
+      "vo_p06_correct": "assets/Audio/vo_p06_correct.mp3",
+      "vo_p06_hint": "assets/Audio/vo_p06_hint.mp3",
+      "vo_p06_prompt": "assets/Audio/vo_p06_prompt.mp3",
+      "vo_p07_correct": "assets/Audio/vo_p07_correct.mp3",
+      "vo_p07_hint": "assets/Audio/vo_p07_hint.mp3",
+      "vo_p07_prompt": "assets/Audio/vo_p07_prompt.mp3",
+      "vo_p08_correct": "assets/Audio/vo_p08_correct.mp3",
+      "vo_p08_prompt": "assets/Audio/vo_p08_prompt.mp3",
+      "vo_p08_try": "assets/Audio/vo_p08_try.mp3",
+      "vo_p09_correct": "assets/Audio/vo_p09_correct.mp3",
+      "vo_p09_hint": "assets/Audio/vo_p09_hint.mp3",
+      "vo_p09_prompt": "assets/Audio/vo_p09_prompt.mp3",
+      "vo_p09_try": "assets/Audio/vo_p09_try.mp3",
+      "vo_p10_correct": "assets/Audio/vo_p10_correct.mp3",
+      "vo_p10_hint": "assets/Audio/vo_p10_hint.mp3",
+      "vo_p10_prompt": "assets/Audio/vo_p10_prompt.mp3",
+      "vo_p10_try": "assets/Audio/vo_p10_try.mp3",
+      "vo_pt_guided": "assets/Audio/vo_pt_guided.mp3",
+      "vo_pt_practice": "assets/Audio/vo_pt_practice.mp3",
+      "vo_pt_tutorial": "assets/Audio/vo_pt_tutorial.mp3",
+      "vo_reveal": "assets/Audio/vo_reveal.mp3",
+      "vo_t01": "assets/Audio/vo_t01.mp3",
+      "vo_t02_count": "assets/Audio/vo_t02_count.mp3",
+      "vo_t02_explain": "assets/Audio/vo_t02_explain.mp3",
+      "vo_t03": "assets/Audio/vo_t03.mp3",
+      "vo_t04": "assets/Audio/vo_t04.mp3",
+      "vo_t05": "assets/Audio/vo_t05.mp3",
+      "vo_t06": "assets/Audio/vo_t06.mp3",
+      "vo_t07": "assets/Audio/vo_t07.mp3",
+      "vo_t08": "assets/Audio/vo_t08.mp3",
+      "vo_t09": "assets/Audio/vo_t09.mp3",
+      "vo_t10": "assets/Audio/vo_t10.mp3",
+      "vo_t11": "assets/Audio/vo_t11.mp3",
+      "vo_t12": "assets/Audio/vo_t12.mp3",
+      "vo_t13": "assets/Audio/vo_t13.mp3",
+      "vo_t14": "assets/Audio/vo_t14.mp3",
+      "vo_t15": "assets/Audio/vo_t15.mp3",
+      "vo_try_again": "assets/Audio/vo_try_again.mp3",
+      "vo_well_done": "assets/Audio/vo_well_done.mp3"
+    },
+    "audio_text": {
+      "vo_g01_correct": "सही! तिरपन में पाँच दहाई हैं, पैंतीस में सिर्फ़ तीन। मोहन के संतरे ज़्यादा हैं।",
+      "vo_g01_prompt": "रानी के पास पैंतीस संतरे, मोहन के पास तिरपन। किसके संतरे ज़्यादा हैं? उन पर टैप कीजिए।",
+      "vo_g01_try": "पहले दहाई गिनिए — किसकी टोकरियाँ ज़्यादा हैं?",
+      "vo_g02_correct": "सही! चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।",
+      "vo_g02_prompt": "चौंसठ और इकसठ — दोनों में छह दहाई हैं। अब इकाई देखिए। बड़ी संख्या पर टैप कीजिए।",
+      "vo_g02_try": "दहाई बराबर हैं। अब इकाई की तुलना कीजिए।",
+      "vo_g03_correct": "सही! चौंसठ, इकसठ से बड़ा है।",
+      "vo_g03_hint": "चौंसठ बड़ा है, इसलिए मुँह चौंसठ की ओर खुलना चाहिए।",
+      "vo_g03_prompt": "चौंसठ और इकसठ के बीच सही चिह्न रखिए। मुँह बड़ी संख्या की ओर खुलेगा।",
+      "vo_g03_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_g04_correct": "सही! उनतीस, इकतालीस से छोटा है।",
+      "vo_g04_hint": "पहले दहाई देखिए: दो दहाई और चार दहाई। इकाई का नौ देखकर धोखा मत खाइए।",
+      "vo_g04_prompt": "उनतीस और इकतालीस के बीच सही चिह्न रखिए।",
+      "vo_g04_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_g05_correct": "बहुत बढ़िया! सारी संख्याएँ सही डिब्बे में हैं।",
+      "vo_g05_prompt": "हर संख्या को खींचकर सही डिब्बे में रखिए — पचास से बड़ी या पचास से छोटी।",
+      "vo_g05_try": "फिर से देखिए — इसकी दहाई पाँच से ज़्यादा है या कम?",
+      "vo_g06_correct": "सही! सत्ताईस, चौंतीस, तैंतालीस, बहत्तर — छोटी से बड़ी।",
+      "vo_g06_hint": "सबसे कम दहाई वाली संख्या सबसे पहले आएगी।",
+      "vo_g06_prompt": "इन संख्याओं को छोटी से बड़ी के क्रम में रखिए। सबसे छोटी संख्या पहले।",
+      "vo_landing": "रानी और मोहन ने बाग़ से संतरे तोड़े। किसके संतरे ज़्यादा हैं? चलिए, पता करते हैं!",
+      "vo_num_1": "एक",
+      "vo_num_2": "दो",
+      "vo_num_3": "तीन",
+      "vo_num_39": "उनतालीस",
+      "vo_num_4": "चार",
+      "vo_num_43": "तैंतालीस",
+      "vo_num_47": "सैंतालीस",
+      "vo_num_5": "पाँच",
+      "vo_num_50": "पचास",
+      "vo_num_51": "इक्यावन",
+      "vo_num_6": "छह",
+      "vo_p01_correct": "सही! छिहत्तर, सड़सठ से बड़ा है।",
+      "vo_p01_hint": "दहाई देखिए: सात दहाई और छह दहाई। मुँह बड़ी संख्या की ओर खोलिए।",
+      "vo_p01_prompt": "छिहत्तर और सड़सठ के बीच सही चिह्न रखिए।",
+      "vo_p01_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_p02_correct": "सही! उनतालीस, इकतालीस से छोटा है — तीन दहाई, चार दहाई से कम हैं।",
+      "vo_p02_hint": "दहाई देखिए। किस संख्या में चार से कम दहाई हैं?",
+      "vo_p02_prompt": "कौन-सी संख्या इकतालीस से छोटी है? उस पर टैप कीजिए।",
+      "vo_p03_correct": "सही! अड़तीस, तिरासी से छोटा है।",
+      "vo_p03_hint": "पहले दहाई देखिए। मुँह बड़ी संख्या, तिरासी, की ओर खुलना चाहिए।",
+      "vo_p03_prompt": "अड़तीस और तिरासी के बीच सही चिह्न रखिए।",
+      "vo_p03_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_p04_correct": "बहुत बढ़िया! सारी संख्याएँ सही डिब्बे में हैं।",
+      "vo_p04_prompt": "हर संख्या को खींचकर सही डिब्बे में रखिए — तीस से बड़ी या तीस से छोटी।",
+      "vo_p04_try": "फिर से देखिए — इसकी दहाई तीन से ज़्यादा है या कम?",
+      "vo_p05_correct": "सही! इक्यावन में पाँच दहाई हैं, इसलिए इक्यावन, उनचास से बड़ा है।",
+      "vo_p05_hint": "इकाई नहीं, पहले दहाई देखिए। किसमें चार से ज़्यादा दहाई हैं?",
+      "vo_p05_prompt": "कौन-सी संख्या उनचास से बड़ी है? उस पर टैप कीजिए।",
+      "vo_p06_correct": "सही! सैंतालीस, उनसठ, चौहत्तर, पचानवे — छोटी से बड़ी।",
+      "vo_p06_hint": "दहाई देखिए: चार, पाँच, सात, नौ।",
+      "vo_p06_prompt": "इन संख्याओं को छोटी से बड़ी के क्रम में रखिए।",
+      "vo_p07_correct": "सही! सैंतालीस, बावन से छोटा है, और बावन, उनसठ से छोटा है।",
+      "vo_p07_hint": "ऐसी संख्या चुनिए जो सैंतालीस से बड़ी हो, पर उनसठ से छोटी।",
+      "vo_p07_prompt": "सैंतालीस और उनसठ के बीच आने वाली संख्या रखिए।",
+      "vo_p08_correct": "सही! पैंतालीस, चौवन से छोटा है। मुँह बड़ी संख्या चौवन की ओर खुला है।",
+      "vo_p08_prompt": "कौन-सा सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।",
+      "vo_p08_try": "पहले दहाई देखिए: चार और पाँच। मुँह बड़ी संख्या की ओर खुलना चाहिए।",
+      "vo_p09_correct": "सही! नब्बे, निन्यानवे से छोटा है।",
+      "vo_p09_hint": "दोनों में नौ दहाई हैं। अब इकाई देखिए: शून्य और नौ।",
+      "vo_p09_prompt": "नब्बे और निन्यानवे के बीच सही चिह्न रखिए।",
+      "vo_p09_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_p10_correct": "सही! छियासी, अड़सठ से बड़ा है।",
+      "vo_p10_hint": "पहले दहाई देखिए। मुँह बड़ी संख्या, छियासी, की ओर खुलना चाहिए।",
+      "vo_p10_prompt": "छियासी और अड़सठ के बीच सही चिह्न रखिए।",
+      "vo_p10_try": "फिर से कोशिश कीजिए। मुँह किस संख्या की ओर खुलेगा?",
+      "vo_pt_guided": "बहुत बढ़िया! अब हम साथ मिलकर शुरू करते हैं। चलिए, साथ में करें!",
+      "vo_pt_practice": "वाह! अब आपकी बारी।",
+      "vo_pt_tutorial": "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!",
+      "vo_reveal": "कोई बात नहीं। देखिए, सही उत्तर यह है।",
+      "vo_t01": "रानी और मोहन ने बाग़ से संतरे तोड़े। दोनों कहते हैं — मेरे संतरे ज़्यादा हैं!",
+      "vo_t02_count": "पहले थोड़े संतरों से समझते हैं। ऊपर रानी के संतरे हैं, नीचे मोहन के। चलिए, गिनते हैं।",
+      "vo_t02_explain": "रानी के दो संतरे बच गए। छह, चार से ज़्यादा है। यहाँ रानी के संतरे ज़्यादा हैं।",
+      "vo_t03": "बाग़ में और संतरे थे! अब रानी के पास तैंतालीस संतरे हैं, मोहन के पास सैंतालीस। इतने संतरे गिनना मुश्किल है!",
+      "vo_t04": "चलिए, दस-दस संतरों की टोकरी भरते हैं। दस का एक समूह यानी एक दहाई। बचे हुए संतरे इकाई हैं।",
+      "vo_t05": "तैंतालीस में चार दहाई और तीन इकाई हैं। सैंतालीस में चार दहाई और सात इकाई हैं।",
+      "vo_t06": "दो संख्याओं की तुलना में सबसे पहले दहाई देखिए। दोनों में चार दहाई हैं — दहाई बराबर हैं।",
+      "vo_t07": "दहाई बराबर हों, तो इकाई देखिए। सात इकाई, तीन इकाई से ज़्यादा हैं। इसलिए सैंतालीस, तैंतालीस से बड़ा है।",
+      "vo_t08": "अब सत्ताईस और बहत्तर देखिए। बहत्तर में सात दहाई हैं, सत्ताईस में सिर्फ़ दो। जिसकी दहाई ज़्यादा, वही संख्या बड़ी!",
+      "vo_t09": "सत्ताईस की इकाई सात है, पर उससे धोखा मत खाइए। पहले दहाई देखते हैं। इसलिए बहत्तर, सत्ताईस से बड़ा है।",
+      "vo_t10": "इस चिह्न को देखिए। इसका मुँह हमेशा बड़ी संख्या की ओर खुलता है। यहाँ मुँह सैंतालीस की ओर खुला है।",
+      "vo_t11": "इसे पढ़ते हैं: सैंतालीस, तैंतालीस से बड़ा है। यह चिह्न है — 'से बड़ा'।",
+      "vo_t12": "अब तैंतालीस पहले लिखा है। मुँह फिर भी बड़ी संख्या सैंतालीस की ओर खुला है। यह चिह्न है — 'से छोटा'।",
+      "vo_t13": "हम हमेशा बाएँ से दाएँ पढ़ते हैं — पहले तैंतालीस, फिर चिह्न, फिर सैंतालीस।",
+      "vo_t14": "तो इसे पढ़ेंगे: तैंतालीस, सैंतालीस से छोटा है।",
+      "vo_t15": "मोहन के सैंतालीस संतरे, रानी के तैंतालीस संतरों से ज़्यादा हैं। मोहन के संतरे ज़्यादा निकले!",
+      "vo_try_again": "फिर से कोशिश कीजिए।",
+      "vo_well_done": "शाबाश! आपने संख्याओं की तुलना करना सीख लिया! पहले दहाई, फिर इकाई — और मुँह हमेशा बड़ी संख्या की ओर।"
+    },
+    "image": {
+      "obj_orange": "assets/Images/obj_orange.png",
+      "hero_tens": "assets/Images/hero_tens.png",
+      "hero_mouth": "assets/Images/hero_mouth.png",
+      "hero_one": "assets/Images/hero_one.png",
+      "sc_orchard": "assets/Images/sc_orchard.png",
+      "sc_loose": "assets/Images/sc_loose.png",
+      "sc_bundled": "assets/Images/sc_bundled.png",
+      "sc_chart": "assets/Images/sc_chart.png",
+      "sc_tens_first": "assets/Images/sc_tens_first.png",
+      "sc_ones_next": "assets/Images/sc_ones_next.png",
+      "sc_27_72": "assets/Images/sc_27_72.png",
+      "sc_symbol_gt": "assets/Images/sc_symbol_gt.png",
+      "sc_symbol_lt": "assets/Images/sc_symbol_lt.png",
+      "sc_read_lr": "assets/Images/sc_read_lr.png",
+      "sc_story_end": "assets/Images/sc_story_end.png",
+      "tis_35_53": "assets/Images/tis_35_53.png",
+      "tis_64_61": "assets/Images/tis_64_61.png",
+      "tis_45_54": "assets/Images/tis_45_54.png"
+    }
+  }
+}

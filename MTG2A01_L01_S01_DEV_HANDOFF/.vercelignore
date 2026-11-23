@@ -1,0 +1,9 @@
+# only the built lesson goes to the CDN; vercel.json rewrites point into 3_CURRENT_BUILD
+1_SPEC/
+2_MOCKUPS/
+4_ENGINE/
+5_CURRENT_BUILD_SCREENSHOTS/
+0_ORIGINAL_ROUND1/
+.vscode/
+*.pptx
+*.md

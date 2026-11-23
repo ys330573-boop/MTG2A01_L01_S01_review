@@ -1,0 +1,269 @@
+{
+ "schema": "swiftpal-build-report/1",
+ "generated_at": "2026-11-10T17:08:15",
+ "skill_code": "MTG2A01_L01_S01",
+ "engine_expected": "2026.07.16i-r4-unified",
+ "engine_file_sha256": {
+  "app.js": "7600fed1d2db64c44fd36f3e7929119bb12c9900e2f7654b2e01d564e867ded6",
+  "style.css": "658057cda2224de4086139d89df841f91fd95c9343d291f5240a251f55315527"
+ },
+ "receipt": {
+  "counts": "21 pass / 2 FAIL / 4 warn",
+  "delivery_mode": true,
+  "rows": [
+   {
+    "ok": true,
+    "label": "Playable HTML present",
+    "detail": "MTG2A01_L01_S01.html"
+   },
+   {
+    "ok": true,
+    "label": "Card data loads",
+    "detail": "from card.json"
+   },
+   {
+    "ok": true,
+    "label": "Slides present",
+    "detail": "32 slides"
+   },
+   {
+    "ok": true,
+    "label": "phase_distribution == #slides",
+    "detail": "32 vs 32"
+   },
+   {
+    "ok": true,
+    "label": "Mechanic variety: >=2 gesture families + >=1 produce, pick not dominant",
+    "detail": "OK — families {'pick': 5, 'pattern': 9, 'sort': 2}"
+   },
+   {
+    "ok": true,
+    "label": "Speak-word: every word option has a clip (opt.audio / phonemes)",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "HTML wires engine + card",
+    "detail": "cardData + engine (split or inlined)"
+   },
+   {
+    "ok": true,
+    "label": "Built on the CURRENT unified engine",
+    "detail": "engine 2026.07.16i-r4-unified"
+   },
+   {
+    "ok": true,
+    "label": "Engine CONTENT in sync (verbatim, not just the stamp)",
+    "detail": "OK — shipped engine embeds the canonical app.js verbatim"
+   },
+   {
+    "ok": true,
+    "label": "style.css CONTENT in sync (verbatim, not just app.js)",
+    "detail": "OK — shipped CSS embeds the canonical style.css verbatim"
+   },
+   {
+    "ok": true,
+    "label": "CSS token: --bg:#FAF7F1 (the ONE stage background)",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "CSS: toybox theme keeps background:var(--bg) (no re-tint)",
+    "detail": "OK"
+   },
+   {
+    "ok": false,
+    "label": "Voice-over: all 88 lines have real audio",
+    "detail": "MISSING/empty: ['vo_g01_correct', 'vo_g01_prompt', 'vo_g01_try', 'vo_g02_correct', 'vo_g02_prompt', 'vo_g02_try', 'vo_g03_correct', 'vo_g03_hint']…"
+   },
+   {
+    "ok": true,
+    "label": "Art: all 18 images generated (not emoji-fallback)",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "No orphaned audio (every shipped clip is referenced)",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "Numerals: display fields are Arabic digits (policy)",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "Engine UI assets: all 7 referenced files in assets/UI",
+    "detail": "OK"
+   },
+   {
+    "ok": true,
+    "label": "start_mascot not clipped at the bottom edge (feet visible)",
+    "detail": "bottom-row opaque 0%"
+   },
+   {
+    "ok": true,
+    "label": "SME review PPT generated",
+    "detail": "MTG2A01_L01_S01_review.pptx"
+   },
+   {
+    "ok": true,
+    "label": "Page-capture shots present (visual gate ran)",
+    "detail": "33 shots (expected ~33)"
+   },
+   {
+    "ok": true,
+    "label": "Optimized dist/ under 10 MB",
+    "detail": "8.26 MB"
+   },
+   {
+    "ok": true,
+    "label": "dist audio is real Ogg (not WAV-under-.ogg)",
+    "detail": "OK"
+   },
+   {
+    "ok": false,
+    "label": "Voice roles: every slide SPEAKS its prompt (incl. celebration)",
+    "detail": "SILENT prompts: ['T01', 'T02', 'T03', 'T04', 'T05', 'T06', 'T07', 'T08', 'T09', 'T10', 'T11', 'T12', 'T13', 'T14', 'T15', 'G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08', 'P09', 'P10', 'CEL']"
+   },
+   {
+    "ok": null,
+    "label": "Voice roles: question slides carry a spoken HINT",
+    "detail": "silent hint button: ['P02', 'P05']"
+   },
+   {
+    "ok": null,
+    "label": "Voice roles: question slides carry a spoken REVEAL",
+    "detail": "silent reveal: ['P02', 'P05']"
+   },
+   {
+    "ok": null,
+    "label": "Voice roles: landing greeting on disk",
+    "detail": "landing is silent"
+   },
+   {
+    "ok": null,
+    "label": "Voice roles: phase-gate lines on disk",
+    "detail": "silent gates: ['vo_pt_tutorial', 'vo_pt_guided', 'vo_pt_practice']"
+   }
+  ]
+ },
+ "content": {
+  "slides": 32,
+  "mechanics": {
+   "STORY_SCENE": 14,
+   "MEET_COMPARE": 1,
+   "TAP_IN_SCENE": 3,
+   "PATTERN_BUILD": 9,
+   "SORT_GENDER": 2,
+   "STORY_QUESTION": 2,
+   "CELEBRATION": 1
+  },
+  "phase_distribution": {
+   "tutorial": 15,
+   "guided": 6,
+   "practice": 11
+  }
+ },
+ "assets": {
+  "images": 18,
+  "audio_files": 0,
+  "audio_lines_authored": 88,
+  "audio_silent_pending": [
+   "vo_g01_correct",
+   "vo_g01_prompt",
+   "vo_g01_try",
+   "vo_g02_correct",
+   "vo_g02_prompt",
+   "vo_g02_try",
+   "vo_g03_correct",
+   "vo_g03_hint",
+   "vo_g03_prompt",
+   "vo_g03_try",
+   "vo_g04_correct",
+   "vo_g04_hint",
+   "vo_g04_prompt",
+   "vo_g04_try",
+   "vo_g05_correct",
+   "vo_g05_prompt",
+   "vo_g05_try",
+   "vo_g06_correct",
+   "vo_g06_hint",
+   "vo_g06_prompt",
+   "vo_landing",
+   "vo_num_1",
+   "vo_num_2",
+   "vo_num_3",
+   "vo_num_39",
+   "vo_num_4",
+   "vo_num_43",
+   "vo_num_47",
+   "vo_num_5",
+   "vo_num_50",
+   "vo_num_51",
+   "vo_num_6",
+   "vo_p01_correct",
+   "vo_p01_hint",
+   "vo_p01_prompt",
+   "vo_p01_try",
+   "vo_p02_correct",
+   "vo_p02_hint",
+   "vo_p02_prompt",
+   "vo_p03_correct",
+   "vo_p03_hint",
+   "vo_p03_prompt",
+   "vo_p03_try",
+   "vo_p04_correct",
+   "vo_p04_prompt",
+   "vo_p04_try",
+   "vo_p05_correct",
+   "vo_p05_hint",
+   "vo_p05_prompt",
+   "vo_p06_correct",
+   "vo_p06_hint",
+   "vo_p06_prompt",
+   "vo_p07_correct",
+   "vo_p07_hint",
+   "vo_p07_prompt",
+   "vo_p08_correct",
+   "vo_p08_prompt",
+   "vo_p08_try",
+   "vo_p09_correct",
+   "vo_p09_hint",
+   "vo_p09_prompt",
+   "vo_p09_try",
+   "vo_p10_correct",
+   "vo_p10_hint",
+   "vo_p10_prompt",
+   "vo_p10_try",
+   "vo_pt_guided",
+   "vo_pt_practice",
+   "vo_pt_tutorial",
+   "vo_reveal",
+   "vo_t01",
+   "vo_t02_count",
+   "vo_t02_explain",
+   "vo_t03",
+   "vo_t04",
+   "vo_t05",
+   "vo_t06",
+   "vo_t07",
+   "vo_t08",
+   "vo_t09",
+   "vo_t10",
+   "vo_t11",
+   "vo_t12",
+   "vo_t13",
+   "vo_t14",
+   "vo_t15",
+   "vo_try_again",
+   "vo_well_done"
+  ],
+  "bytes_total": 38960844
+ },
+ "environment": {
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.10",
+  "gemini_key_present": false
+ }
+}

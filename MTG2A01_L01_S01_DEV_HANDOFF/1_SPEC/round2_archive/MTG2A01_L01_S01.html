@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftPAL · MTG2A01_L01_S01 · कौन-सी संख्या बड़ी?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-start">
+
+<!-- BOOT LOADER — [template] r4/P2: white boot screen, no-tap auto-dismiss (see boot()) -->
+<div class="boot-loader" id="bootLoader">
+  <img src="assets/UI/loader.gif" alt="">
+</div>
+
+<div class="stage-wrap"><div class="stage" id="stage">
+
+  <div class="stage-inner">
+    <!-- HEADER -->
+    <div class="header-row">
+      <div class="prompt-band"><div class="prompt-text" id="promptText">…</div></div>
+      <div class="audio-chip" id="audioChip" title="आवाज़ सुनो">
+        <img src="assets/UI/audio.png" alt="Audio">
+      </div>
+      <button class="hint-btn" id="hintBtn" title="hint">
+        <img id="hintImg" src="assets/UI/hint.png" alt="hint">
+      </button>
+    </div>
+
+    <!-- SLIDE STAGE (engine swaps slides here) -->
+    <div class="slide-stage">
+      <div class="slide-host" id="slideHost"></div>
+      <div class="nudge-hand" id="nudgeHand">
+        <img src="assets/UI/nudge_tap.png" alt="">
+      </div>
+    </div>
+
+    <!-- Swiftie buddy: persistent, reacting character (replaces the static header photo + feedback popup) -->
+    <div class="sw-buddy" id="swBuddy"><img id="swBuddyImg" src="assets/UI/sw_anim_rest.png" alt="Swiftie" onerror="this.style.display='none'"></div>
+
+    <!-- Nav button — kit-style pill, floats bottom-right -->
+    <button class="nav-btn" id="navBtn" disabled aria-label="आगे"></button>
+  </div>
+
+  <!-- FEEDBACK OVERLAY — kit-style card + clean Swiftee large -->
+  <div class="hint-overlay" id="hintOverlay">
+    <div class="hint-box" id="hintBox">
+      <img class="hint-mascot" id="hintMascot" src="assets/UI/sw_anim_rest.png" alt=""
+           onerror="this.style.display='none'">
+      <div class="hint-body">
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE-TRANSITION PEEK GATE — [template] r4/P1: blur stage → Swiftie peeks up from bottom -->
+  <div class="phase-gate" id="phaseGate">
+    <div class="pg-title" id="phaseGateTitle"></div>
+    <img id="phaseGateImg" src="assets/UI/peeking.webp" alt="">
+  </div>
+
+  <!-- TAP-TO-START — uses provided title-screen art -->
+  <div class="start-gate" id="startGate">
+    <div class="sg-card">
+      <img class="sg-mascot" src="assets/UI/new_landing_swiftee_anim.webp" alt="Swiftee"
+           onerror="this.style.display='none'">
+      <div class="sg-content">
+        <div class="sg-title" id="sgTitle">कौन-सी संख्या बड़ी?</div>
+        <!-- r4/#2: concept strip is now DATA-DRIVEN — the engine fills #sgHero from
+             CARD.landing_hero (kind:"concept_strip"). Each tile is a visual example of the
+             ordering task (no words); a new game just declares its cells in card.json. -->
+        <div class="sg-art" id="sgHero"></div>
+      </div>
+      <button class="sg-vo" id="sgVo" type="button" aria-label="सुनो">
+        <img src="assets/UI/vo_button.png" alt="🔊"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sg-vo-emo',textContent:'🔊'}))">
+      </button>
+      <button class="sg-btn" id="sgBtn">शुरू करें</button>
+    </div>
+  </div>
+
+  <!-- END / CELEBRATION -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-bg"></div>
+    <div class="confetti" id="confetti"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-subtitle" id="endSubtitle"></div>
+    <img class="end-mascot" src="assets/UI/sw_lg_celebrating_anim.webp" alt="Swiftee"
+         onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'end-mascot',textContent:'🎉'}))">
+    <button class="end-btn" id="endBtn">आगे बढ़ें →</button>
+  </div>
+
+  <!-- DEV VALIDATOR BANNER -->
+  <div class="dev-banner" id="devBanner"></div>
+
+</div></div>
+
+<!-- ============ CARD DATA (embedded; in prod the compiler does this) ============ -->
+<script type="application/json" id="cardData">
+{
+  "version": "0.2",
+  "skill_code": "MTG2A01_L01_S01",
+  "lo_code": "MTG2A01_L01",
+  "grade": "G2",
+  "attribute": "A01",
+  "skill_type": "CORE",
+  "part_label": "",
+  "theme": "toybox",
+  "landing_hero": {
+    "kind": "image",
+    "src": "assets/Images/hero_trays.png",
+    "title_first": true
+  },
+  "title": {
+    "hi": "कौन-सी संख्या बड़ी?",
+    "en": "Comparing groups and numbers (1-99) using < and >"
+  },
+  "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
+  "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
+  "number_set": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "phase_distribution": {
+    "tutorial": 5,
+    "guided": 6,
+    "practice": 7
+  },
+  "scaffold_rules": {
+    "nudge_timeout_ms": {
+      "guided": 7000,
+      "practice": 7000
+    },
+    "max_attempts": 3,
+    "idle_ms": 7000
+  },
+  "signals_expected": [
+    "slide_entered",
+    "slide_completed",
+    "tutorial_tap_first_try",
+    "compare_tap_first_try",
+    "symbol_fill_first_try",
+    "story_question_first_try",
+    "true_statement_first_try",
+    "gender_sort_correct",
+    "space_race_completed",
+    "answer_wrong",
+    "lesson_completed",
+    "mastery_score"
+  ],
+  "assets": {
+    "audio_ext": "mp3",
+    "audio": {},
+    "audio_text": {
+      "vo_cmp_13_30": "शाबाश! तेरह, तीस से छोटा है।",
+      "vo_cmp_19_30": "शाबाश! उन्नीस, तीस से छोटा है।",
+      "vo_cmp_27_50": "शाबाश! सत्ताईस, पचास से छोटा है।",
+      "vo_cmp_28_30": "शाबाश! अट्ठाईस, तीस से छोटा है।",
+      "vo_cmp_31_30": "शाबाश! इकतीस, तीस से बड़ा है।",
+      "vo_cmp_38_50": "शाबाश! अड़तीस, पचास से छोटा है।",
+      "vo_cmp_40_30": "शाबाश! चालीस, तीस से बड़ा है।",
+      "vo_cmp_49_50": "शाबाश! उनचास, पचास से छोटा है।",
+      "vo_cmp_55_50": "शाबाश! पचपन, पचास से बड़ा है।",
+      "vo_cmp_61_50": "शाबाश! इकसठ, पचास से बड़ा है।",
+      "vo_cmp_72_50": "शाबाश! बहत्तर, पचास से बड़ा है।",
+      "vo_cmp_92_30": "शाबाश! बानवे, तीस से बड़ा है।",
+      "vo_g01_correct": "शाबाश! बयालीस बड़ी संख्या है।",
+      "vo_g01_correct_x": "शाबाश! चार दहाई, तीन दहाई से ज़्यादा हैं। इसलिए बयालीस बड़ा है।",
+      "vo_g01_wa1": "दहाई की पट्टियाँ देखिए। किसमें ज़्यादा दहाई हैं?",
+      "vo_g01_wa2": "चार दहाई, तीन दहाई से ज़्यादा हैं। बयालीस बड़ी संख्या है। उस पर टैप कीजिए।",
+      "vo_g02_correct": "शाबाश! बावन बड़ी संख्या है।",
+      "vo_g02_wa1": "एक बार फिर देखिए। बड़ी संख्या चुनिए।",
+      "vo_g02_wa2": "पहले दहाई देखिए। किसमें ज़्यादा दहाई हैं?",
+      "vo_g02_wa3": "पाँच दहाई, तीन दहाई से ज़्यादा हैं। बावन बड़ी संख्या है। उस पर टैप कीजिए।",
+      "vo_g03_correct": "शाबाश! चौंसठ बड़ी संख्या है।",
+      "vo_g03_wa1": "दोनों में छह दहाई हैं। अब इकाई देखकर चुनिए।",
+      "vo_g03_wa2": "चार इकाई, एक इकाई से ज़्यादा हैं। चौंसठ बड़ी संख्या है। उस पर टैप कीजिए।",
+      "vo_g04_correct": "शाबाश! चौंसठ, इकसठ से बड़ी संख्या है।",
+      "vo_g04_correct_x": "शाबाश! दोनों में छह दहाई हैं। चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।",
+      "vo_g04_hint": "दोनों की दहाई देखिए। दहाई बराबर हैं। अब इकाई देखकर बड़ी संख्या पहचानिए।",
+      "vo_g04_reveal": "चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिह्न आएगा।",
+      "vo_g05_correct": "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
+      "vo_g05_reveal": "छिहत्तर, सड़सठ से बड़ी है। इसलिए यह चिह्न आएगा।",
+      "vo_g06_correct": "शाबाश! उनतीस, इकतालीस से छोटी संख्या है।",
+      "vo_g06_reveal": "उनतीस, इकतालीस से छोटा है। इसलिए यह चिह्न आएगा।",
+      "vo_game_choose": "अपने साथी को चुनिए।",
+      "vo_game_finish": "वाह! आप अंतरिक्ष स्टेशन पहुँच गए!",
+      "vo_game_start": "अंतरिक्ष स्टेशन तक पहुँचिए! सही चिह्न चुनकर रास्ता खोलिए।",
+      "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज हम सीखेंगे—कौन-सी संख्या बड़ी है और कौन-सी छोटी।",
+      "vo_p01_correct": "शाबाश! उनतालीस, इकतालीस से छोटी है।",
+      "vo_p01_hint": "इकतालीस में चार दहाई और एक इकाई है। इससे छोटी संख्या देखकर चुनिए।",
+      "vo_p01_prompt": "कौन-सी संख्या इकतालीस से छोटी है?",
+      "vo_p01_return": "अब इकतालीस से छोटी संख्या चुनिए।",
+      "vo_p01_reveal": "उनतालीस, इकतालीस से छोटी है।",
+      "vo_p01_wa1": "एक बार फिर देखिए।",
+      "vo_p02_correct": "शाबाश! इक्यावन, उनचास से बड़ी संख्या है।",
+      "vo_p02_correct_x": "शाबाश! पाँच दहाई, चार दहाई से ज़्यादा हैं। इसलिए इक्यावन, उनचास से बड़ा है।",
+      "vo_p02_hint": "उनचास में चार दहाई और नौ इकाई हैं। इससे बड़ी संख्या देखकर चुनिए।",
+      "vo_p02_prompt": "उनचास किस संख्या से छोटी है? उस संख्या पर टैप कीजिए।",
+      "vo_p02_return": "अब उनचास से बड़ी संख्या चुनिए।",
+      "vo_p02_reveal": "इक्यावन, उनचास से बड़ी है।",
+      "vo_p03_correct": "शाबाश! पैंतालीस, चौवन से छोटा है।",
+      "vo_p03_prompt": "किस संख्या वाक्य में तुलना सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।",
+      "vo_p03_reveal": "चार दहाई, पाँच दहाई से कम हैं। इसलिए पैंतालीस, चौवन से छोटा है।",
+      "vo_p03_wa1": "चिह्न का मुँह बड़ी संख्या की ओर खुलता है। ध्यान से देखकर सही कार्ड चुनिए।",
+      "vo_p04_hint": "ध्यान से देखिए। यह संख्या 50 से बड़ी है या छोटी?",
+      "vo_p04_prompt": "हर संख्या को खींचकर सही डिब्बे में रखिए—पचास से बड़ी या पचास से छोटी।",
+      "vo_p05_hint": "ध्यान से देखिए। यह संख्या 30 से बड़ी है या छोटी?",
+      "vo_p05_prompt": "हर संख्या को खींचकर सही डिब्बे में रखिए—तीस से बड़ी या तीस से छोटी।",
+      "vo_pt_guided": "अब साथ में करते हैं।",
+      "vo_pt_practice": "वाह! अब आपकी बारी।",
+      "vo_pt_tutorial": "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!",
+      "vo_put_13_30": "तेरह, तीस से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_19_30": "उन्नीस, तीस से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_27_50": "सत्ताईस, पचास से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_28_30": "अट्ठाईस, तीस से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_31_30": "इकतीस, तीस से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_38_50": "अड़तीस, पचास से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_40_30": "चालीस, तीस से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_49_50": "उनचास, पचास से छोटा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_55_50": "पचपन, पचास से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_61_50": "इकसठ, पचास से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_72_50": "बहत्तर, पचास से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_put_92_30": "बानवे, तीस से बड़ा है। इसे इस डिब्बे में रखिए।",
+      "vo_sort_all_done": "शाबाश! आपने सभी संख्याएँ सही जगह रखीं।",
+      "vo_sort_correct": "शाबाश! सही जगह रखा।",
+      "vo_sort_hint_eq": "दहाई बराबर हैं। अब इकाई देखकर तुलना कीजिए।",
+      "vo_sym_hint_tens": "दोनों की दहाई देखिए। दहाई की तुलना करके बड़ी संख्या पहचानिए।",
+      "vo_sym_prompt": "सही चिह्न चुनिए।",
+      "vo_sym_return": "अब सही चिह्न चुनिए।",
+      "vo_sym_wa1": "चिह्न का मुँह बड़ी संख्या की ओर खुलता है। अब फिर से चुनिए।",
+      "vo_t01_1": "आरू और परी ब्लॉक्स से घर बना रहे हैं।",
+      "vo_t01_2": "आइए देखें—किसके पास ज़्यादा ब्लॉक्स हैं!",
+      "vo_t01_3": "एक पट्टी में दस ब्लॉक्स हैं। यानी एक दहाई।",
+      "vo_t01_4": "आरू के पास तीन दहाई और चार इकाई—चौंतीस ब्लॉक्स हैं।",
+      "vo_t01_5": "परी के पास दो दहाई और छह इकाई—छब्बीस ब्लॉक्स हैं।",
+      "vo_t02_1": "पहले दहाई देखिए।",
+      "vo_t02_2": "तीन दहाई, दो दहाई से ज़्यादा हैं।",
+      "vo_t02_3": "इसलिए चौंतीस, छब्बीस से बड़ा है।",
+      "vo_t02_4": "अब बड़ी संख्या पर टैप कीजिए।",
+      "vo_t02_idle": "बड़ी संख्या पर टैप कीजिए।",
+      "vo_t02_wrong": "दहाई देखिए। फिर से चुनिए।",
+      "vo_t03_1": "अब चौंतीस और अड़तीस को देखिए।",
+      "vo_t03_2": "दोनों में तीन-तीन दहाई हैं।",
+      "vo_t03_3": "दहाई बराबर हैं, तो इकाई देखिए।",
+      "vo_t03_4": "आठ इकाई, चार इकाई से ज़्यादा हैं।",
+      "vo_t03_5": "इसलिए अड़तीस, चौंतीस से बड़ा है।",
+      "vo_t04_1": "अड़तीस, चौंतीस से बड़ा है।",
+      "vo_t04_2": "इसे लिखने के लिए यह चिह्न लगाते हैं।",
+      "vo_t04_3": "चिह्न का खुला हिस्सा बड़ी संख्या की ओर है।",
+      "vo_t04_4": "इसे हम पढ़ते हैं—अड़तीस, चौंतीस से बड़ा है।",
+      "vo_t05_1": "परी के पास आरू से अधिक ब्लॉक्स हैं।",
+      "vo_t05_2": "अब दोनों अपने-अपने ब्लॉक्स से घर बनाएँगे।",
+      "vo_t05_3": "आइए, अब कुछ और संख्याओं की तुलना करें!",
+      "vo_tap_prompt": "बड़ी संख्या पर टैप कीजिए।",
+      "vo_try_again": "फिर से कोशिश कीजिए।",
+      "vo_well_done": "शाबाश! आपने संख्याओं की तुलना करना सीख लिया! पहले दहाई, फिर इकाई — और मुँह हमेशा बड़ी संख्या की ओर।"
+    },
+    "image": {
+      "ch_aaru_point": "assets/Images/ch_aaru_point.png",
+      "ch_pari_point": "assets/Images/ch_pari_point.png",
+      "ch_aaru_peek": "assets/Images/ch_aaru_peek.png",
+      "ch_pari_peek": "assets/Images/ch_pari_peek.png",
+      "sc_build_houses": "assets/Images/sc_build_houses.png",
+      "hero_trays": "assets/Images/hero_trays.png"
+    }
+  },
+  "slides": [
+    {
+      "id": "T01",
+      "phase": "tutorial",
+      "eis": "enactive",
+      "type": "CMP_TRAYS_INTRO",
+      "prompt_hi": "किसके पास ज़्यादा ब्लॉक्स हैं?",
+      "audio": {
+        "steps": [
+          "vo_t01_1",
+          "vo_t01_2",
+          "vo_t01_3",
+          "vo_t01_4",
+          "vo_t01_5"
+        ]
+      },
+      "data": {
+        "left": {
+          "n": 34,
+          "name": "आरू",
+          "kid": "ch_aaru_point"
+        },
+        "right": {
+          "n": 26,
+          "name": "परी",
+          "kid": "ch_pari_point"
+        }
+      }
+    },
+    {
+      "id": "T02",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "CMP_TENS_FIRST",
+      "prompt_hi": "पहले दहाई देखिए",
+      "audio": {
+        "steps": [
+          "vo_t02_1",
+          "vo_t02_2",
+          "vo_t02_3",
+          "vo_t02_4"
+        ],
+        "wrong": "vo_t02_wrong",
+        "idle": "vo_t02_idle"
+      },
+      "data": {
+        "left": 34,
+        "right": 26,
+        "tap_prompt_hi": "बड़ी संख्या पर टैप कीजिए।",
+        "idle_ms": 10000,
+        "signal_name": "tutorial_tap_first_try"
+      }
+    },
+    {
+      "id": "T03",
+      "phase": "tutorial",
+      "eis": "iconic",
+      "type": "CMP_ONES_NEXT",
+      "prompt_hi": "पहले दहाई देखिए",
+      "audio": {
+        "steps": [
+          "vo_t03_1",
+          "vo_t03_2",
+          "vo_t03_3",
+          "vo_t03_4",
+          "vo_t03_5"
+        ]
+      },
+      "data": {
+        "left": 34,
+        "right": 38,
+        "title_after_hi": "दहाई बराबर, अब इकाई देखिए"
+      }
+    },
+    {
+      "id": "T04",
+      "phase": "tutorial",
+      "eis": "symbolic",
+      "type": "CMP_SYMBOL_INTRO",
+      "prompt_hi": "",
+      "audio": {
+        "steps": [
+          "vo_t04_1",
+          "vo_t04_2",
+          "vo_t04_3",
+          "vo_t04_4"
+        ]
+      },
+      "data": {
+        "from_left": 34,
+        "from_right": 38,
+        "big": 38,
+        "small": 34,
+        "symbol": ">"
+      }
+    },
+    {
+      "id": "T05",
+      "phase": "tutorial",
+      "eis": "enactive",
+      "type": "CMP_HOUSES",
+      "prompt_hi": "",
+      "audio": {
+        "steps": [
+          "vo_t05_1",
+          "vo_t05_2",
+          "vo_t05_3"
+        ]
+      },
+      "data": {
+        "left": {
+          "n": 34,
+          "name": "आरू",
+          "kid": "ch_aaru_point"
+        },
+        "right": {
+          "n": 38,
+          "name": "परी",
+          "kid": "ch_pari_point"
+        },
+        "scene_image": "sc_build_houses"
+      }
+    },
+    {
+      "id": "G01",
+      "phase": "guided",
+      "eis": "iconic",
+      "type": "CMP_TAP_BIGGER",
+      "prompt_hi": "बड़ी संख्या पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_tap_prompt",
+        "correct": "vo_g01_correct",
+        "correct_explain": "vo_g01_correct_x",
+        "ladder": [
+          "vo_g01_wa1",
+          "vo_g01_wa2"
+        ]
+      },
+      "data": {
+        "cards": [
+          42,
+          35
+        ],
+        "style": "blocks",
+        "ladder": [
+          "hl_tens_fade_ones",
+          "show_tens_outline"
+        ],
+        "signal_name": "compare_tap_first_try"
+      }
+    },
+    {
+      "id": "G02",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_TAP_BIGGER",
+      "prompt_hi": "बड़ी संख्या पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_tap_prompt",
+        "correct": "vo_g02_correct",
+        "ladder": [
+          "vo_g02_wa1",
+          "vo_g02_wa2",
+          "vo_g02_wa3"
+        ]
+      },
+      "data": {
+        "cards": [
+          38,
+          52
+        ],
+        "style": "digits",
+        "ladder": [
+          "none",
+          "hl_tens_digits",
+          "show_tens_outline"
+        ],
+        "signal_name": "compare_tap_first_try"
+      }
+    },
+    {
+      "id": "G03",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_TAP_BIGGER",
+      "prompt_hi": "बड़ी संख्या पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_tap_prompt",
+        "correct": "vo_g03_correct",
+        "ladder": [
+          "vo_g03_wa1",
+          "vo_g03_wa2"
+        ]
+      },
+      "data": {
+        "cards": [
+          64,
+          61
+        ],
+        "style": "digits",
+        "ladder": [
+          "hl_tens_then_ones",
+          "show_ones_outline"
+        ],
+        "ghost_hand_first_idle": true,
+        "signal_name": "compare_tap_first_try"
+      }
+    },
+    {
+      "id": "G04",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_SYMBOL_FILL",
+      "prompt_hi": "सही चिह्न चुनिए।",
+      "audio": {
+        "prompt": "vo_sym_prompt",
+        "correct": "vo_g04_correct",
+        "wa1": "vo_sym_wa1",
+        "hint": "vo_g04_hint",
+        "return": "vo_sym_return",
+        "reveal": "vo_g04_reveal",
+        "correct_explain": "vo_g04_correct_x"
+      },
+      "data": {
+        "left": 64,
+        "right": 61,
+        "correct": ">",
+        "hint_steps": [
+          "tens",
+          "ones"
+        ],
+        "signal_name": "symbol_fill_first_try"
+      }
+    },
+    {
+      "id": "G05",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_SYMBOL_FILL",
+      "prompt_hi": "सही चिह्न चुनिए।",
+      "audio": {
+        "prompt": "vo_sym_prompt",
+        "correct": "vo_g05_correct",
+        "wa1": "vo_sym_wa1",
+        "hint": "vo_sym_hint_tens",
+        "return": "vo_sym_return",
+        "reveal": "vo_g05_reveal"
+      },
+      "data": {
+        "left": 76,
+        "right": 67,
+        "correct": ">",
+        "hint_steps": [
+          "tens"
+        ],
+        "signal_name": "symbol_fill_first_try"
+      }
+    },
+    {
+      "id": "G06",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_SYMBOL_FILL",
+      "prompt_hi": "सही चिह्न चुनिए।",
+      "audio": {
+        "prompt": "vo_sym_prompt",
+        "correct": "vo_g06_correct",
+        "wa1": "vo_sym_wa1",
+        "hint": "vo_sym_hint_tens",
+        "return": "vo_sym_return",
+        "reveal": "vo_g06_reveal"
+      },
+      "data": {
+        "left": 29,
+        "right": 41,
+        "correct": "<",
+        "hint_steps": [
+          "tens"
+        ],
+        "signal_name": "symbol_fill_first_try"
+      }
+    },
+    {
+      "id": "P01",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CMP_REF_PICK",
+      "prompt_hi": "कौन-सी संख्या 41 से छोटी है?",
+      "audio": {
+        "prompt": "vo_p01_prompt",
+        "correct": "vo_p01_correct",
+        "wa1": "vo_p01_wa1",
+        "hint": "vo_p01_hint",
+        "return": "vo_p01_return",
+        "reveal": "vo_p01_reveal"
+      },
+      "data": {
+        "ref": 41,
+        "relation": "less",
+        "options": [
+          43,
+          39,
+          50
+        ],
+        "answer": 39,
+        "cue_tens": "चार दहाई",
+        "cue_ones": "एक इकाई",
+        "mastery": true,
+        "signal_name": "story_question_first_try"
+      }
+    },
+    {
+      "id": "P02",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CMP_REF_PICK",
+      "prompt_hi": "49 किस संख्या से छोटी है? उस संख्या पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_p02_prompt",
+        "correct": "vo_p02_correct",
+        "correct_explain": "vo_p02_correct_x",
+        "wa1": "vo_try_again",
+        "hint": "vo_p02_hint",
+        "return": "vo_p02_return",
+        "reveal": "vo_p02_reveal"
+      },
+      "data": {
+        "ref": 49,
+        "relation": "greater",
+        "options": [
+          47,
+          39,
+          51
+        ],
+        "answer": 51,
+        "cue_tens": "चार दहाई",
+        "cue_ones": "नौ इकाई",
+        "mastery": true,
+        "signal_name": "story_question_first_try"
+      }
+    },
+    {
+      "id": "P03",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CMP_TRUE_STATEMENT",
+      "prompt_hi": "किस संख्या वाक्य में तुलना सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।",
+      "audio": {
+        "prompt": "vo_p03_prompt",
+        "correct": "vo_p03_correct",
+        "wa1": "vo_p03_wa1",
+        "reveal": "vo_p03_reveal"
+      },
+      "data": {
+        "a": 45,
+        "b": 54,
+        "cards": [
+          "<",
+          ">"
+        ],
+        "correct": "<",
+        "mastery": true,
+        "signal_name": "true_statement_first_try"
+      }
+    },
+    {
+      "id": "P04",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CMP_SORT",
+      "prompt_hi": "हर संख्या को खींचकर सही डिब्बे में रखिए — 50 से बड़ी या 50 से छोटी।",
+      "audio": {
+        "prompt": "vo_p04_prompt",
+        "correct": "vo_sort_correct",
+        "wa1": "vo_try_again",
+        "hint": "vo_p04_hint",
+        "hint_equal_tens": "vo_sort_hint_eq",
+        "all_done": "vo_sort_all_done",
+        "explain": {
+          "49": "vo_cmp_49_50",
+          "38": "vo_cmp_38_50",
+          "72": "vo_cmp_72_50",
+          "27": "vo_cmp_27_50",
+          "61": "vo_cmp_61_50",
+          "55": "vo_cmp_55_50"
+        },
+        "reveal": {
+          "49": "vo_put_49_50",
+          "38": "vo_put_38_50",
+          "72": "vo_put_72_50",
+          "27": "vo_put_27_50",
+          "61": "vo_put_61_50",
+          "55": "vo_put_55_50"
+        }
+      },
+      "data": {
+        "pivot": 50,
+        "items": [
+          49,
+          38,
+          72,
+          27,
+          61,
+          55
+        ],
+        "labels": [
+          "50 से बड़ी",
+          "50 से छोटी"
+        ],
+        "cue_big": "पचास से बड़ी",
+        "cue_small": "पचास से छोटी",
+        "correct_vo": "short",
+        "mastery": true,
+        "signal_name": "gender_sort_correct"
+      }
+    },
+    {
+      "id": "P05",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CMP_SORT",
+      "prompt_hi": "हर संख्या को खींचकर सही डिब्बे में रखिए — 30 से बड़ी या 30 से छोटी।",
+      "audio": {
+        "prompt": "vo_p05_prompt",
+        "correct": "vo_sort_correct",
+        "wa1": "vo_try_again",
+        "hint": "vo_p05_hint",
+        "hint_equal_tens": "vo_sort_hint_eq",
+        "all_done": "vo_sort_all_done",
+        "explain": {
+          "28": "vo_cmp_28_30",
+          "31": "vo_cmp_31_30",
+          "13": "vo_cmp_13_30",
+          "92": "vo_cmp_92_30",
+          "19": "vo_cmp_19_30",
+          "40": "vo_cmp_40_30"
+        },
+        "reveal": {
+          "28": "vo_put_28_30",
+          "31": "vo_put_31_30",
+          "13": "vo_put_13_30",
+          "92": "vo_put_92_30",
+          "19": "vo_put_19_30",
+          "40": "vo_put_40_30"
+        }
+      },
+      "data": {
+        "pivot": 30,
+        "items": [
+          28,
+          31,
+          13,
+          92,
+          19,
+          40
+        ],
+        "labels": [
+          "30 से बड़ी",
+          "30 से छोटी"
+        ],
+        "cue_big": "तीस से बड़ी",
+        "cue_small": "तीस से छोटी",
+        "correct_vo": "short",
+        "mastery": true,
+        "signal_name": "gender_sort_correct"
+      }
+    },
+    {
+      "id": "GAME",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "SPACE_RACE",
+      "prompt_hi": "अपने साथी को चुनिए।",
+      "audio": {
+        "choose": "vo_game_choose",
+        "start": "vo_game_start",
+        "finish": "vo_game_finish"
+      },
+      "data": {
+        "blockers": [
+          [
+            24,
+            42
+          ],
+          [
+            64,
+            61
+          ],
+          [
+            76,
+            67
+          ],
+          [
+            29,
+            41
+          ],
+          [
+            58,
+            53
+          ]
+        ],
+        "creatures": [
+          {
+            "id": "dino",
+            "name": "डिनो"
+          },
+          {
+            "id": "alien",
+            "name": "एलियन"
+          },
+          {
+            "id": "dragon",
+            "name": "ड्रैगन"
+          }
+        ],
+        "signal_name": "space_race_completed"
+      }
+    },
+    {
+      "id": "CEL",
+      "phase": "practice",
+      "eis": "symbolic",
+      "type": "CELEBRATION",
+      "prompt_hi": "शाबाश! आपने संख्याओं की तुलना करना सीख लिया!",
+      "audio": {
+        "prompt": "vo_well_done"
+      },
+      "data": {
+        "end_subtitle": "पहले दहाई, फिर इकाई!"
+      }
+    }
+  ]
+}
+</script>
+
+<!-- ============ ENGINE ============ -->
+<script src="app.js"></script>
+</body>
+</html>

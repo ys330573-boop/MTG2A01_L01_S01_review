@@ -1,0 +1,11 @@
+{
+  // "Go Live" (Live Server) opens the game: it serves the built lesson folder, whose index.html is the game.
+  "liveServer.settings.root": "/3_CURRENT_BUILD",
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.NoBrowser": false,
+  // reload only when the game itself changes - not when specs, screenshots or engine sources are edited
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**", "**/*.md", "**/*.pptx", "**/*.py",
+    "**/0_ORIGINAL_ROUND1/**", "**/1_SPEC/**", "**/2_MOCKUPS/**", "**/4_ENGINE/**", "**/5_CURRENT_BUILD_SCREENSHOTS/**"
+  ]
+}

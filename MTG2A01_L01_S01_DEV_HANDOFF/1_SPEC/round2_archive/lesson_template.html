@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwiftPAL · MTG2A01_L01_S01 · /*__TITLE__*/</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-start">
+
+<!-- BOOT LOADER — [template] r4/P2: white boot screen, no-tap auto-dismiss (see boot()) -->
+<div class="boot-loader" id="bootLoader">
+  <img src="assets/UI/loader.gif" alt="">
+</div>
+
+<div class="stage-wrap"><div class="stage" id="stage">
+
+  <div class="stage-inner">
+    <!-- HEADER -->
+    <div class="header-row">
+      <div class="prompt-band"><div class="prompt-text" id="promptText">…</div></div>
+      <div class="audio-chip" id="audioChip" title="आवाज़ सुनो">
+        <img src="assets/UI/audio.png" alt="Audio">
+      </div>
+      <button class="hint-btn" id="hintBtn" title="hint">
+        <img id="hintImg" src="assets/UI/hint.png" alt="hint">
+      </button>
+    </div>
+
+    <!-- SLIDE STAGE (engine swaps slides here) -->
+    <div class="slide-stage">
+      <div class="slide-host" id="slideHost"></div>
+      <div class="nudge-hand" id="nudgeHand">
+        <img src="assets/UI/nudge_tap.png" alt="">
+      </div>
+    </div>
+
+    <!-- Swiftie buddy: persistent, reacting character (replaces the static header photo + feedback popup) -->
+    <div class="sw-buddy" id="swBuddy"><img id="swBuddyImg" src="assets/UI/sw_anim_rest.png" alt="Swiftie" onerror="this.style.display='none'"></div>
+
+    <!-- Nav button — kit-style pill, floats bottom-right -->
+    <button class="nav-btn" id="navBtn" disabled aria-label="आगे"></button>
+  </div>
+
+  <!-- FEEDBACK OVERLAY — kit-style card + clean Swiftee large -->
+  <div class="hint-overlay" id="hintOverlay">
+    <div class="hint-box" id="hintBox">
+      <img class="hint-mascot" id="hintMascot" src="assets/UI/sw_anim_rest.png" alt=""
+           onerror="this.style.display='none'">
+      <div class="hint-body">
+        <div class="hint-text" id="hintText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE-TRANSITION PEEK GATE — [template] r4/P1: blur stage → Swiftie peeks up from bottom -->
+  <div class="phase-gate" id="phaseGate">
+    <div class="pg-title" id="phaseGateTitle"></div>
+    <img id="phaseGateImg" src="assets/UI/peeking.webp" alt="">
+  </div>
+
+  <!-- TAP-TO-START — uses provided title-screen art -->
+  <div class="start-gate" id="startGate">
+    <div class="sg-card">
+      <img class="sg-mascot" src="assets/UI/new_landing_swiftee_anim.webp" alt="Swiftee"
+           onerror="this.style.display='none'">
+      <div class="sg-content">
+        <div class="sg-title" id="sgTitle">/*__TITLE__*/</div>
+        <!-- r4/#2: concept strip is now DATA-DRIVEN — the engine fills #sgHero from
+             CARD.landing_hero (kind:"concept_strip"). Each tile is a visual example of the
+             ordering task (no words); a new game just declares its cells in card.json. -->
+        <div class="sg-art" id="sgHero"></div>
+      </div>
+      <button class="sg-vo" id="sgVo" type="button" aria-label="सुनो">
+        <img src="assets/UI/vo_button.png" alt="🔊"
+             onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'sg-vo-emo',textContent:'🔊'}))">
+      </button>
+      <button class="sg-btn" id="sgBtn">शुरू करें</button>
+    </div>
+  </div>
+
+  <!-- END / CELEBRATION -->
+  <div class="end-screen" id="endScreen">
+    <div class="end-bg"></div>
+    <div class="confetti" id="confetti"></div>
+    <div class="end-title" id="endTitle"></div>
+    <div class="end-subtitle" id="endSubtitle"></div>
+    <img class="end-mascot" src="assets/UI/sw_lg_celebrating_anim.webp" alt="Swiftee"
+         onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'end-mascot',textContent:'🎉'}))">
+    <button class="end-btn" id="endBtn">आगे बढ़ें →</button>
+  </div>
+
+  <!-- DEV VALIDATOR BANNER -->
+  <div class="dev-banner" id="devBanner"></div>
+
+</div></div>
+
+<!-- ============ CARD DATA (embedded; in prod the compiler does this) ============ -->
+<script type="application/json" id="cardData">
+/*__CARD_JSON__*/
+</script>
+
+<!-- ============ ENGINE ============ -->
+<script src="app.js"></script>
+</body>
+</html>

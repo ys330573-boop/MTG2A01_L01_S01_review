@@ -1,0 +1,608 @@
+{
+ "version": "0.1",
+ "skill_code": "MTG2A01_L03_S01",
+ "lo_code": "MTG2A01_L03",
+ "grade": "G2",
+ "attribute": "A01",
+ "skill_type": "CORE",
+ "part_label": "",
+ "theme": "toybox",
+ "title": {
+  "hi": "संख्याओं का जोड़",
+  "en": "Add horizontally without regrouping"
+ },
+ "landing_hero": {
+  "kind": "pv_story",
+  "people": [
+   "kabir",
+   "tara"
+  ],
+  "build": "castle",
+  "title_look": "wall",
+  "start_at": 3.5
+ },
+ "skill_description_hi": "दो अंकों वाली दो संख्याओं को (बिना हासिल के) क्षैतिज रूप में जोड़ता है।",
+ "phase_distribution": {
+  "tutorial": 6,
+  "guided": 3,
+  "practice": 5
+ },
+ "scaffold_rules": {
+  "nudge_timeout_ms": {
+   "tutorial": 7000,
+   "guided": 7000,
+   "practice": 7000,
+   "independent": 7000
+  },
+  "max_attempts": 3
+ },
+ "signals_expected": [
+  "slide_entered",
+  "slide_completed",
+  "pv_build_done",
+  "pv_merge_done",
+  "mcq_correct",
+  "numpad_correct",
+  "mastery_score",
+  "lesson_completed"
+ ],
+ "assets": {
+  "audio_ext": "ogg",
+  "img_ext": "webp",
+  "audio": {
+   "vo_cel": "assets/voiceover/vo_cel.ogg",
+   "vo_g1_ask": "assets/voiceover/vo_g1_ask.ogg",
+   "vo_g1_correct": "assets/voiceover/vo_g1_correct.ogg",
+   "vo_g1_great": "assets/voiceover/vo_g1_great.ogg",
+   "vo_g1_hint_CA": "assets/voiceover/vo_g1_hint_CA.ogg",
+   "vo_g1_hint_a": "assets/voiceover/vo_g1_hint_a.ogg",
+   "vo_g1_prompt": "assets/voiceover/vo_g1_prompt.ogg",
+   "vo_g1_try_again": "assets/voiceover/vo_g1_try_again.ogg",
+   "vo_g2_correct": "assets/voiceover/vo_g2_correct.ogg",
+   "vo_g2_hint_CA": "assets/voiceover/vo_g2_hint_CA.ogg",
+   "vo_g2_hint_a": "assets/voiceover/vo_g2_hint_a.ogg",
+   "vo_g2_prompt": "assets/voiceover/vo_g2_prompt.ogg",
+   "vo_g3_correct": "assets/voiceover/vo_g3_correct.ogg",
+   "vo_g3_hint_CA": "assets/voiceover/vo_g3_hint_CA.ogg",
+   "vo_g3_hint_a": "assets/voiceover/vo_g3_hint_a.ogg",
+   "vo_g3_prompt": "assets/voiceover/vo_g3_prompt.ogg",
+   "vo_landing": "assets/voiceover/vo_landing.ogg",
+   "vo_p1_correct": "assets/voiceover/vo_p1_correct.ogg",
+   "vo_p1_hint_CA": "assets/voiceover/vo_p1_hint_CA.ogg",
+   "vo_p1_hint_a": "assets/voiceover/vo_p1_hint_a.ogg",
+   "vo_p1_prompt": "assets/voiceover/vo_p1_prompt.ogg",
+   "vo_p1_try_again": "assets/voiceover/vo_p1_try_again.ogg",
+   "vo_p2_correct": "assets/voiceover/vo_p2_correct.ogg",
+   "vo_p2_hint_CA": "assets/voiceover/vo_p2_hint_CA.ogg",
+   "vo_p2_hint_a": "assets/voiceover/vo_p2_hint_a.ogg",
+   "vo_p2_prompt": "assets/voiceover/vo_p2_prompt.ogg",
+   "vo_p3_correct": "assets/voiceover/vo_p3_correct.ogg",
+   "vo_p3_h_digits": "assets/voiceover/vo_p3_h_digits.ogg",
+   "vo_p3_h_lead": "assets/voiceover/vo_p3_h_lead.ogg",
+   "vo_p3_hint_CA": "assets/voiceover/vo_p3_hint_CA.ogg",
+   "vo_p3_prompt": "assets/voiceover/vo_p3_prompt.ogg",
+   "vo_p4_correct": "assets/voiceover/vo_p4_correct.ogg",
+   "vo_p4_h_digits": "assets/voiceover/vo_p4_h_digits.ogg",
+   "vo_p4_hint_CA": "assets/voiceover/vo_p4_hint_CA.ogg",
+   "vo_pt_guided": "assets/voiceover/vo_pt_guided.wav",
+   "vo_pt_practice": "assets/voiceover/vo_pt_practice.wav",
+   "vo_pt_tutorial": "assets/voiceover/vo_pt_tutorial.wav",
+   "vo_t1_a": "assets/voiceover/vo_t1_a.ogg",
+   "vo_t1_ask": "assets/voiceover/vo_t1_ask.ogg",
+   "vo_t1_b": "assets/voiceover/vo_t1_b.ogg",
+   "vo_t1_intro": "assets/voiceover/vo_t1_intro.ogg",
+   "vo_t2_a_digits": "assets/voiceover/vo_t2_a_digits.ogg",
+   "vo_t2_a_ones": "assets/voiceover/vo_t2_a_ones.ogg",
+   "vo_t2_a_tens": "assets/voiceover/vo_t2_a_tens.ogg",
+   "vo_t2_b_digits": "assets/voiceover/vo_t2_b_digits.ogg",
+   "vo_t2_b_ones": "assets/voiceover/vo_t2_b_ones.ogg",
+   "vo_t2_b_tens": "assets/voiceover/vo_t2_b_tens.ogg",
+   "vo_t2_done": "assets/voiceover/vo_t2_done.ogg",
+   "vo_t2_intro": "assets/voiceover/vo_t2_intro.ogg",
+   "vo_t2_merge": "assets/voiceover/vo_t2_merge.ogg",
+   "vo_t2_ones": "assets/voiceover/vo_t2_ones.ogg",
+   "vo_t2_ones_sum": "assets/voiceover/vo_t2_ones_sum.ogg",
+   "vo_t2_tens": "assets/voiceover/vo_t2_tens.ogg",
+   "vo_t2_tens_sum": "assets/voiceover/vo_t2_tens_sum.ogg",
+   "vo_t2_total": "assets/voiceover/vo_t2_total.ogg",
+   "vo_t3_eq": "assets/voiceover/vo_t3_eq.ogg",
+   "vo_t3_total": "assets/voiceover/vo_t3_total.ogg",
+   "vo_t4_a": "assets/voiceover/vo_t4_a.ogg",
+   "vo_t4_ask": "assets/voiceover/vo_t4_ask.ogg",
+   "vo_t4_b": "assets/voiceover/vo_t4_b.ogg",
+   "vo_t4_head": "assets/voiceover/vo_t4_head.ogg",
+   "vo_t5_a_build": "assets/voiceover/vo_t5_a_build.ogg",
+   "vo_t5_a_digits": "assets/voiceover/vo_t5_a_digits.ogg",
+   "vo_t5_b_build": "assets/voiceover/vo_t5_b_build.ogg",
+   "vo_t5_b_digits": "assets/voiceover/vo_t5_b_digits.ogg",
+   "vo_t5_done": "assets/voiceover/vo_t5_done.ogg",
+   "vo_t5_intro": "assets/voiceover/vo_t5_intro.ogg",
+   "vo_t5_tens": "assets/voiceover/vo_t5_tens.ogg",
+   "vo_t5_ones": "assets/voiceover/vo_t5_ones.ogg",
+   "vo_t5_ones_sum": "assets/voiceover/vo_t5_ones_sum.ogg",
+   "vo_t5_tens_sum": "assets/voiceover/vo_t5_tens_sum.ogg",
+   "vo_t5_total": "assets/voiceover/vo_t5_total.ogg",
+   "vo_t6_eq": "assets/voiceover/vo_t6_eq.ogg",
+   "vo_t6_total": "assets/voiceover/vo_t6_total.ogg"
+  }
+ },
+ "slides": [
+  {
+   "id": "T1",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "STORY",
+   "prompt_hi": "कुल कितने ब्लॉक्स ?",
+   "audio": {
+    "intro": "vo_t1_intro",
+    "a": "vo_t1_a",
+    "b": "vo_t1_b",
+    "ask": "vo_t1_ask"
+   },
+   "data": {
+    "mode": "ask",
+    "a": 23,
+    "b": 12,
+    "people": [
+     {
+      "who": "tara"
+     },
+     {
+      "who": "kabir"
+     }
+    ],
+    "signs": {
+     "plus": [
+      "ask",
+      0.545
+     ],
+     "eq": [
+      "ask",
+      0.7
+     ]
+    }
+   }
+  },
+  {
+   "id": "T2",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "PV_DEMO",
+   "prompt_hi": "आइए, 23 और 12 को जोड़ते हैं।",
+   "audio": {
+    "intro": "vo_t2_intro",
+    "a_digits": "vo_t2_a_digits",
+    "a_tens": "vo_t2_a_tens",
+    "a_ones": "vo_t2_a_ones",
+    "b_digits": "vo_t2_b_digits",
+    "b_tens": "vo_t2_b_tens",
+    "b_ones": "vo_t2_b_ones",
+    "merge": "vo_t2_merge",
+    "ones": "vo_t2_ones",
+    "ones_sum": "vo_t2_ones_sum",
+    "tens": "vo_t2_tens",
+    "tens_sum": "vo_t2_tens_sum",
+    "total": "vo_t2_total",
+    "done": "vo_t2_done"
+   },
+   "data": {
+    "a": 23,
+    "b": 12,
+    "build": [
+     "swifty",
+     "child"
+    ],
+    "guide": true,
+    "across": { "o": "swifty", "t": "child" },
+    "sum_at": 0.746,
+    "done_at": [0.353, 0.437, 0.504, 0.599, 0.738],
+    "intro_at": [
+     0.605,
+     0.701
+    ],
+    "digits_at": [
+     [
+      0.078,
+      0.333,
+      0.705
+     ],
+     [
+      0.269,
+      0.498,
+      0.767
+     ]
+    ]
+   }
+  },
+  {
+   "id": "T3",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "STORY",
+   "prompt_hi": "कुल कितने ब्लॉक्स ?",
+   "audio": {
+    "eq": "vo_t3_eq",
+    "total": "vo_t3_total"
+   },
+   "data": {
+    "mode": "sum",
+    "a": 23,
+    "b": 12,
+    "people": [
+     {
+      "who": "tara"
+     },
+     {
+      "who": "kabir"
+     }
+    ],
+    "total": {
+     "who": [
+      "tara",
+      "kabir"
+     ]
+    },
+    "eq_at": [
+     0.051,
+     0.227,
+     0.409,
+     0.616,
+     0.831
+    ],
+    "total_at": 0.606
+   }
+  },
+  {
+   "id": "T4",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "STORY",
+   "prompt_hi": "एक और उदाहरण देखते हैं।",
+   "audio": {
+    "head": "vo_t4_head",
+    "a": "vo_t4_a",
+    "b": "vo_t4_b",
+    "ask": "vo_t4_ask"
+   },
+   "data": {
+    "mode": "ask",
+    "a": 34,
+    "b": 52,
+    "people": [
+     {
+      "who": "tara"
+     },
+     {
+      "who": "maa"
+     }
+    ],
+    "signs": {
+     "plus": [
+      "ask",
+      0.664
+     ],
+     "eq": [
+      "ask",
+      0.707
+     ]
+    }
+   }
+  },
+  {
+   "id": "T5",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "PV_DEMO",
+   "prompt_hi": "आइए, 34 और 52 को जोड़ते हैं।",
+   "audio": {
+    "intro": "vo_t5_intro",
+    "a_digits": "vo_t5_a_digits",
+    "a_build": "vo_t5_a_build",
+    "b_digits": "vo_t5_b_digits",
+    "b_build": "vo_t5_b_build",
+    "merge": "vo_t2_merge",
+    "ones": "vo_t5_ones",
+    "ones_sum": "vo_t5_ones_sum",
+    "tens": "vo_t5_tens",
+    "tens_sum": "vo_t5_tens_sum",
+    "total": "vo_t5_total",
+    "done": "vo_t5_done"
+   },
+   "data": {
+    "a": 34,
+    "b": 52,
+    "build": [
+     "child",
+     "child"
+    ],
+    "sum_at": 0.753,
+    "done_at": [0.312, 0.432, 0.488, 0.584, 0.736],
+    "intro_at": [
+     0.591,
+     0.689
+    ],
+    "digits_at": [
+     [
+      0.066,
+      0.377,
+      0.707
+     ],
+     [
+      0.067,
+      0.349,
+      0.702
+     ]
+    ]
+   }
+  },
+  {
+   "id": "T6",
+   "phase": "tutorial",
+   "eis": "iconic",
+   "type": "STORY",
+   "prompt_hi": "कुल कितने ब्लॉक्स ?",
+   "audio": {
+    "eq": "vo_t6_eq",
+    "total": "vo_t6_total"
+   },
+   "data": {
+    "mode": "sum",
+    "a": 34,
+    "b": 52,
+    "people": [
+     {
+      "who": "tara"
+     },
+     {
+      "who": "maa"
+     }
+    ],
+    "total": {
+     "who": "tara"
+    },
+    "eq_at": [
+     0.048,
+     0.234,
+     0.418,
+     0.625,
+     0.831
+    ],
+    "total_at": 0.604
+   }
+  },
+  {
+   "id": "G1",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "PV_MERGE_MCQ",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_g1_prompt",
+    "great": "vo_g1_great",
+    "ask": "vo_g1_ask",
+    "correct": "vo_g1_correct",
+    "try_again": "vo_g1_try_again",
+    "hint_a": "vo_g1_hint_a",
+    "hint_ca": "vo_g1_hint_CA"
+   },
+   "data": {
+    "no_head": true,
+    "a": 43,
+    "b": 24,
+    "options": [
+     76,
+     47,
+     67
+    ],
+    "eq_at": [
+     0.374,
+     0.52,
+     0.613,
+     0.715,
+     0.84
+    ]
+   }
+  },
+  {
+   "id": "G2",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "PV_MERGE_MCQ",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_g2_prompt",
+    "great": "vo_g1_great",
+    "ask": "vo_g1_ask",
+    "correct": "vo_g2_correct",
+    "try_again": "vo_g1_try_again",
+    "hint_a": "vo_g2_hint_a",
+    "hint_ca": "vo_g2_hint_CA"
+   },
+   "data": {
+    "no_head": true,
+    "a": 30,
+    "b": 25,
+    "options": [
+     55,
+     50,
+     65
+    ],
+    "eq_at": [
+     0.403,
+     0.537,
+     0.622,
+     0.716,
+     0.831
+    ]
+   }
+  },
+  {
+   "id": "G3",
+   "phase": "guided",
+   "eis": "iconic",
+   "type": "PV_MERGE_MCQ",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_g3_prompt",
+    "great": "vo_g1_great",
+    "ask": "vo_g1_ask",
+    "correct": "vo_g3_correct",
+    "try_again": "vo_g1_try_again",
+    "hint_a": "vo_g3_hint_a",
+    "hint_ca": "vo_g3_hint_CA"
+   },
+   "data": {
+    "no_head": true,
+    "a": 62,
+    "b": 20,
+    "options": [
+     72,
+     82,
+     80
+    ],
+    "eq_at": [
+     0.391,
+     0.53,
+     0.617,
+     0.715,
+     0.834
+    ]
+   }
+  },
+  {
+   "id": "P1",
+   "phase": "practice",
+   "eis": "iconic",
+   "type": "PV_NUMPAD",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_p1_prompt",
+    "correct": "vo_p1_correct",
+    "try_again": "vo_p1_try_again",
+    "hint_a": "vo_p1_hint_a",
+    "hint_ca": "vo_p1_hint_CA"
+   },
+   "data": {
+    "a": 32,
+    "b": 15,
+    "eq_at": [
+     0.361,
+     0.509,
+     0.602,
+     0.706,
+     0.832
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "phase": "practice",
+   "eis": "iconic",
+   "type": "PV_NUMPAD",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_p2_prompt",
+    "correct": "vo_p2_correct",
+    "try_again": "vo_p1_try_again",
+    "hint_a": "vo_p2_hint_a",
+    "hint_ca": "vo_p2_hint_CA"
+   },
+   "data": {
+    "a": 40,
+    "b": 30,
+    "eq_at": [
+     0.412,
+     0.542,
+     0.624,
+     0.716,
+     0.827
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "phase": "practice",
+   "eis": "iconic",
+   "type": "MENTAL_MCQ",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_p3_prompt",
+    "correct": "vo_p3_correct",
+    "h_lead": "vo_p3_h_lead",
+    "h_digits": "vo_p3_h_digits",
+    "h_end": "vo_g1_ask",
+    "h_tables": "vo_g1_try_again",
+    "hint_ca": "vo_p3_hint_CA"
+   },
+   "data": {
+    "a": 20,
+    "b": 15,
+    "options": [
+     25,
+     35,
+     70
+    ],
+    "hints": [
+     "digits",
+     "tables",
+     "merge_reveal"
+    ],
+    "eq_at": [
+     0.39,
+     0.529,
+     0.616,
+     0.714,
+     0.832
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "phase": "practice",
+   "eis": "iconic",
+   "type": "MENTAL_MCQ",
+   "prompt_hi": "संख्याएँ जोड़िए।",
+   "audio": {
+    "prompt": "vo_p3_prompt",
+    "correct": "vo_p4_correct",
+    "h_lead": "vo_p3_h_lead",
+    "h_digits": "vo_p4_h_digits",
+    "h_end": "vo_g1_ask",
+    "h_tables": "vo_g1_try_again",
+    "hint_ca": "vo_p4_hint_CA"
+   },
+   "data": {
+    "a": 14,
+    "b": 30,
+    "options": [
+     34,
+     17,
+     44
+    ],
+    "hints": [
+     "digits",
+     "tables",
+     "merge_reveal"
+    ],
+    "eq_at": [
+     0.384,
+     0.524,
+     0.613,
+     0.712,
+     0.831
+    ]
+   }
+  },
+  {
+   "id": "CEL",
+   "phase": "practice",
+   "eis": "enactive",
+   "type": "CELEBRATION",
+   "prompt_hi": "",
+   "audio": {
+    "prompt": "vo_cel"
+   },
+   "data": {}
+  }
+ ]
+}
