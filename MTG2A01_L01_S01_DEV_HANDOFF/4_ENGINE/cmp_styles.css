@@ -740,3 +740,24 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
 /* hidden overflow that can never be scrolled (a focused / clicked button used to scroll the race box and the page,
    which pushed the whole race off-centre) */
 body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
+
+/* ---- round 3.20: the mothership is the finish station (user: "नई वाली में जाते हुए दिखे") ----
+   600 × 180 (the art's 1600 × 480 registration canvas, scaled), parts stacked exactly; the lights are a 4-frame sheet
+   (8 fps); at "beam" the tractor beam + its shimmer (4 frames, 10 fps) reach down to the pods; "gulp" = a pod went in */
+.sr-station{width:600px;top:-300px;}
+.sr-station.in{top:60px;}               /* the dome stays ~19 px below the progress bar */
+.sr-ms{position:relative;width:600px;height:180px;}
+.sr-ms > img,.sr-mslights{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;}
+.sr-mslights{background-size:400% 100%;background-repeat:no-repeat;animation:srLights .5s step-end infinite;}
+@keyframes srLights{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-msbeam,.sr-msshim{position:absolute;left:50%;top:118px;width:320px;height:440px;margin-left:-160px;background-repeat:no-repeat;
+  opacity:0;transform:scaleY(.6);transform-origin:50% 0;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.sr-msbeam{background-size:100% 100%;}
+.sr-msshim{background-size:400% 100%;animation:srShim .4s step-end infinite;}
+@keyframes srShim{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-station.beam .sr-msbeam{opacity:.85;transform:none;}
+.sr-station.beam .sr-msshim{opacity:.9;transform:none;}
+.sr-station.gulp .sr-ms{animation:srGulp .6s ease;}
+@keyframes srGulp{40%{scale:1.05;filter:brightness(1.25) drop-shadow(0 0 18px rgba(63,224,197,.8));}}
+.sr-station-svg{display:none;}
+@media (prefers-reduced-motion:reduce){ .sr-mslights,.sr-msshim{animation:none;} }

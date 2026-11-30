@@ -3116,6 +3116,27 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
    which pushed the whole race off-centre) */
 body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
 
+/* ---- round 3.20: the mothership is the finish station (user: "नई वाली में जाते हुए दिखे") ----
+   600 × 180 (the art's 1600 × 480 registration canvas, scaled), parts stacked exactly; the lights are a 4-frame sheet
+   (8 fps); at "beam" the tractor beam + its shimmer (4 frames, 10 fps) reach down to the pods; "gulp" = a pod went in */
+.sr-station{width:600px;top:-300px;}
+.sr-station.in{top:60px;}               /* the dome stays ~19 px below the progress bar */
+.sr-ms{position:relative;width:600px;height:180px;}
+.sr-ms > img,.sr-mslights{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;}
+.sr-mslights{background-size:400% 100%;background-repeat:no-repeat;animation:srLights .5s step-end infinite;}
+@keyframes srLights{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-msbeam,.sr-msshim{position:absolute;left:50%;top:118px;width:320px;height:440px;margin-left:-160px;background-repeat:no-repeat;
+  opacity:0;transform:scaleY(.6);transform-origin:50% 0;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.sr-msbeam{background-size:100% 100%;}
+.sr-msshim{background-size:400% 100%;animation:srShim .4s step-end infinite;}
+@keyframes srShim{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-station.beam .sr-msbeam{opacity:.85;transform:none;}
+.sr-station.beam .sr-msshim{opacity:.9;transform:none;}
+.sr-station.gulp .sr-ms{animation:srGulp .6s ease;}
+@keyframes srGulp{40%{scale:1.05;filter:brightness(1.25) drop-shadow(0 0 18px rgba(63,224,197,.8));}}
+.sr-station-svg{display:none;}
+@media (prefers-reduced-motion:reduce){ .sr-mslights,.sr-msshim{animation:none;} }
+
 /* ==== CMP STYLES END ==== */
 </style>
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
@@ -13942,42 +13963,7 @@ Object.assign(SlideModules, {
    SPACE_RACE — deck slides 20-22: pick a creature, fly up, clear 5 asteroid blockers by
    choosing < or >, reach the space station. Wrong = error sound only (no hint/VO/hand, ever).
    ===================================================================================== */
-const SR_CREATURES = {
-  dino:   { body: "#5BC236", dark: "#2F8A1E", fin: "#E8463C", ring: "#FFD23F" },
-  alien:  { body: "#B48BEA", dark: "#7A55B8", fin: "#3F8CEB", ring: "#FFD23F" },
-  dragon: { body: "#FF9A2E", dark: "#D0651A", fin: "#8B5BD6", ring: "#FFD23F" }
-};
-function srShipSVG(id){
-  const c = SR_CREATURES[id];
-  let head = "";
-  if(id === "dino") head = `<path d="M40 40 l6-14 6 12 6-14 6 13 6-12 4 15" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round"/>
-      <ellipse cx="60" cy="52" rx="26" ry="22" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
-      <ellipse cx="74" cy="58" rx="13" ry="9" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/>
-      <circle cx="79" cy="56" r="1.8" fill="#1B2A4A"/>`;
-  if(id === "alien") head = `<path d="M48 34 Q42 16 36 12 M72 34 Q78 16 84 12" fill="none" stroke="#1B2A4A" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="36" cy="12" r="5" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2"/><circle cx="84" cy="12" r="5" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2"/>
-      <ellipse cx="60" cy="52" rx="27" ry="23" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
-      <ellipse cx="32" cy="52" rx="7" ry="10" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/><ellipse cx="88" cy="52" rx="7" ry="10" fill="${c.body}" stroke="#1B2A4A" stroke-width="2.5"/>`;
-  if(id === "dragon") head = `<path d="M30 70 Q14 52 22 38 Q30 52 40 58 Z M90 70 Q106 52 98 38 Q90 52 80 58 Z" fill="${c.dark}" stroke="#1B2A4A" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M44 36 l-4-14 10 9 Z M76 36 l4-14 -10 9 Z" fill="#FFD23F" stroke="#1B2A4A" stroke-width="2" stroke-linejoin="round"/>
-      <ellipse cx="60" cy="52" rx="26" ry="22" fill="${c.body}" stroke="#1B2A4A" stroke-width="3"/>
-      <ellipse cx="60" cy="62" rx="12" ry="7" fill="#FFD9A8" stroke="#1B2A4A" stroke-width="2"/>`;
-  return `<svg class="sr-ship-svg" viewBox="0 0 120 210" aria-hidden="true">
-    <g class="sr-flame"><path d="M44 168 Q60 214 76 168 Z" fill="#FFB020"/><path d="M51 168 Q60 198 69 168 Z" fill="#FFF0A0"/></g>
-    <path d="M30 128 L12 160 L34 156 Z M90 128 L108 160 L86 156 Z" fill="${c.fin}" stroke="#1B2A4A" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M60 64 C92 78 96 130 84 168 L36 168 C24 130 28 78 60 64 Z" fill="#F4F7FF" stroke="#1B2A4A" stroke-width="3.5"/>
-    <rect x="44" y="160" width="32" height="10" rx="4" fill="${c.fin}" stroke="#1B2A4A" stroke-width="3"/>
-    <circle cx="60" cy="122" r="13" fill="#7FD3FF" stroke="${c.ring}" stroke-width="5"/><circle cx="60" cy="122" r="13" fill="none" stroke="#1B2A4A" stroke-width="2"/>
-    <path d="M36 82 Q60 66 84 82" fill="none" stroke="#1B2A4A" stroke-width="3" stroke-linecap="round"/>
-    <g transform="translate(60 74) scale(1.42) translate(-60 -58)">
-    ${head}
-    <circle cx="50" cy="48" r="7" fill="#fff" stroke="#1B2A4A" stroke-width="2"/><circle cx="66" cy="48" r="7" fill="#fff" stroke="#1B2A4A" stroke-width="2"/>
-    <circle cx="51.5" cy="49" r="3.4" fill="#1B2A4A"/><circle cx="67.5" cy="49" r="3.4" fill="#1B2A4A"/>
-    <circle cx="52.5" cy="47.5" r="1.1" fill="#fff"/><circle cx="68.5" cy="47.5" r="1.1" fill="#fff"/>
-    <path d="M50 60 Q58 67 66 60" fill="#C2185B" stroke="#1B2A4A" stroke-width="2" stroke-linecap="round"/>
-    </g>
-  </svg>`;
-}
+/* (round 3.20: the drawn rockets srShipSVG / SR_CREATURES are retired — the race uses the Mothership Drop pods, srPod) */
 function srRock(seed){
   const pts = []; const N = 11;
   for(let i = 0; i < N; i++){
@@ -13991,15 +13977,7 @@ function srRock(seed){
     <path class="sr-crack" d="M60 14 L54 40 L66 56 L50 76 L60 106 M66 56 L92 64" fill="none" stroke="#1D2133" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
 }
-const SR_STATION = `<svg class="sr-station-svg" viewBox="0 0 400 220" aria-hidden="true">
-  <g class="sr-flags">${[...Array(9)].map((_, i)=> `<path d="M${30 + i * 40} 18 l14 24 l14 -24 Z" fill="${["#FF5A7A","#FFD23F","#4ED37B","#4EA3F0","#B48BEA"][i % 5]}"/>`).join("")}<path d="M24 18 Q200 34 376 18" fill="none" stroke="#B9C2FF" stroke-width="2"/></g>
-  <ellipse cx="200" cy="150" rx="190" ry="44" fill="#9AA6E8" stroke="#2B2F6B" stroke-width="5"/>
-  <ellipse cx="200" cy="112" rx="120" ry="66" fill="#C9D2FF" stroke="#2B2F6B" stroke-width="5"/>
-  <ellipse cx="200" cy="74" rx="60" ry="36" fill="#7FD3FF" stroke="#2B2F6B" stroke-width="5" opacity=".95"/>
-  ${[...Array(7)].map((_, i)=> `<rect x="${58 + i * 42}" y="136" width="26" height="14" rx="4" fill="#FFE27A" stroke="#2B2F6B" stroke-width="3"/>`).join("")}
-  <path d="M168 190 h64 l-8 26 h-48 Z" fill="#FFD23F" stroke="#2B2F6B" stroke-width="4" class="sr-dock"/>
-  <circle cx="200" cy="34" r="8" fill="#FFD23F" stroke="#2B2F6B" stroke-width="3"/><line x1="200" y1="40" x2="200" y2="50" stroke="#2B2F6B" stroke-width="4"/>
-</svg>`;
+/* (round 3.20: the drawn station SR_STATION is retired — the mothership is the station) */
 
 /* soft procedural space music (no audio file needed) + applause */
 function srMusicStart(){
@@ -14150,7 +14128,11 @@ SlideModules.SPACE_RACE = {
         <div class="sr-progress">${d.blockers.map(()=> '<span class="sr-step"></span>').join("")}</div>
         <button class="sr-sound" aria-label="संगीत"><span class="on">🔊</span><span class="off">🔇</span></button>
       </div>
-      <div class="sr-station">${SR_STATION}</div>
+      <div class="sr-station"><div class="sr-ms">
+        <i class="sr-msbeam" style="background-image:url('${SR_A("l4_ship_beam")}')"></i><i class="sr-msshim" style="background-image:url('${SR_A("sp_beam_shimmer")}')"></i>
+        <img src="${SR_A("l4_ship_belly_glow")}" alt="" draggable="false"><img src="${SR_A("l4_ship_hull")}" alt="" draggable="false">
+        <img src="${SR_A("l4_ship_canopy")}" alt="" draggable="false"><i class="sr-mslights" style="background-image:url('${SR_A("l4_ship_lights")}')"></i>
+      </div></div>
       <div class="sr-blocker"></div>
       <div class="sr-lanes"></div>
       <div class="sr-dust"></div>
@@ -14160,14 +14142,13 @@ SlideModules.SPACE_RACE = {
         <div class="sr-cards">${d.creatures.map(c => `<button class="sr-card" data-id="${c.id}">${srPod(c.id)}</button>`).join("")}</div>
         <button class="sr-go" disabled>शुरू करें</button>
       </div>
-      <div class="sr-finish"><div class="sr-fx"></div><div class="sr-msg">${cmpText(A.finish) || ""}</div><button class="sr-again">फिर से खेलें ↻</button></div>
     </div>`);
     host.appendChild(root);
     const sel = root.querySelector(".sr-select"), go = sel.querySelector(".sr-go");
     const lanes = root.querySelector(".sr-lanes"), blockerEl = root.querySelector(".sr-blocker");
     const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step");
     const sky = root.querySelector(".sr-sky"), deco = root.querySelector(".sr-deco");
-    const finish = root.querySelector(".sr-finish"), station = root.querySelector(".sr-station");
+    const station = root.querySelector(".sr-station");
     let picked = null, idx = 0, inputOpen = false, wrongs = 0, speed = 0, target = 0, y = 0, raf = 0, last = 0;
     const dust = root.querySelector(".sr-dust");
 
@@ -14297,24 +14278,31 @@ SlideModules.SPACE_RACE = {
         });
       });
     };
-    /* 8. finish: the station appears; the selected creature leads the arrival, the companions follow */
+    /* 8. finish (round 3.20, user): the MOTHERSHIP is the station. It comes in from the top and switches on its beam;
+       the pods rise into its belly one by one, the child's first. The moment the child's pod is inside: confetti and
+       «वाह! आप अंतरिक्ष स्टेशन पहुँच गए!»; when that line has ended the lesson moves on to its end screen. */
+    const dockInto = (sh, ms)=>{
+      const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
+      const b = station.getBoundingClientRect(), r = sh.getBoundingClientRect();
+      const dx = (b.left + b.width / 2 - (r.left + r.width / 2)) / sc, dy = (b.top + b.height * .66 - (r.top + r.height / 2)) / sc;
+      sh.style.transition = `transform ${ms}ms cubic-bezier(.55,0,.75,.2), opacity 360ms ease ${ms - 380}ms`;
+      sh.style.transform = `translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) scale(.18)`;
+      sh.style.opacity = "0";
+    };
     const arrive = ()=>{
       root.classList.add("arriving"); station.classList.add("in"); target = 120;
       lead[picked] = LEAD_MAX; others().forEach(id => { lead[id] = 24; }); showLead();      /* the child arrives first */
       T.after(1400, ()=>{ target = 0; });
-      T.after(1600, ()=>{
-        const ships = cmpAll(lanes, ".sr-ship"); const me = ships.find(s => s.classList.contains("me"));
-        me.classList.add("dock"); ships.filter(s => s !== me).forEach((s, i)=> T.after(500 + i * 350, ()=> s.classList.add("dock")));
-      });
-      T.after(3000, ()=>{
-        finish.classList.add("show"); srApplause(); sfxCorrect();
-        const fx = finish.querySelector(".sr-fx"); for(let i = 0; i < 26; i++){ const s = document.createElement("i"); s.className = "sr-star";
-          s.style.left = (Math.random() * 100) + "%"; s.style.animationDelay = (Math.random() * 1.2) + "s"; s.style.setProperty("--s", (0.6 + Math.random() * 0.9).toFixed(2)); fx.appendChild(s); }
+      T.after(1900, ()=> station.classList.add("beam"));
+      const ships = cmpAll(lanes, ".sr-ship"), me = ships.find(sh => sh.classList.contains("me"));
+      T.after(2400, ()=> dockInto(me, 1300));
+      ships.filter(sh => sh !== me).forEach((sh, i)=> T.after(2900 + i * 450, ()=> dockInto(sh, 1300)));
+      T.after(3700, ()=>{                                        // the child's pod is inside
+        cmpRe(station, "gulp"); try{ confettiCannon(); }catch(e){} sfxCorrect(); srApplause(); setSwMood("celebrate");
         GameBus.emit(d.signal_name || "space_race_completed", { slide_id: slide.id, phase: slide.phase, creature: picked });
-        cmpSay(T, A.finish, ()=>{ $("navBtn").style.display = ""; cmpSolved(T, true); });
+        cmpSay(T, A.finish, ()=> T.after(700, ()=>{ $("navBtn").style.display = ""; completeSlide(true); }));
       });
     };
-    root.querySelector(".sr-again").onclick = ()=>{ cmpIdleStop(); mountSlide(state.idx); };
     state.replayAudio = ()=>{ if(!picked) cmpSay(T, A.choose); };
   }
 };
