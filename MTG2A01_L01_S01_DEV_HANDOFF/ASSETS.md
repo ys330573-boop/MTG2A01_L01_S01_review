@@ -284,6 +284,8 @@ The plain `<` and `>` (no face) stay as text or code shapes, so they can be high
 
 ## 8. The space-race game
 
+> **Delivered (round 3.20):** the «Mothership Drop» 2.5D pack (`2_MOCKUPS/art_mothership_drop/`, brief `1_SPEC/INTRO_MOTHERSHIP_DROP.md`) now supplies the race's pods, flames, blinks, stars, nebulae, planet and dust, plus the intro's mothership, beam, moon and pads (`assets/sr/`). The asteroids and the finish station below are still the drawn stand-ins.
+
 Follow `slide22_space_game_moodboard.png`:
 
 - dark-blue 2D space;

@@ -1,0 +1,9 @@
+{
+  "assetChecks": "passed",
+  "browserChecks": "passed",
+  "consoleErrors": [],
+  "assetCount": 23,
+  "webpBytes": 290532,
+  "webpBudgetPassed": true,
+  "devicePerformance": "Desktop Chromium only; 2 GB Android 60 fps not measured."
+}

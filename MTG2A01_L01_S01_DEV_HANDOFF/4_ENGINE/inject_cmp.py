@@ -6,10 +6,11 @@
   + 4_ENGINE/cmp_modules.js         (injected just before the shell's boot(), between fences)
   ->  3_CURRENT_BUILD/index.html    (one file, as the reference ships)
 
-Plus three small, asserted patches to the shell (each fails the build if its anchor moves):
+Plus four small, asserted patches to the shell (each fails the build if its anchor moves):
   P1 xAPI question_format + "answerable" lists know this lesson's slide types
   P2 the landing's play button also releases after a not-yet-recorded greeting (silent-VO pacing)
   P3 ASSET_SIZES regenerated from 3_CURRENT_BUILD/assets (the shell only prefetches / plays listed files)
+  P5 GSAP 3.12.5 core inlined in <head> (4_ENGINE/vendor) for the Space Race intro
   (P4, which dropped pv_rod11.webp from the head preload list, is retired: the reference's blocks ship now)
 
 Run from the handoff root:  python -I 4_ENGINE/inject_cmp.py   (the builder runs it for you)
@@ -95,6 +96,13 @@ s0 = html.index("/* @asset-sizes:begin")
 s0 = html.index("\n", s0) + 1
 s1 = html.index("/* @asset-sizes:end */")
 html = html[:s0] + body + html[s1:]
+
+# P5 (round 3.20) GSAP 3.12.5 core, inlined in <head> (the Space Race intro's timeline; the official cdnjs build,
+#    4_ENGINE/vendor/gsap-3.12.5.min.js — one file, no network request at run time)
+gsap_src = read(os.path.join(HERE, "vendor", "gsap-3.12.5.min.js"))
+if re.search(r"</\s*script", gsap_src, re.I):
+    die("vendor/gsap-3.12.5.min.js contains a closing </script> tag")
+html = once(html, "</head>", "<script>/* GSAP 3.12.5 (gsap.com, standard license) */\n" + gsap_src + "\n</script>\n</head>", "P5 gsap")
 
 # JS: this lesson's modules, just before the shell's boot()
 anchor = "\nboot();\n"

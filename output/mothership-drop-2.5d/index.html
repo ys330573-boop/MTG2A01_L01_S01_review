@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mothership Drop · 2.5D assets</title>
+  <link rel="stylesheet" href="preview.css">
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="manifest.js" defer></script>
+  <script src="preview.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div><span class="eyebrow">SPACE RACE</span><h1>Mothership Drop</h1></div><span class="tag">2.5D · TRANSPARENT LAYERS</span></header>
+    <section class="player" aria-label="Animated mothership arrival and racer pod landing">
+      <div id="viewport"><div id="stage"><div id="world"></div><div id="countdown" aria-hidden="true"></div><div class="mission"><span class="status-dot"></span> LAUNCH SEQUENCE <span id="phase">Preparing assets</span></div></div><div id="loading" role="status">Preparing your launch…</div></div>
+      <div class="controls"><button id="replay" disabled>↻ Replay</button><button id="pause" disabled>Pause</button><input id="scrub" aria-label="Animation timeline" type="range" min="0" max="8.2" step="0.01" value="0" disabled><output id="time">0.0 / 8.2 s</output><label class="motion"><input id="reduced" type="checkbox"> Gentle motion</label></div>
+    </section>
+    <div class="collection-heading"><div><span class="eyebrow">THE ASSET COLLECTION</span><h2>Every piece, its own layer.</h2></div><a href="manifest.json" download>Asset manifest ↓</a></div>
+    <p class="description">Dimensional forms, soft highlights, and separate transparent layers. Select an asset to open its full-resolution PNG. Checkerboards below show transparency and are not part of the files.</p>
+    <div id="gallery"></div>
+    <footer>1333 × 750 stage · GSAP parallax · Separate PNGs + WebP · No external runtime requests</footer>
+  </main>
+</body>
+</html>

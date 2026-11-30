@@ -1,0 +1,459 @@
+{
+  "style": "2.5D rounded dimensional cartoon; user correction supersedes flat 2D style",
+  "stage": [
+    1333,
+    750
+  ],
+  "duration": 8.2,
+  "webpTotalBytes": 290532,
+  "webpBudgetBytes": 300000,
+  "webpBudgetPassed": true,
+  "webpQuality": 35,
+  "assets": [
+    {
+      "name": "l1_stars_far",
+      "file": "l1_stars_far.png",
+      "label": "l1 stars far",
+      "width": 2048,
+      "height": 2048,
+      "cellWidth": 2048,
+      "cellHeight": 2048,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 1024,
+      "webpHeight": 1024,
+      "webpBytes": 11420
+    },
+    {
+      "name": "l2_nebula_purple",
+      "file": "l2_nebula_purple.png",
+      "label": "l2 nebula purple",
+      "width": 1600,
+      "height": 800,
+      "cellWidth": 1600,
+      "cellHeight": 800,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 800,
+      "webpHeight": 400,
+      "webpBytes": 32610
+    },
+    {
+      "name": "l2_nebula_teal",
+      "file": "l2_nebula_teal.png",
+      "label": "l2 nebula teal",
+      "width": 1400,
+      "height": 700,
+      "cellWidth": 1400,
+      "cellHeight": 700,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 700,
+      "webpHeight": 350,
+      "webpBytes": 31168
+    },
+    {
+      "name": "l2_nebula_magenta",
+      "file": "l2_nebula_magenta.png",
+      "label": "l2 nebula magenta",
+      "width": 1800,
+      "height": 600,
+      "cellWidth": 1800,
+      "cellHeight": 600,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 900,
+      "webpHeight": 300,
+      "webpBytes": 37346
+    },
+    {
+      "name": "l2_stars_warm",
+      "file": "l2_stars_warm.png",
+      "label": "l2 stars warm",
+      "width": 2048,
+      "height": 1024,
+      "cellWidth": 2048,
+      "cellHeight": 1024,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 1024,
+      "webpHeight": 512,
+      "webpBytes": 4804
+    },
+    {
+      "name": "l3_planet_blue",
+      "file": "l3_planet_blue.png",
+      "label": "l3 planet blue",
+      "width": 512,
+      "height": 512,
+      "cellWidth": 512,
+      "cellHeight": 512,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 256,
+      "webpHeight": 256,
+      "webpBytes": 4874
+    },
+    {
+      "name": "l4_moon_surface",
+      "file": "l4_moon_surface.png",
+      "label": "l4 moon surface",
+      "width": 4096,
+      "height": 1024,
+      "cellWidth": 4096,
+      "cellHeight": 1024,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0
+      ],
+      "webpWidth": 2048,
+      "webpHeight": 512,
+      "webpBytes": 14622
+    },
+    {
+      "name": "l4_launch_pad",
+      "file": "l4_launch_pad.png",
+      "label": "l4 launch pad",
+      "width": 512,
+      "height": 160,
+      "cellWidth": 512,
+      "cellHeight": 160,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 256,
+      "webpHeight": 80,
+      "webpBytes": 3100
+    },
+    {
+      "name": "l4_ship_hull",
+      "file": "l4_ship_hull.png",
+      "label": "l4 ship hull",
+      "width": 1600,
+      "height": 480,
+      "cellWidth": 1600,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 800,
+      "webpHeight": 240,
+      "webpBytes": 6320
+    },
+    {
+      "name": "l4_ship_canopy",
+      "file": "l4_ship_canopy.png",
+      "label": "l4 ship canopy",
+      "width": 1600,
+      "height": 480,
+      "cellWidth": 1600,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 800,
+      "webpHeight": 240,
+      "webpBytes": 3258
+    },
+    {
+      "name": "l4_ship_belly_glow",
+      "file": "l4_ship_belly_glow.png",
+      "label": "l4 ship belly glow",
+      "width": 1600,
+      "height": 480,
+      "cellWidth": 1600,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 800,
+      "webpHeight": 240,
+      "webpBytes": 3424
+    },
+    {
+      "name": "l4_ship_lights",
+      "file": "l4_ship_lights.png",
+      "label": "l4 ship lights",
+      "width": 6400,
+      "height": 480,
+      "cellWidth": 1600,
+      "cellHeight": 480,
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 3200,
+      "webpHeight": 240,
+      "webpBytes": 10888
+    },
+    {
+      "name": "l4_ship_beam",
+      "file": "l4_ship_beam.png",
+      "label": "l4 ship beam",
+      "width": 800,
+      "height": 1600,
+      "cellWidth": 800,
+      "cellHeight": 1600,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0
+      ],
+      "webpWidth": 400,
+      "webpHeight": 800,
+      "webpBytes": 23126
+    },
+    {
+      "name": "l4_pod_dino",
+      "file": "l4_pod_dino.png",
+      "label": "l4 pod dino",
+      "width": 320,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 160,
+      "webpHeight": 240,
+      "webpBytes": 4636
+    },
+    {
+      "name": "l4_pod_alien",
+      "file": "l4_pod_alien.png",
+      "label": "l4 pod alien",
+      "width": 320,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 160,
+      "webpHeight": 240,
+      "webpBytes": 4590
+    },
+    {
+      "name": "l4_pod_dragon",
+      "file": "l4_pod_dragon.png",
+      "label": "l4 pod dragon",
+      "width": 320,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 160,
+      "webpHeight": 240,
+      "webpBytes": 4618
+    },
+    {
+      "name": "l5_dust",
+      "file": "l5_dust.png",
+      "label": "l5 dust",
+      "width": 2048,
+      "height": 2048,
+      "cellWidth": 2048,
+      "cellHeight": 2048,
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 1024,
+      "webpHeight": 1024,
+      "webpBytes": 18674
+    },
+    {
+      "name": "sp_flame",
+      "file": "sp_flame.png",
+      "label": "sp flame",
+      "width": 768,
+      "height": 256,
+      "cellWidth": 128,
+      "cellHeight": 256,
+      "frames": 6,
+      "fps": 12,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0
+      ],
+      "webpWidth": 384,
+      "webpHeight": 128,
+      "webpBytes": 8290
+    },
+    {
+      "name": "sp_beam_shimmer",
+      "file": "sp_beam_shimmer.png",
+      "label": "sp beam shimmer",
+      "width": 1600,
+      "height": 800,
+      "cellWidth": 400,
+      "cellHeight": 800,
+      "frames": 4,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 800,
+      "webpHeight": 400,
+      "webpBytes": 6206
+    },
+    {
+      "name": "sp_land_puff",
+      "file": "sp_land_puff.png",
+      "label": "sp land puff",
+      "width": 2304,
+      "height": 192,
+      "cellWidth": 384,
+      "cellHeight": 192,
+      "frames": 6,
+      "fps": 18,
+      "loop": false,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "webpWidth": 1152,
+      "webpHeight": 96,
+      "webpBytes": 6390
+    },
+    {
+      "name": "sp_pod_blink_dino",
+      "file": "sp_pod_blink_dino.png",
+      "label": "sp pod blink dino",
+      "width": 1280,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 640,
+      "webpHeight": 240,
+      "webpBytes": 16690
+    },
+    {
+      "name": "sp_pod_blink_alien",
+      "file": "sp_pod_blink_alien.png",
+      "label": "sp pod blink alien",
+      "width": 1280,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 640,
+      "webpHeight": 240,
+      "webpBytes": 16854
+    },
+    {
+      "name": "sp_pod_blink_dragon",
+      "file": "sp_pod_blink_dragon.png",
+      "label": "sp pod blink dragon",
+      "width": 1280,
+      "height": 480,
+      "cellWidth": 320,
+      "cellHeight": 480,
+      "frames": 4,
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.85
+      ],
+      "webpWidth": 640,
+      "webpHeight": 240,
+      "webpBytes": 16624
+    }
+  ],
+  "notes": [
+    "PNG masters retain full alpha; WebP alpha is quantized for size.",
+    "Pod still images are frame 1 of their registered blink sheets.",
+    "Generated source artwork is preserved separately.",
+    "Lights, stars, shimmer and dust are deterministic geometric effects.",
+    "Art is 2.5D rendered imagery, not meshes or a 3D model.",
+    "60 fps on a 2 GB Android device requires on-device profiling."
+  ]
+}

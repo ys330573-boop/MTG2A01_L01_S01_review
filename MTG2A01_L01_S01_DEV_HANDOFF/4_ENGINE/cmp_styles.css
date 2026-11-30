@@ -683,3 +683,60 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
 /* round 3.19: T05's scene is the supplied final art (2_MOCKUPS/art_build_houses.png). Kept clear of the frame's border
    (its top edge sat on it) with room above and below */
 .cmp-houses-img{inset:18px 0 18px 0;}
+
+/* ==== round 3.20: Space Race — the Mothership Drop art (assets/sr) + race positions ==== */
+/* racer pods: blink sheet (4 frames: open / half / closed / half, 2.75 s open) + engine-flame sheet (6 frames, 12 fps) */
+.sr-pod{--pw:100px;position:relative;display:block;width:var(--pw);height:calc(var(--pw) * 1.5);}
+.sr-pbody,.sr-pflame{position:absolute;display:block;background-repeat:no-repeat;pointer-events:none;}
+.sr-pbody{inset:0;background-size:400% 100%;animation:srBlink 3.25s step-end infinite;}
+.sr-pflame{left:32.5%;top:82%;width:35%;height:40%;background-size:600% 100%;animation:srFlameSp .5s step-end infinite;transform-origin:50% 0;}
+@keyframes srBlink{0%{background-position:0 0}84.6%{background-position:33.333% 0}88.5%{background-position:66.667% 0}92.3%{background-position:100% 0}96.2%{background-position:0 0}}
+@keyframes srFlameSp{0%{background-position:0 0}16.67%{background-position:20% 0}33.33%{background-position:40% 0}50%{background-position:60% 0}66.67%{background-position:80% 0}83.33%{background-position:100% 0}}
+.sr-card .sr-pod{--pw:150px;}
+.sr-card{align-items:flex-start;padding-top:22px;}
+/* the race row: smaller pods so they have room to move up and down between the asteroids and the buttons */
+.sr-lanes{bottom:184px;height:172px;gap:142px;}
+.sr-ship{width:92px;height:172px;top:var(--lead,0px);transition:top 1.1s cubic-bezier(.4,0,.2,1),transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;}
+.sr-ship .sr-pod{--pw:92px;}
+.sr-ship.me .sr-pbody{filter:drop-shadow(0 0 3px #FFD23F) drop-shadow(0 0 9px rgba(255,210,63,.75));}
+.sr-ship.me::after{bottom:auto;top:124px;width:82px;margin-left:-41px;}
+.sr-ship.boost .sr-pflame{animation:srFlameSp .5s step-end infinite,srBoost .9s ease;}
+@keyframes srBoost{30%{scale:1.15 1.6;}}
+@media (prefers-reduced-motion:reduce){ .sr-pbody,.sr-pflame{animation:none;} }
+/* the race sky in the intro's palette, with the new star tiles; far nebula clouds + the blue planet drift by */
+.sr-sky{background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.45),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
+.sr-stars.s1{background-image:url("assets/sr/l1_stars_far.webp");background-size:640px 640px;opacity:.9;}
+.sr-stars.s2{background-image:url("assets/sr/l2_stars_warm.webp");background-size:900px 450px;opacity:.8;}
+.sr-d.pb{width:130px;height:130px;background:url("assets/sr/l3_planet_blue.webp") center/contain no-repeat;}
+.sr-d.neb{width:560px;height:280px;margin-left:-280px;background:center/contain no-repeat;opacity:.75;}
+.sr-d.nebp{background-image:url("assets/sr/l2_nebula_purple.webp");}
+.sr-d.nebt{background-image:url("assets/sr/l2_nebula_teal.webp");}
+.sr-d.nebm{background-image:url("assets/sr/l2_nebula_magenta.webp");}
+/* foreground dust: above the pods, below the buttons; scrolls faster than everything else */
+.sr-dust{position:absolute;inset:-20px 0;z-index:9;pointer-events:none;background:url("assets/sr/l5_dust.webp") repeat;background-size:900px 900px;background-position:0 var(--y3,0);opacity:.45;}
+/* the picker waits for the intro */
+.sr-select.wait{opacity:0;pointer-events:none;}
+.sr-select{background:rgba(8,12,48,.55);}
+/* the intro (built by srIntro) */
+.sr-intro{position:absolute;inset:0;z-index:16;overflow:hidden;background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.4),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
+.sr-iworld{position:absolute;inset:0;}
+.sr-il{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
+.sr-ip,.sr-ig,.sr-isp,.sr-ilane,.sr-istart{position:absolute;left:0;top:0;pointer-events:none;}
+.sr-intro img{max-width:none !important;}
+.sr-ig{transform-origin:0 0;}
+.sr-ipod{transform-origin:50% 85%;}
+.sr-iship{width:800px;height:240px;}
+.sr-ibeam{transform-origin:50% 0;}
+.sr-isp{overflow:hidden;}
+.sr-isp img{position:absolute;left:0;top:0;height:100%;will-change:transform;}
+.sr-itile{position:absolute;background-repeat:repeat;width:5000px;height:6500px;left:-2500px;top:-2500px;}
+.sr-ilane{width:5px;height:500px;background:repeating-linear-gradient(to bottom,rgba(238,242,251,.4) 0 30px,transparent 30px 66px);}
+.sr-istart{left:-650px;top:2090px;width:1300px;height:5px;background:rgba(238,242,251,.53);}
+/* GO! as the race starts */
+.sr-gopop{position:absolute;left:0;right:0;top:210px;z-index:19;text-align:center;pointer-events:none;font-family:var(--font-hi);font-weight:800;font-size:150px;line-height:1;
+  color:#FFF1B8;text-shadow:0 6px 0 #1A2145,0 0 50px rgba(255,176,32,.45);animation:srGo 1.1s ease forwards;}
+@keyframes srGo{0%{opacity:0;scale:1.8}30%{opacity:1;scale:1}75%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+
+/* hidden overflow that can never be scrolled (a focused / clicked button used to scroll the race box and the page,
+   which pushed the whole race off-centre) */
+body.cmp-game,.sr-root,.sr-intro{overflow:clip;}

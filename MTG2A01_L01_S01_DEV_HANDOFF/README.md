@@ -85,6 +85,8 @@ Nothing in `3_CURRENT_BUILD/` except `assets/` is hand-made:
 1_SPEC/cut_characters.py               ->  3_CURRENT_BUILD/assets/ch_*.webp (from 2_MOCKUPS), sc_build_houses.webp (from the final art 2_MOCKUPS/art_build_houses.png)
 1_SPEC/make_rod_h.py                    ->  3_CURRENT_BUILD/assets/pv_rod11_h.webp (the reference's rod, laid flat; unused since round 3.3: trays stand the rods upright)
 1_SPEC/make_avatars.py                  ->  3_CURRENT_BUILD/assets/ch_aaru_face.webp, ch_pari_face.webp (tray face badges)
+2_MOCKUPS/art_mothership_drop/          ->  3_CURRENT_BUILD/assets/sr/*.webp (Space Race intro + race art, copied as delivered; manifest.json has sizes / frames / fps)
+4_ENGINE/vendor/gsap-3.12.5.min.js      ->  inlined into index.html by inject_cmp.py (P5) for the race intro
 ```
 
 ```bash
