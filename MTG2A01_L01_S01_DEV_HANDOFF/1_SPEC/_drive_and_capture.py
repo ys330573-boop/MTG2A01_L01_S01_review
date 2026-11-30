@@ -113,7 +113,7 @@ with sync_playwright() as p:
             free(); page.click(".cmp-board[data-n='34'] .cmp-bnum")
             wait(nav_on, 8000, "T02 Next after correct")
             shot(tag + "_b_correct")
-            ok(page.locator(".cmp-board[data-n='34'] .cmp-tick").count() == 1, "T02: 34 shows the tick")
+            ok(page.locator(".cmp-board[data-n='34'] .cmp-bnum.cmp-correct").count() == 1 and not page.locator(".cmp-board[data-n='34'] .cmp-tick").is_visible(), "T02: the 34 box turns green, no tick badge")
         elif typ == "CMP_TAP_BIGGER":
             d = s["data"]; big = max(d["cards"]); small = min(d["cards"])
             wait("!document.querySelector('.cmp-tcard.cmp-pre')", 15000, f"{sid} cards to activate")

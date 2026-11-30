@@ -38,6 +38,7 @@ function cmpLineMs(id){ const w = cmpWords(id); return (w && cmpShipped(cmpSrc(i
    word it starts with (the recording's word timings), else at its share of the text */
 function cmpCueMs(id, at, total){
   if(typeof at === "number") return at * total;
+  if(at && typeof at === "object") return cmpWordMs(id, at, total);
   const text = cmpText(id), ci = text.indexOf(at);
   if(ci < 0) return 0;
   const w = cmpWords(id);
@@ -51,6 +52,19 @@ function cmpCueMs(id, at, total){
     }
   }
   return ci / text.length * total;
+}
+/* a line's words as the recording splits them ("तीन-तीन" is one word; punctuation dropped) */
+function cmpToks(id){ return cmpText(id).split(/[\s—]+/).map(t => t.replace(/[!,।?.]/g, "")).filter(Boolean); }
+/* cue {w: k} = the k-th word of the line; {w: k, after: "इसलिए"} = the k-th word after that word. Used where a
+   number is named ("शाबाश! चौंसठ, इकसठ से…" → {w:1}, {w:2}) so the highlight lands as the voice says it. */
+function cmpWordMs(id, at, total){
+  const toks = cmpToks(id); let k = at.w || 0;
+  if(at.after){ const i = toks.indexOf(at.after); if(i >= 0) k += i; }
+  const w = cmpWords(id);
+  if(w && w.w[k]) return w.w[k][0] * (total / w.ms);
+  const text = cmpText(id); let pos = 0;                       // no recording: the word's share of the text
+  for(let j = 0; j < toks.length; j++){ const p = text.indexOf(toks[j], pos); if(p < 0) continue; if(j === k) return p / text.length * total; pos = p + toks[j].length; }
+  return 0;
 }
 function cmpSrc(id){ const A = CARD.assets && CARD.assets.audio; return (A && A[id]) || ("assets/voiceover/" + id + "." + AUDIO_EXT); }
 function cmpShipped(src){ return Object.prototype.hasOwnProperty.call(ASSET_SIZES, src); }
@@ -126,6 +140,23 @@ function cmpEl(html){ const t = document.createElement("template"); t.innerHTML 
 function cmpAll(root, sel){ return [...root.querySelectorAll(sel)]; }
 function cmpRe(el, cls){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 function cmpPulse(els){ (Array.isArray(els) ? els : [els]).forEach(e => cmpRe(e, "cmp-pulse")); }
+/* round 3.13 — THE highlight: one pulse + glow in the element's own shape, ~1 s, started on the VO word that
+   names it, then gone (user, on T04: "जो बोले 38 तब वो हाईलाइटेड हो ... 1 सेकंड हो उसके बाद खत्म"). */
+function cmpFlash(els){
+  (Array.isArray(els) ? els : [els]).forEach(e =>{
+    if(!e) return;
+    clearTimeout(e._cmpFl); e.classList.remove("cmp-flash"); void e.getBoundingClientRect(); e.classList.add("cmp-flash");
+    e._cmpFl = setTimeout(()=> e.classList.remove("cmp-flash"), 1050);
+  });
+}
+/* the open side of < / >: the thin dotted V appears and flashes with the word ("खुला" / "मुँह") */
+function cmpMouthOn(syms){ (Array.isArray(syms) ? syms : [syms]).forEach(s =>{ if(!s) return; s.classList.add("cmp-open-on"); cmpFlash(s.querySelector(".cmp-mouth")); }); }
+/* options enter one by one (round 3.16, P01–P03): each rises in 260 ms after the last; `done` when the last has landed */
+function cmpOptsIn(T, els, done){
+  els.forEach((e, i)=> T.after(cmpMs(i * 260), ()=> e.classList.add("cmp-opt-in")));
+  T.after(cmpMs((els.length - 1) * 260 + 300), done);
+}
+const cmpNumOf = el => el && (el.querySelector(".cmp-bnum .cmp-num") || el.querySelector(".cmp-num"));
 /* the shell's idle cue: the pulse restarts, with its encouraging nudge chime */
 function cmpIdlePulse(els){ cmpPulse(els); try{ sfxNudge(); }catch(e){} }
 function cmpWiggle(el){ cmpRe(el, "cmp-wiggle"); }
@@ -205,12 +236,14 @@ function cmpBoard(n, variant){
       <div class="cmp-bcol ones"><div class="cmp-bhead">इकाई</div><div class="cmp-bbody"><div class="cmp-units">${cmpCubes(ONES(n))}</div></div></div>
     </div>${foot}</div>`;
 }
-function cmpTray(n, name){
-  let rods = ""; for(let i = 0; i < TENS(n); i++) rods += cmpRodH();
-  return `<div class="cmp-tray-wrap" data-n="${n}">
-    <div class="cmp-tray-num">${n}</div>
-    <div class="cmp-tray"><div class="cmp-tray-rods">${rods}</div><div class="cmp-tray-loose">${cmpCubes(ONES(n))}</div></div>
-    ${name ? `<div class="cmp-tray-name">${name}</div>` : ""}</div>`;
+/* a block tray. With a kid (T01, T05) the kid's round face sits ABOVE the tray (no full-body kids beside the trays
+   any more, no name tag) and its number appears BELOW it; without one (landing) it is blocks only. */
+function cmpTray(n, name, kid){
+  let rods = ""; for(let i = 0; i < TENS(n); i++) rods += cmpRodV();   /* tens stand upright, ones stack beside them */
+  const face = kid ? `<img class="cmp-tray-face" src="assets/${kid.replace(/_point$/, "_face")}.${IMG_EXT}" alt="${name || ""}" draggable="false">` : "";
+  return `<div class="cmp-tray-wrap${face ? " has-face" : ""}" data-n="${n}">${face}
+    <div class="cmp-tray"><div class="cmp-tray-rods">${rods}</div><div class="cmp-tray-loose" style="--k:${ONES(n) <= 6 ? Math.max(ONES(n), 1) : Math.ceil(ONES(n) / 2)}">${cmpCubes(ONES(n))}</div></div>
+    <div class="cmp-tray-num">${n}</div></div>`;
 }
 function cmpImg(id, cls){ return `<img class="${cls}" src="assets/${id}.${IMG_EXT}" alt="" draggable="false">`; }
 /* the comparison symbol: a thick green chevron; .open marks its open side (glows on demand) */
@@ -219,22 +252,18 @@ function cmpSym(sym, cls){
   const ox = sym === ">" ? 18 : 82;
   return `<svg class="cmp-sym ${cls || ""}" viewBox="0 0 100 100" aria-label="${sym === ">" ? "से बड़ा" : "से छोटा"}">
     <ellipse class="cmp-open" cx="${ox}" cy="50" rx="20" ry="40"/>
+    <polyline class="cmp-mouth" points="${sym === ">" ? "-5,18 42,50 -5,82" : "105,18 58,50 105,82"}"/>
     <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
 }
-/* crocodile-mouth symbol (kept from round 1's true/false cards) */
+/* P03's statement-card symbol: a plain thick green chevron (round 3.18, user: "remove the eyes and teeth" — it was
+   round 1's crocodile mouth). Same shape and dotted open-side V as before, nothing drawn on it. */
 function cmpCroc(sym){
   const R = sym === ">";
   const pts = R ? "22,14 80,50 22,86" : "78,14 20,50 78,86";
-  const eye = R ? [62, 34] : [38, 34];
-  const teeth = R ? "34,26 40,36 46,30 52,40 58,35 34,74 40,64 46,70 52,60 58,65"
-                  : "66,26 60,36 54,30 48,40 42,35 66,74 60,64 54,70 48,60 42,65";
-  const tp = teeth.split(" ").map(p => p.split(",").map(Number));
-  const tri = (a, b, c) => `<polygon points="${a} ${b} ${c}" fill="#fff" stroke="#1E7A34" stroke-width="1.2"/>`;
   return `<svg class="cmp-sym croc" viewBox="0 0 100 100" aria-label="${R ? "से बड़ा" : "से छोटा"}">
     <ellipse class="cmp-open" cx="${R ? 16 : 84}" cy="50" rx="18" ry="40"/>
-    <polyline class="cmp-stroke" points="${pts}" pathLength="100"/>
-    ${tri(tp[0], tp[1], tp[2])}${tri(tp[2], tp[3], tp[4])}${tri(tp[5], tp[6], tp[7])}${tri(tp[7], tp[8], tp[9])}
-    <circle cx="${eye[0]}" cy="${eye[1]}" r="5" fill="#fff"/><circle cx="${eye[0] + (R ? 1 : -1)}" cy="${eye[1]}" r="2.6" fill="#10203F"/></svg>`;
+    <polyline class="cmp-mouth" points="${R ? "-8,18 44,50 -8,82" : "108,18 56,50 108,82"}"/>
+    <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
 }
 
 /* =====================================================================================
@@ -247,34 +276,37 @@ Object.assign(SlideModules, {
     mount(host, slide){
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
-      const root = cmpEl(`<div class="cmp-trays-scene">
-        ${cmpImg(d.left.kid, "cmp-kid left")}
-        <div class="cmp-trays">${cmpTray(d.left.n, d.left.name)}${cmpTray(d.right.n, d.right.name)}</div>
-        ${cmpImg(d.right.kid, "cmp-kid right")}</div>`);
+      const root = cmpEl(`<div class="cmp-trays-scene cmp-faces">
+        <div class="cmp-trays">${cmpTray(d.left.n, d.left.name, d.left.kid)}${cmpTray(d.right.n, d.right.name, d.right.kid)}</div></div>`);
       host.appendChild(root);
       const [tl, tr] = cmpAll(root, ".cmp-tray-wrap");
       const kids = cmpAll(root, ".cmp-kid");
       let ended = false;
+      /* every highlight = one 1 s flash on the word that names it ("तीन दहाई" → the rods, "चार इकाई" → the cubes,
+         "चौंतीस" → the number), round 3.13 */
+      const kidCues = (t)=> [ { at: { w: 3 }, fn(){ cmpFlash(cmpAll(t, ".cmp-rod")); } },          // "तीन दहाई"
+                              { at: { w: 6 }, fn(){ cmpFlash(cmpAll(t, ".cmp-cube")); } },         // "चार इकाई"
+                              { at: { w: 8 }, fn(){ t.classList.add("cmp-show-num"); cmpFlash(t.querySelector(".cmp-tray-num")); } } ];   // "चौंतीस"
+      const cues = [
+        [],
+        [ { at: "किसके", fn(){ cmpFlash(tl.querySelector(".cmp-tray")); } }, { at: "ज़्यादा", fn(){ cmpFlash(tr.querySelector(".cmp-tray")); } } ],
+        [ { at: "एक दहाई", fn(){ cmpFlash(tl.querySelector(".cmp-rod")); } } ],
+        kidCues(tl), kidCues(tr)
+      ];
       const run = (animate)=> cmpSeq(T, [
         { id: S[0], before(){ if(animate){ kids.concat([tl, tr]).forEach((e, i)=> T.after(cmpMs(i * 160), ()=> e.classList.add("cmp-in"))); } } },
-        { id: S[1], cues: [ { at: 0.05, fn(){ cmpRe(tl, "cmp-hl-tray"); } }, { at: 0.5, fn(){ cmpRe(tr, "cmp-hl-tray"); } } ] },
-        { id: S[2], before(at){
-            const rod = tl.querySelector(".cmp-hrod"); rod.classList.add("cmp-zoom");
+        { id: S[1], cues: cues[1] },
+        { id: S[2], cues: cues[2], before(at){
+            const rod = tl.querySelector(".cmp-rod"); rod.classList.add("cmp-zoom");
             const cells = cmpAll(rod, "i"); const per = cmpLineMs(S[2]) / (CMP_FAST ? 1 / 8 : 1) * 0.75 / 10;
             cells.forEach((c, i)=> at(200 + i * per, ()=>{ c.classList.add("cmp-lit"); c.setAttribute("data-k", i + 1); }));
           } },
-        { id: S[3], before(){ cmpAll(root, ".cmp-zoom").forEach(e => e.classList.remove("cmp-zoom")); cmpClear(root, "cmp-lit"); cmpAll(root, "[data-k]").forEach(e => e.removeAttribute("data-k")); },
-          cues: [ { at: 0, fn(){ cmpAll(tl, ".cmp-hrod").forEach(e => e.classList.add("cmp-hl")); } },
-                  { at: "चार इकाई", fn(){ cmpAll(tl, ".cmp-hrod").forEach(e => e.classList.remove("cmp-hl")); cmpAll(tl, ".cmp-cube").forEach(e => e.classList.add("cmp-hl")); } },
-                  { at: "चौंतीस", fn(){ cmpClear(tl, "cmp-hl"); tl.classList.add("cmp-show-num"); } } ] },
-        { id: S[4],
-          cues: [ { at: 0, fn(){ cmpAll(tr, ".cmp-hrod").forEach(e => e.classList.add("cmp-hl")); } },
-                  { at: "छह इकाई", fn(){ cmpAll(tr, ".cmp-hrod").forEach(e => e.classList.remove("cmp-hl")); cmpAll(tr, ".cmp-cube").forEach(e => e.classList.add("cmp-hl")); } },
-                  { at: "छब्बीस", fn(){ cmpClear(tr, "cmp-hl"); tr.classList.add("cmp-show-num"); } } ] }
+        { id: S[3], cues: cues[3], before(){ cmpAll(root, ".cmp-zoom").forEach(e => e.classList.remove("cmp-zoom")); cmpClear(root, "cmp-lit"); cmpAll(root, "[data-k]").forEach(e => e.removeAttribute("data-k")); } },
+        { id: S[4], cues: cues[4] }
       ], ()=>{ ended = true; cmpNavOn(T, true); setSwMood("point"); });
       setSwMood("talk");
       run(true);
-      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map((id, i) => ({ id, cues: cues[i] })), ()=> cmpNavOn(T, true)); };
     }
   },
 
@@ -284,8 +316,7 @@ Object.assign(SlideModules, {
       const T = cmpSession(), d = slide.data, A = slide.audio, S = A.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
       const root = cmpEl(`<div class="cmp-boards-scene">
-        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
-        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);
+        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);   /* no peeking kids (round 3.7) */
       host.appendChild(root);
       const [bl, br] = cmpAll(root, ".cmp-board");
       const big = d.left > d.right ? bl : br, small = big === bl ? br : bl;
@@ -303,7 +334,7 @@ Object.assign(SlideModules, {
         const board = p.closest(".cmp-board");
         if(board === big){ finishTap(p); return; }
         wrongs++; cmpWrongSignal(slide); cmpBad(p); active = false; holdTurn(true);
-        cmpSay(T, A.wrong, ()=>{ active = true; holdTurn(false); setSwMood("point"); }, [{ at: 0, fn(){ setSwMood("hint"); cmpAll(root, ".cmp-rod").forEach(r => cmpRe(r, "cmp-hl-blink")); } }]);
+        cmpSay(T, A.wrong, ()=>{ active = true; holdTurn(false); setSwMood("point"); }, [{ at: 0, fn(){ setSwMood("hint"); } }, { at: "दहाई", fn(){ cmpFlash(cmpAll(root, ".cmp-rod")); } }]);
       }));
       const activate = ()=>{
         cmpClear(root, "cmp-dim cmp-hl cmp-pair cmp-extra cmp-glow");
@@ -311,18 +342,21 @@ Object.assign(SlideModules, {
         active = true; pills.forEach(p => p.classList.add("cmp-btn-on")); holdTurn(false);
         cmpIdle(T, d.idle_ms || 10000, ()=>{ if(!active) return; cmpSay(T, A.idle); cmpIdlePulse(pills); });
       };
-      const pairUp = (at)=>{
-        const L = cmpAll(bl, ".cmp-rod"), R = cmpAll(br, ".cmp-rod"), m = Math.min(L.length, R.length);
-        L.concat(R).forEach((r, i)=>{ const k = (i < L.length) ? i : i - L.length; at(k * 380, ()=> r.classList.add(k < m ? "cmp-pair" : "cmp-extra")); });
-      };
+      /* round 3.13: each highlight is a 1 s flash on its word — "तीन दहाई" → 34's rods, "दो दहाई" → 26's rods,
+         "ज़्यादा" → the rod 34 has extra; "चौंतीस" / "छब्बीस" → that number. Nothing stays lit. */
+      const extraRods = ()=> cmpAll(big, ".cmp-rod").slice(cmpAll(small, ".cmp-rod").length);
+      const sayCues = [ { at: { w: 1 }, fn(){ cmpFlash(cmpNumOf(big)); } }, { at: { w: 2 }, fn(){ cmpFlash(cmpNumOf(small)); } } ];
       setSwMood("talk");
       cmpSeq(T, [
-        { id: S[0], before(){ cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim")); cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } },
-        { id: S[1], before(at){ cmpClear(root, "cmp-hl"); pairUp(at); } },
-        { id: S[2], before(){ cmpClear(root, "cmp-dim cmp-pair cmp-extra"); pills.forEach(p => p.classList.add("cmp-glow")); } },
+        { id: S[0], before(){ cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim")); },
+          cues: [ { at: "दहाई", fn(){ cmpFlash(cmpAll(root, ".cmp-rod")); } } ] },
+        { id: S[1], cues: [ { at: { w: 0 }, fn(){ cmpFlash(cmpAll(big, ".cmp-rod")); } },
+                            { at: { w: 2 }, fn(){ cmpFlash(cmpAll(small, ".cmp-rod")); } },
+                            { at: "ज़्यादा", fn(){ cmpFlash(extraRods()); } } ] },
+        { id: S[2], before(){ cmpClear(root, "cmp-dim"); }, cues: sayCues },
         { id: S[3] }
       ], ()=>{ activate(); setSwMood("point"); });
-      state.replayAudio = ()=>{ if(active) cmpSay(T, A.idle); else if(done) cmpSay(T, S[2]); };
+      state.replayAudio = ()=>{ if(active) cmpSay(T, A.idle); else if(done) cmpSay(T, S[2], null, sayCues); };
     }
   },
 
@@ -332,28 +366,34 @@ Object.assign(SlideModules, {
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
       const root = cmpEl(`<div class="cmp-boards-scene">
-        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
-        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);
+        <div class="cmp-boards">${cmpBoard(d.left, "tut")}${cmpBoard(d.right, "tut")}</div></div>`);   /* no peeking kids (round 3.7) */
       host.appendChild(root);
       const [bl, br] = cmpAll(root, ".cmp-board");
       const big = d.left > d.right ? bl : br, small = big === bl ? br : bl;
       [bl, br].forEach(b => b.classList.add("cmp-hidden"));
       let ended = false;
       setSwMood("talk");
+      /* round 3.13: every highlight is a 1 s flash on the word that names it; nothing stays lit at the end */
+      const cues = [
+        [ { at: { w: 1 }, fn(){ cmpFlash(cmpNumOf(bl)); } }, { at: { w: 3 }, fn(){ cmpFlash(cmpNumOf(br)); } } ],          // "चौंतीस और अड़तीस"
+        [ { at: "तीन-तीन", fn(){ cmpFlash(cmpAll(root, ".cmp-rod")); } } ],
+        [ { at: "दहाई", fn(){ cmpFlash(cmpAll(root, ".cmp-rod")); } },
+          { at: "इकाई", fn(){ cmpAll(root, ".cmp-bcol.tens").forEach(c => c.classList.add("cmp-dim"));
+                               cmpFlash(cmpAll(root, ".cmp-cube, .cmp-bnum .o, .cmp-bfoot .sp")); } } ],
+        [ { at: { w: 0 }, fn(){ cmpFlash(cmpAll(big, ".cmp-cube")); } },                                                       // "आठ इकाई"
+          { at: { w: 2 }, fn(){ cmpFlash(cmpAll(small, ".cmp-cube")); } },                                                     // "चार इकाई"
+          { at: "ज़्यादा", fn(){ cmpFlash(cmpAll(big, ".cmp-cube").slice(cmpAll(small, ".cmp-cube").length)); } } ],
+        [ { at: 0, fn(){ cmpClear(root, "cmp-dim"); } },
+          { at: { w: 1 }, fn(){ cmpFlash(cmpNumOf(big)); } }, { at: { w: 2 }, fn(){ cmpFlash(cmpNumOf(small)); } } ]           // "अड़तीस, चौंतीस"
+      ];
       cmpSeq(T, [
-        { id: S[0], before(){ [bl, br].forEach((b, i)=> T.after(cmpMs(i * 260), ()=>{ b.classList.remove("cmp-hidden"); b.classList.add("cmp-in"); })); } },
-        { id: S[1], before(){ cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } },
-        { id: S[2], before(){ cmpPrompt(d.title_after_hi); cmpClear(root, "cmp-hl"); cmpAll(root, ".cmp-bcol.tens").forEach(c => c.classList.add("cmp-dim"));
-            cmpAll(root, ".cmp-cube").forEach(c => c.classList.add("cmp-hl")); cmpAll(root, ".cmp-bnum .o, .cmp-bfoot .sp").forEach(e => e.classList.add("cmp-hl-dg")); } },
-        { id: S[3], before(at){
-            cmpClear(root, "cmp-hl cmp-hl-dg");
-            const L = cmpAll(small, ".cmp-cube"), R = cmpAll(big, ".cmp-cube");
-            L.forEach((c, i)=> at(i * 300, ()=>{ c.classList.add("cmp-pair"); R[i].classList.add("cmp-pair"); }));
-            R.slice(L.length).forEach((c, i)=> at(L.length * 300 + 200 + i * 160, ()=> c.classList.add("cmp-extra")));
-          } },
-        { id: S[4], before(){ cmpClear(root, "cmp-pair cmp-extra cmp-dim"); big.classList.add("cmp-board-hl"); big.querySelector(".cmp-bnum").classList.add("cmp-glow"); } }
+        { id: S[0], cues: cues[0], before(){ [bl, br].forEach((b, i)=> T.after(cmpMs(i * 260), ()=>{ b.classList.remove("cmp-hidden"); b.classList.add("cmp-in"); })); } },
+        { id: S[1], cues: cues[1] },
+        { id: S[2], cues: cues[2], before(){ cmpPrompt(d.title_after_hi); } },
+        { id: S[3], cues: cues[3] },
+        { id: S[4], cues: cues[4] }
       ], ()=>{ ended = true; setSwMood("point"); cmpNavOn(T, true); });
-      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map((id, i) => ({ id, cues: cues[i] })), ()=> cmpNavOn(T, true)); };
     }
   },
 
@@ -362,8 +402,7 @@ Object.assign(SlideModules, {
     mount(host, slide){
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
-      const root = cmpEl(`<div class="cmp-symintro">
-        ${cmpImg("ch_aaru_peek", "cmp-peek left")}${cmpImg("ch_pari_peek", "cmp-peek right")}
+      const root = cmpEl(`<div class="cmp-symintro">   <!-- no peeking kids (round 3.9) -->
         <div class="cmp-sym-panel">
           <div class="cmp-grp a" data-n="${d.from_left}">${cmpBoard(d.from_left, "pop")}</div>
           <div class="cmp-slot">${cmpSym(d.symbol, "big")}</div>
@@ -380,21 +419,29 @@ Object.assign(SlideModules, {
         const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
         const dx = (rb.left - ra.left) / sc;
         ga.style.transform = `translateX(${dx}px)`; gb.style.transform = `translateX(${-dx}px)`;
-        T.after(cmpMs(950), ()=>{ ga.style.transition = gb.style.transition = "none"; ga.style.transform = gb.style.transform = "";
+        T.after(cmpMs(1050), ()=>{ ga.style.transition = gb.style.transition = "none"; ga.style.transform = gb.style.transform = "";
           ga.parentNode.insertBefore(gb, ga); ga.parentNode.insertBefore(slot, ga); void ga.offsetWidth; ga.style.transition = gb.style.transition = ""; });
       };
+      /* round 3.13 — each highlight is ONE 1 s pulse + glow on the word that names it, then it is over:
+         "यह चिह्न" → the symbol; "खुला" → the dotted V on the open side; "बड़ी संख्या" → 38;
+         "अड़तीस" / "चौंतीस" / "से बड़ा" → 38, 34, the symbol, as the sentence is read. Nothing glows on after. */
+      const cues = [
+        [],
+        [ { at: "यह चिह्न", fn(){ cmpFlash(sym); } } ],
+        [ { at: "खुला", fn(){ cmpMouthOn(sym); } }, { at: "बड़ी संख्या", fn(){ cmpFlash(bigG); } } ],
+        [ { at: 0, fn(){ sym.classList.remove("cmp-open-on"); } },
+          { at: { w: 0, after: "अड़तीस" }, fn(){ cmpFlash(bigG); } },
+          { at: { w: 0, after: "चौंतीस" }, fn(){ cmpFlash(smallG); } },
+          { at: "से बड़ा", fn(){ cmpFlash(sym); } } ]
+      ];
       setSwMood("talk");
       cmpSeq(T, [
-        { id: S[0], before(){ swap(); T.after(cmpMs(1250), ()=> root.classList.add("cmp-numbers-only")); } },
-        { id: S[1], before(){ slot.classList.add("cmp-show"); sym.classList.add("cmp-draw"); } },
-        { id: S[2], before(at){ cmpRe(sym, "cmp-trace"); at(900, ()=>{ sym.classList.add("cmp-open-on"); bigG.classList.add("cmp-glow-num"); }); } },
-        { id: S[3], before(){ sym.classList.remove("cmp-open-on"); bigG.classList.remove("cmp-glow-num"); },
-          cues: [ { at: 0, fn(){ bigG.classList.add("cmp-read"); } },
-                  { at: "चौंतीस", fn(){ bigG.classList.remove("cmp-read"); sym.classList.add("cmp-read"); } },
-                  { at: "से बड़ा", fn(){ sym.classList.remove("cmp-read"); smallG.classList.add("cmp-read"); } },
-                  { at: 0.97, fn(){ smallG.classList.remove("cmp-read"); bigG.classList.add("cmp-glow-num"); } } ] }
+        { id: S[0], before(){ swap(); T.after(cmpMs(1300), ()=> root.classList.add("cmp-numbers-only")); } },
+        { id: S[1], cues: cues[1], before(){ slot.classList.add("cmp-show"); sym.classList.add("cmp-draw"); } },
+        { id: S[2], cues: cues[2] },
+        { id: S[3], cues: cues[3] }
       ], ()=>{ ended = true; setSwMood("point"); cmpNavOn(T, true); });
-      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map(id => ({ id })), ()=> cmpNavOn(T, true)); };
+      state.replayAudio = ()=>{ if(ended) cmpSeq(T, S.map((id, i) => ({ id, cues: cues[i] })), ()=> cmpNavOn(T, true)); };
     }
   },
 
@@ -404,10 +451,8 @@ Object.assign(SlideModules, {
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
       const root = cmpEl(`<div class="cmp-houses">
-        <div class="cmp-trays-scene">
-          ${cmpImg(d.left.kid, "cmp-kid left cmp-in")}
-          <div class="cmp-trays">${cmpTray(d.left.n, d.left.name)}${cmpTray(d.right.n, d.right.name)}</div>
-          ${cmpImg(d.right.kid, "cmp-kid right cmp-in")}</div>
+        <div class="cmp-trays-scene cmp-faces">
+          <div class="cmp-trays">${cmpTray(d.left.n, d.left.name, d.left.kid)}${cmpTray(d.right.n, d.right.name, d.right.kid)}</div></div>
         <div class="cmp-houses-img">${cmpImg(d.scene_image, "cmp-scene")}</div></div>`);
       host.appendChild(root);
       const [tl, tr] = cmpAll(root, ".cmp-tray-wrap");
@@ -416,7 +461,8 @@ Object.assign(SlideModules, {
       let ended = false;
       setSwMood("talk");
       cmpSeq(T, [
-        { id: S[0], before(){ pariTray.classList.add("cmp-soft-hl"); } },
+        { id: S[0], cues: [ { at: { w: 0 }, fn(){ cmpFlash(pariTray.querySelector(".cmp-tray")); } },          // "परी" → her tray
+                            { at: "अधिक", fn(){ cmpFlash(pariTray.querySelector(".cmp-tray-num")); } } ] },      // "अधिक" → her number
         { id: S[1], before(){ root.classList.add("cmp-building"); } },
         { id: S[2], before(){ root.classList.add("cmp-smile"); } }
       ], ()=>{ ended = true; setSwMood("happy"); cmpNavOn(T, true); });
@@ -456,20 +502,24 @@ Object.assign(SlideModules, {
         if(placeNudge(right)) T.after(2600, ()=>{ if(!revealed) stopNudge(); });
       };
       const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, idleFn); };
+      /* a rung's look, as cues on its VO line (round 3.13: each highlight = one 1 s flash on its word) */
       const show = (what, k)=>{
         cmpClear(root, "cmp-hl cmp-hl-dg cmp-dim");
-        if(what === "hl_tens_fade_ones"){ cmpAll(root, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim")); }
-        if(what === "hl_tens_digits"){ cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg")); }
-        if(what === "hl_tens_then_ones"){
-          cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg"));
-          T.after(cmpCueMs(rungs[k], "अब इकाई", cmpLineMs(rungs[k])), ()=>{ cmpAll(root, ".cmp-dg.t").forEach(e => e.classList.remove("cmp-hl-dg")); cmpAll(root, ".cmp-dg.o").forEach(e => e.classList.add("cmp-hl-dg")); });
+        if(what === "hl_tens_fade_ones"){   // "दहाई की पट्टियाँ देखिए…"
+          cmpAll(root, ".cmp-bcol.ones").forEach(c => c.classList.add("cmp-dim"));
+          return [ { at: "पट्टियाँ", fn(){ cmpFlash(cmpAll(root, ".cmp-rod")); } } ];
         }
-        if(what === "show_tens_outline" || what === "show_ones_outline"){
+        if(what === "hl_tens_digits") return [ { at: "दहाई", fn(){ cmpFlash(cmpAll(root, ".cmp-dg.t")); } } ];
+        if(what === "hl_tens_then_ones") return [ { at: "दहाई", fn(){ cmpFlash(cmpAll(root, ".cmp-dg.t")); } },
+                                                  { at: "अब इकाई", fn(){ cmpFlash(cmpAll(root, ".cmp-dg.o")); } } ];
+        if(what === "show_tens_outline" || what === "show_ones_outline"){   // "चार दहाई, … बयालीस बड़ी संख्या है। उस पर टैप कीजिए।"
           revealed = true; wrong.classList.add("cmp-off");
           const sel = what === "show_tens_outline" ? (d.style === "blocks" ? ".cmp-rod" : ".cmp-dg.t") : ".cmp-dg.o";
-          cmpAll(right, sel).forEach(e => e.classList.add(sel === ".cmp-rod" ? "cmp-hl" : "cmp-hl-dg"));
-          T.after(Math.min(2400, cmpLineMs(rungs[k]) * 0.35), ()=>{ right.classList.add("cmp-outline"); T.after(600, ()=>{ if(!solved) placeNudge(right); }); });
+          const num = d.style === "blocks" ? right.querySelector(".cmp-tnum .cmp-num") : cmpAll(right, ".cmp-dg");
+          return [ { at: { w: 0 }, fn(){ cmpFlash(cmpAll(right, sel)); } },
+                   { at: { w: -1, after: "बड़ी" }, fn(){ cmpFlash(num); right.classList.add("cmp-outline"); T.after(600, ()=>{ if(!solved) placeNudge(right); }); } } ];
         }
+        return [];
       };
       cards.forEach(c => c.addEventListener("click", ()=>{
         if(!active || solved || c.classList.contains("cmp-off")) return;
@@ -484,7 +534,8 @@ Object.assign(SlideModules, {
         cmpBad(c); holdTurn(true);
         const rung = Math.min(k, rungs.length - 1);
         active = false;
-        T.after(450, ()=>{ setSwMood("hint"); show(shows[rung], rung); cmpSay(T, rungs[rung], ()=>{ setSwMood("point"); arm(); }); });
+        T.after(450, ()=>{ setSwMood("hint"); const cues = show(shows[rung], rung);
+          cmpSay(T, rungs[rung], ()=>{ cmpClear(root, "cmp-dim"); setSwMood("point"); arm(); }, cues); });
       }));
       setSwMood("talk"); holdTurn(true);
       cmpSay(T, A.prompt, ()=>{ cards.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); });
@@ -533,7 +584,11 @@ Object.assign(SlideModules, {
             solved = true; active = false; blank.classList.add("filled"); btn.classList.remove("cmp-used");
             cmpGood(root.querySelector(".cmp-expr")); cmpSignal(slide, wrongs === 0);
             btns.forEach(b => b.classList.add("cmp-off"));
-            cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0), [{ at: 0, fn(){ root.querySelector(".cmp-expr").classList.add("cmp-read-all"); } }]);
+            /* "शाबाश! चौंसठ, इकसठ से बड़ी…": each part flashes as it is read (round 3.13) */
+            cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0), [
+              { at: { w: 1 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.l")); } },
+              { at: { w: 2 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.r")); } },
+              { at: { w: 3 }, fn(){ cmpFlash(blank.querySelector(".cmp-sym")); } } ]);
             return;
           }
           const k = wrongs++; cmpWrongSignal(slide);
@@ -541,8 +596,9 @@ Object.assign(SlideModules, {
           T.after(500, ()=> setSwMood("hint"));
           T.after(650, ()=>{ fly.classList.add("back"); btn.classList.remove("cmp-used"); T.after(380, ()=> fly.remove()); });
           if(k === 0){
-            T.after(800, ()=>{ btns.forEach(b => b.querySelector(".cmp-sym").classList.add("cmp-open-on"));
-              cmpSay(T, A.wa1, ()=>{ btns.forEach(b => b.querySelector(".cmp-sym").classList.remove("cmp-open-on")); setSwMood("point"); arm(); }); });
+            T.after(800, ()=>{   // "चिह्न का मुँह…": the dotted V on both buttons, on the word "मुँह"
+              cmpSay(T, A.wa1, ()=>{ btns.forEach(b => b.querySelector(".cmp-sym").classList.remove("cmp-open-on")); setSwMood("point"); arm(); },
+                [ { at: "मुँह", fn(){ cmpMouthOn(btns.map(b => b.querySelector(".cmp-sym"))); } } ]); });
           } else if(k === 1){
             T.after(800, hintPopup);
           } else {
@@ -560,8 +616,8 @@ Object.assign(SlideModules, {
         requestAnimationFrame(()=> ov.classList.add("show"));
         const ret = ov.querySelector(".cmp-return");
         const steps = d.hint_steps || ["tens"];
-        const cues = [{ at: 0.04, fn(){ cmpAll(ov, ".cmp-rod").forEach(r => r.classList.add("cmp-hl")); } }];
-        if(steps.indexOf("ones") >= 0) cues.push({ at: "अब इकाई", fn(){ cmpAll(ov, ".cmp-rod").forEach(r => r.classList.remove("cmp-hl")); cmpAll(ov, ".cmp-cube").forEach(c => c.classList.add("cmp-hl")); } });
+        const cues = [{ at: "दहाई", fn(){ cmpFlash(cmpAll(ov, ".cmp-rod")); } }];
+        if(steps.indexOf("ones") >= 0) cues.push({ at: "अब इकाई", fn(){ cmpFlash(cmpAll(ov, ".cmp-cube")); } });
         setSwMood("hint");
         cmpSay(T, A.hint, ()=>{
           ret.disabled = false; ret.classList.add("on"); setSwMood("point"); holdTurn(false);   // the arrow waits for the child
@@ -577,13 +633,18 @@ Object.assign(SlideModules, {
       const reveal = ()=>{
         active = false; solved = true;
         const btn = btns.find(b => b.dataset.s === d.correct);
-        bigEl.classList.add("cmp-glow-num");
         btns.forEach(b => b.classList.add("cmp-off"));
         let placedSym = false, voDone = false;   // Next only once the explanation has ended AND the symbol sits in the blank
         const maybeNext = ()=>{ if(placedSym && voDone){ setSwMood("point"); cmpNavOn(T, false); } };
         const placeIt = ()=>{ if(placedSym || blank.querySelector(".cmp-fly")) return;
-          flyIn(btn, (fly)=>{ blank.classList.add("filled"); fly.querySelector(".cmp-sym").classList.add("cmp-open-on"); btn.classList.remove("cmp-used"); placedSym = true; maybeNext(); }); };
-        cmpSay(T, A.reveal, ()=>{ voDone = true; placeIt(); maybeNext(); }, [ { at: "इसलिए", fn: placeIt } ]);
+          flyIn(btn, ()=>{ blank.classList.add("filled"); btn.classList.remove("cmp-used"); placedSym = true; maybeNext(); }); };
+        /* "चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिह्न आएगा।" — each number flashes as it is named, the symbol flies in
+           on "इसलिए" and flashes on "चिह्न" (round 3.13: no glow that stays on) */
+        cmpSay(T, A.reveal, ()=>{ voDone = true; placeIt(); maybeNext(); }, [
+          { at: { w: 0 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.l")); } },
+          { at: { w: 1 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.r")); } },
+          { at: "इसलिए", fn: placeIt },
+          { at: "चिह्न", fn(){ cmpFlash(blank.querySelector(".cmp-fly .cmp-sym")); } } ]);
         GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
       };
       /* tap a button, or drag it onto the blank */
@@ -602,9 +663,13 @@ Object.assign(SlideModules, {
           if(e.clientX > r.left - 30 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 30) place(btn); });
         btn.addEventListener("pointercancel", ()=>{ down = false; btn.style.transform = ""; btn.classList.remove("dragging"); });
       });
+      /* round 3.15 (user, on G04/G05): the question is on screen from the start; the two symbol buttons come in one
+         by one as the VO says "चुनिए"; taps open when the line ends */
+      const showBtns = ()=> btns.forEach((b, i)=> T.after(cmpMs(i * 260), ()=> b.classList.add("cmp-btn-in")));
       setSwMood("talk");
       holdTurn(true);
-      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      cmpSay(T, A.prompt, ()=>{ btns.forEach(b => b.classList.add("cmp-btn-in")); root.classList.remove("cmp-pre"); setSwMood("point"); arm(); },
+        [ { at: "चुनिए", fn: showBtns } ]);
       state.replayAudio = ()=>{ if(active && !busy) cmpSay(T, A.prompt, ()=>{}); };
     }
   },
@@ -639,10 +704,10 @@ Object.assign(SlideModules, {
         active = false;
         if(k === 0){ T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa1, ()=>{ setSwMood("point"); arm(); }); }); }
         else if(k === 1){   // same-screen hint: 41 → its tens digit → its ones digit, in sync with the VO
-          T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.hint, ()=>{ cmpClear(root, "cmp-hl-dg cmp-glow-num"); cmpSay(T, A.return, ()=>{ setSwMood("point"); arm(); }); }, [
-            { at: 0, fn(){ ref.classList.add("cmp-glow-num"); } },
-            { at: d.cue_tens, fn(){ ref.classList.remove("cmp-glow-num"); ref.querySelector(".t").classList.add("cmp-hl-dg"); } },
-            { at: d.cue_ones, fn(){ ref.querySelector(".t").classList.remove("cmp-hl-dg"); ref.querySelector(".o").classList.add("cmp-hl-dg"); } }
+          T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.hint, ()=>{ cmpSay(T, A.return, ()=>{ setSwMood("point"); arm(); }); }, [
+            { at: { w: 0 }, fn(){ cmpFlash(ref); } },                                   // "इकतालीस"
+            { at: d.cue_tens, fn(){ cmpFlash(ref.querySelector(".t")); } },            // "चार दहाई"
+            { at: d.cue_ones, fn(){ cmpFlash(ref.querySelector(".o")); } }             // "एक इकाई"
           ]); });
         } else {            // show answer: outline the right card, disable the others; the child taps it
           revealed = true;
@@ -654,7 +719,8 @@ Object.assign(SlideModules, {
       }));
       setSwMood("talk");
       holdTurn(true);
-      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      /* round 3.16: the question is there from the start; when the line ends the options come in one by one */
+      cmpSay(T, A.prompt, ()=> cmpOptsIn(T, opts, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); }));
       state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
     }
   },
@@ -679,10 +745,11 @@ Object.assign(SlideModules, {
           cmpGood(c); cmpSignal(slide, wrongs === 0); cmpAnswered(slide, true, wrongs + 1, c.dataset.s);
           if(revealed){ T.after(cmpMs(900), ()=> cmpSolved(T, false)); return; }
           const parts = [c.querySelector(".cmp-xnum.l"), c.querySelector(".cmp-sym"), c.querySelector(".cmp-xnum.r")];
-          cmpSay(T, A.correct, ()=>{ parts.forEach(p => p.classList.remove("cmp-read")); cmpSolved(T, wrongs === 0); }, [
-            { at: 0.12, fn(){ parts[0].classList.add("cmp-read"); } },
-            { at: "चौवन", fn(){ parts[0].classList.remove("cmp-read"); parts[1].classList.add("cmp-read"); } },
-            { at: "से छोटा", fn(){ parts[1].classList.remove("cmp-read"); parts[2].classList.add("cmp-read"); } }
+          /* "शाबाश! पैंतालीस, चौवन से छोटा है।" — 45, 54, then the symbol, each as it is read */
+          cmpSay(T, A.correct, ()=> cmpSolved(T, wrongs === 0), [
+            { at: { w: 1 }, fn(){ cmpFlash(parts[0]); } },
+            { at: { w: 2 }, fn(){ cmpFlash(parts[2]); } },
+            { at: { w: 3 }, fn(){ cmpFlash(parts[1]); } }
           ]);
           return;
         }
@@ -690,21 +757,29 @@ Object.assign(SlideModules, {
         active = false;
         if(k === 0){   // both cards' open sides glow equally, then both cards' numbers pulse — no answer marked
           T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa1, ()=>{ cmpClear(root, "cmp-open-on"); setSwMood("point"); arm(); }, [
-            { at: 0, fn(){ cmpAll(root, ".cmp-sym").forEach(s => s.classList.add("cmp-open-on")); } },
-            { at: "ध्यान से", fn(){ cmpAll(root, ".cmp-xnum").forEach(e => cmpRe(e, "cmp-num-pulse")); } }
+            { at: "मुँह", fn(){ cmpMouthOn(cmpAll(root, ".cmp-sym")); } },
+            { at: "ध्यान से", fn(){ cmpFlash(cmpAll(root, ".cmp-xnum")); } }
           ]); });
         } else {       // show answer: 4 and 5, then <; outline the right card; disable the wrong one
           revealed = true; wrong.classList.add("cmp-off"); T.after(1200, ()=>{ if(!solved) placeNudge(right); });
           GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
-          T.after(450, ()=> cmpSay(T, A.reveal, ()=>{ cmpClear(root, "cmp-hl-dg cmp-read"); setSwMood("point"); arm(); }, [
-            { at: 0, fn(){ cmpAll(right, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg")); } },
-            { at: "इसलिए", fn(){ cmpClear(right, "cmp-hl-dg"); right.querySelector(".cmp-sym").classList.add("cmp-read"); right.classList.add("cmp-outline"); } }
+          /* "चार दहाई, पाँच दहाई से कम हैं। इसलिए पैंतालीस, चौवन से छोटा है।" */
+          T.after(450, ()=> cmpSay(T, A.reveal, ()=>{ setSwMood("point"); arm(); }, [
+            { at: { w: 0 }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.l .cmp-dg.t")); } },
+            { at: { w: 2 }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.r .cmp-dg.t")); } },
+            { at: "इसलिए", fn(){ right.classList.add("cmp-outline"); } },
+            { at: { w: 1, after: "इसलिए" }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.l")); } },
+            { at: { w: 2, after: "इसलिए" }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.r")); } },
+            { at: { w: 3, after: "इसलिए" }, fn(){ cmpFlash(right.querySelector(".cmp-sym")); } }
           ]));
         }
       }));
       setSwMood("talk");
       holdTurn(true);
-      cmpSay(T, A.prompt, ()=>{ root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
+      /* round 3.17 (user: "show the screen P03 option already"): the two cards are there as the screen opens — they
+         rise in one by one straight away (0.15 s, 0.41 s), not after the 8.4 s line; taps open when the line ends */
+      T.after(cmpMs(150), ()=> cmpOptsIn(T, cards, ()=>{}));
+      cmpSay(T, A.prompt, ()=>{ cards.forEach(c => c.classList.add("cmp-opt-in")); root.classList.remove("cmp-pre"); setSwMood("point"); arm(); });
       state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
     }
   },
@@ -735,9 +810,10 @@ Object.assign(SlideModules, {
         const eq = TENS(n) === TENS(P);
         const pop = cmpEl(`<div class="cmp-cmp-pop"><span class="cmp-cmp-card">${cmpNum(n)}</span><span class="cmp-cmp-vs">?</span><span class="cmp-cmp-card piv">${cmpNum(P)}</span></div>`);
         root.appendChild(pop); requestAnimationFrame(()=> pop.classList.add("show"));
-        cmpAll(pop, ".cmp-dg.t").forEach(e => e.classList.add("cmp-hl-dg"));
         const id = eq ? A.hint_equal_tens : A.hint;
-        const cues = eq ? [{ at: "अब इकाई", fn(){ cmpAll(pop, ".cmp-dg.t").forEach(e => e.classList.remove("cmp-hl-dg")); cmpAll(pop, ".cmp-dg.o").forEach(e => e.classList.add("cmp-hl-dg")); } }] : [];
+        /* round 3.13: the tens digits flash on "दहाई" / "देखिए", the ones on "इकाई" — once each, 1 s */
+        const cues = eq ? [ { at: "दहाई", fn(){ cmpFlash(cmpAll(pop, ".cmp-dg.t")); } }, { at: "इकाई", fn(){ cmpFlash(cmpAll(pop, ".cmp-dg.o")); } } ]
+                        : [ { at: "देखिए", fn(){ cmpFlash(cmpAll(pop, ".cmp-dg.t")); } } ];
         cmpSay(T, id, ()=>{ T.after(400, ()=>{ pop.classList.remove("show"); T.after(300, ()=> pop.remove()); cb(); }); }, cues);
       };
       const drop = (chip, bin)=>{

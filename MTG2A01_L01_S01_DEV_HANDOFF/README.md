@@ -47,6 +47,7 @@ MTG2A01_L01_S01_DEV_HANDOFF/
 ├── 4_ENGINE/                     pinned reference shell + this lesson's modules + injector
 ├── 5_CURRENT_BUILD_SCREENSHOTS/  round1/ · round2/ · round3/
 ├── .vscode/settings.json         Go Live -> the game
+├── ASSETS.md                     art brief: every asset + sprite sheet to make (for the illustrator)
 ├── CHANGES.md · README.md · MTG2A01_L01_S01_review.pptx · vercel.json
 ```
 
@@ -81,7 +82,9 @@ Nothing in `3_CURRENT_BUILD/` except `assets/` is hand-made:
 
 ```
 1_SPEC/build_skill_MTG2A01_L01_S01.py  ->  card.json  ->  4_ENGINE/inject_cmp.py  ->  3_CURRENT_BUILD/index.html
-1_SPEC/cut_characters.py               ->  3_CURRENT_BUILD/assets/ch_*.webp, sc_build_houses.webp (from 2_MOCKUPS)
+1_SPEC/cut_characters.py               ->  3_CURRENT_BUILD/assets/ch_*.webp (from 2_MOCKUPS), sc_build_houses.webp (from the final art 2_MOCKUPS/art_build_houses.png)
+1_SPEC/make_rod_h.py                    ->  3_CURRENT_BUILD/assets/pv_rod11_h.webp (the reference's rod, laid flat; unused since round 3.3: trays stand the rods upright)
+1_SPEC/make_avatars.py                  ->  3_CURRENT_BUILD/assets/ch_aaru_face.webp, ch_pari_face.webp (tray face badges)
 ```
 
 ```bash
@@ -89,7 +92,7 @@ python -I 1_SPEC/build_skill_MTG2A01_L01_S01.py     # 6 guards, then runs the in
 ```
 
 The injector refuses a baseline that is not the pinned reference, refuses a closing `</script>`/`</style>`
-in any source, and applies four asserted one-line patches to the shell (listed at the top of
+in any source, and applies three asserted one-line patches to the shell (listed at the top of
 `inject_cmp.py` and in `CHANGES.md`). It regenerates the shell's `ASSET_SIZES` from `3_CURRENT_BUILD/assets` —
 **the shell only prefetches and plays files listed there**, so always rebuild after adding a file.
 

@@ -6,11 +6,11 @@
   + 4_ENGINE/cmp_modules.js         (injected just before the shell's boot(), between fences)
   ->  3_CURRENT_BUILD/index.html    (one file, as the reference ships)
 
-Plus four small, asserted patches to the shell (each fails the build if its anchor moves):
+Plus three small, asserted patches to the shell (each fails the build if its anchor moves):
   P1 xAPI question_format + "answerable" lists know this lesson's slide types
   P2 the landing's play button also releases after a not-yet-recorded greeting (silent-VO pacing)
   P3 ASSET_SIZES regenerated from 3_CURRENT_BUILD/assets (the shell only prefetches / plays listed files)
-  P4 the head preload list names only files this lesson ships (no 404 for the reference's pv_rod11.webp)
+  (P4, which dropped pv_rod11.webp from the head preload list, is retired: the reference's blocks ship now)
 
 Run from the handoff root:  python -I 4_ENGINE/inject_cmp.py   (the builder runs it for you)
 """
@@ -64,8 +64,8 @@ a = html.index('<script type="application/json" id="cardData">') + len('<script 
 b = html.index("</script>", a)
 html = html[:a] + "\n" + card_txt + "\n" + html[b:]
 
-# P4 preload list
-html = once(html, ', ["assets/pv_rod11.webp", "image"]', "", "P4 preload list")
+# (P4 retired 2026-11-26: the reference's blocks pv_rod11 / pv_cube10 now ship with this lesson, so the
+#  shell's head preload list is kept verbatim)
 
 # CSS: append to the shell's big stylesheet (the second <style> block)
 m = [x for x in re.finditer(r"<style[^>]*>", html)]

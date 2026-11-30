@@ -98,6 +98,8 @@ def scene(src, box, out, radius=28):
     out = out.replace(".png", ".webp"); im.save(os.path.join(OUT, out), "WEBP", quality=88, method=6)
     print(out, im.size)
 
-# deck slide 8: Aaru and Pari building houses — cropped clear of the mockup's Swifty (x<210) and arrow (y>795)
-scene("slide08_build_houses.png", (222, 40, 1612, 790), "sc_build_houses.png")
+# deck slide 8 / T05: Aaru and Pari building houses. Round 3.19: the supplied final art (2_MOCKUPS/art_build_houses.png,
+# "Kids Building Glossy Block Houses", 1672x941), used whole. It replaces the crop of the mock-up
+# (slide08_build_houses.png, box (222, 40, 1612, 790)) that stood in until the art arrived.
+scene("art_build_houses.png", (0, 0, 1672, 941), "sc_build_houses.png")
 # (round 2's landing illustration hero_trays is retired: round 3 builds the landing from the cut-out children)

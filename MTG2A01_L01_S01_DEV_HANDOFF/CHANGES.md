@@ -39,8 +39,8 @@ titles and arrow-only Next overrides are gone (the reference's own are used).
 
 **Small patches to the reference shell** (asserted by `inject_cmp.py`, each fails the build if its anchor
 moves): xAPI type lists know this lesson's screens · the play button also releases after a not-yet-recorded
-greeting · `ASSET_SIZES` regenerated from this build's files · the head preload list drops the reference's
-`pv_rod11.webp`.
+greeting · `ASSET_SIZES` regenerated from this build's files. (A fourth one, dropping the reference's
+`pv_rod11.webp` from the head preload list, was retired in round 3.2: that file ships now.)
 
 **Round 3.1 (2026-11-21) — voice, PPT triggers on the word, layout:**
 
@@ -58,8 +58,98 @@ greeting · `ASSET_SIZES` regenerated from this build's files · the head preloa
 `5_CURRENT_BUILD_SCREENSHOTS/round3/` (the `render` tags above refer to them); the original delivery moved to
 `0_ORIGINAL_ROUND1/` (byte-identical); `.vscode/settings.json` makes VS Code's "Go Live" open the game.
 
+**Round 3.2 (2026-11-26): the reference repo's blocks** (user: "i want use the repo blocks in my game"):
+
+| # | change | status | proof |
+|---|---|---|---|
+| B1 | Every ten is the reference's green rod `pv_rod11.webp` and every one is its yellow cube `pv_cube10.webp` (copied verbatim from `ananya-goswami/MTG2A01_L03_S01/assets/`). Replaces the CSS-drawn orange rectangles on the landing, T01–T03, T05, G01–G03 boards and the G04–G06 hint pop-ups. | ✅ | 00_landing, 01_T01_*, 03_T03_*, 06_G01_*, 09_G04_c_wa2_popup |
+| B2 | The trays lay the rods flat (SME mock-ups): `pv_rod11_h.webp` is the same rod turned a quarter left (`1_SPEC/make_rod_h.py`), with its top faces up | ✅ | 01_T01_* |
+| B3 | Highlights use the reference's own block light (`#pvInGlow`, inner light pulsing, small grow), the same on green and yellow; matched pairs blue, the extra ones held light + gold pulse; dimming unchanged | ✅ `driven` | 06_G01_b_wa1 (rods lit, ones dimmed), 09_G04_c_wa2_popup |
+| B4 | T01 "highlight its ten blocks in sequence": the rod's ten cells still light one by one with their count, now over the art's ten cubes | ✅ | |
+| B5 | Rods keep their old lengths, so no layout moved; loose cubes sized to match a rod's cube | ✅ | every capture |
+
 **Verification:** `1_SPEC/_drive_and_capture.py` — **73/73 checks, 0 console errors, 0 failed requests**;
 one continuous playthrough (landing → every screen → game → end) with the validator passing.
+
+**Round 3.3 (2026-11-27): trays stand the tens upright** (user: the दहाई / इकाई on the landing and the next
+screen should be vertical, so the child can analyse them, and nothing should overlap):
+
+| # | change | status | proof |
+|---|---|---|---|
+| V1 | The landing, T01 and T05 trays use the upright rod `pv_rod11.webp` (supersedes B2; `pv_rod11_h.webp` is no longer used). Tens stand side by side on the left, ones stack bottom-up in a column on the right: the same order as the दहाई / इकाई boards that follow | ✅ | 00_landing, 01_T01_*, 05_T05_* |
+| V2 | Ones up to 6 form one column; 7–9 split into two even columns (8 → 4 + 4), so a column never outgrows the rod | ✅ | 05_T05_* (38) |
+| V3 | No overlap: checked in the DOM: no block touches another or leaves its tray, the trays don't touch each other or the children; the T01 number badges clear the title | ✅ `driven` | |
+| V4 | T01 count-up runs down the zoomed upright rod, 1 → 10 top to bottom | ✅ | 01_T01_* |
+
+**Round 3.4 (2026-11-27): faces on the trays, numbers below** (user: remove the आरू / परी name tags, show the
+numbers there, put each child's profile picture on their tray, and stop the count-up looking crowded):
+
+| # | change | status | proof |
+|---|---|---|---|
+| F1 | T01 and T05: the name tags are gone. Each tray wears its child's round face on its top edge (`ch_aaru_face.webp` / `ch_pari_face.webp`, 192 px, cut from the game's own Aaru / Pari art by `1_SPEC/make_avatars.py`; the reference repo's children are Kabir / Tara, so not used) | ✅ | 01_T01_*, 05_T05_* |
+| F2 | The tray's number (34 / 26, 34 / 38) now appears **below** the tray, where the name was; it still pops in on its VO word | ✅ `driven` | 01_T01_* |
+| F3 | T01 count-up: rods 28 px wide (were 26); the counted rod grows only 1.12× so it stays inside its tray, and each count number sits just left of its cube instead of on it: nothing overlaps | ✅ | 01_T01_* |
+| F4 | Checked in the DOM: badges clear the blocks, the children and the title (about 15 px under the title's letters); the numbers and trays clear the Next button | ✅ `driven` | |
+
+**Round 3.5 (2026-11-27): no full-body kids beside the trays** (user: remove the standing boy and girl, move the
+profile pictures up, make the blocks a bit bigger without overlap):
+
+| # | change | status | proof |
+|---|---|---|---|
+| K1 | T01 and T05: the standing Aaru / Pari beside the trays are removed; the round face now sits **above** its tray (no longer on its edge), the number stays below | ✅ | 01_T01_*, 05_T05_* |
+| K2 | Bigger blocks: rods 32 px wide × 215 tall (were 28 × 188), ones 31 × 30 (were 27 × 26), trays 290 px wide (were 256) | ✅ | 01_T01_* |
+| K3 | ~~The trays stand 200 px apart so the Next pill appears between them~~ (superseded by round 3.6: the group now sits above the Next pill) | n/a | |
+| K4 | T01 count-up: the zoomed rod (1.12×) stays inside its tray; the count numbers sit left of the cubes | ✅ | 01_T01_* |
+
+(The landing keeps its standing Aaru and Pari; this change is only on the tray screens T01 and T05.)
+
+**Round 3.6 (2026-11-27): decluttered** (user: "looking very clutter", remove the text, move the trays up):
+
+| # | change | status | proof |
+|---|---|---|---|
+| D1 | T01: the on-screen title «किसके पास ज़्यादा ब्लॉक्स हैं?» is hidden (CSS, tray screens only). The text stays in the card and the VO still asks it | ✅ | 01_T01_* |
+| D2 | The group (face → tray → number) is centred in the card, well above the Next pill; the trays stand 72 px apart | ✅ `driven` | 01_T01_*, 05_T05_* |
+| D3 | Nothing overlaps: blocks, faces, numbers, Next pill, Swifty: checked in the DOM | ✅ `driven` | |
+
+**Round 3.7 (2026-11-27): T02 / T03 boards in the reference's look** (user: remove Aaru / Pari's faces here, it
+looks like a box inside a box, and the answer numbers should look like the repo's white / grey tiles):
+
+| # | change | status | proof |
+|---|---|---|---|
+| R1 | T02 and T03: the peeking Aaru / Pari heads are removed; round 3.9 removed T04's too (user: "remove the boy and girl"), so no screen has peeking kids now | ✅ | 02_T02_*, 03_T03_*, 04_T04_* |
+| R2 | Each board is one table, like the reference's place-value board: no cream card around it. Light-blue frame `#BCD3EA`; दहाई header `#E7F6DC` / `#1E6400`, इकाई header `#FFF1D8` / `#9A4300` (the reference's `.pv-th-t` / `.pv-th-o`), soft green / cream columns; the "3 दहाई 4 इकाई" line below uses the same two colours | ✅ | 02_T02_* |
+| R3 | The number is the reference's answer tile: white, border `#D5D8DF`, grey bottom edge `0 4px 0 #D9D9D9` (6 px while tappable), navy `#012F76`. Correct = the reference's filled style (5 px `#00B132`, `#EFFBF2`) + tick; while the VO talks about it = the reference's `.pv-say` gold. Replaces the yellow pill | ✅ `driven` | 02_T02_* |
+| R4 | Sized to fit between the title and the Next pill: nothing overlaps (checked in the DOM: title, Next, Swifty, card edge) | ✅ `driven` | |
+
+**Round 3.8 (2026-11-27): one box per board, no title** (user: keep everything inside the box; remove the
+«पहले दहाई देखिए» text on top; no overlap):
+
+| # | change | status | proof |
+|---|---|---|---|
+| O1 | T02 / T03: each board is one box: number row on top, दहाई / इकाई table, "3 दहाई 4 इकाई" row at the bottom. Supersedes R3's separate tile | ✅ | 02_T02_*, 03_T03_* |
+| O2 | No title on screen on T02 / T03 (all its steps: «पहले दहाई देखिए», «बड़ी संख्या पर टैप कीजिए।», «दहाई बराबर, अब इकाई देखिए»). Hidden by CSS; the texts stay in the card and the VO still says them | ✅ | |
+| O3 | The whole box is the reference's answer card: white / grey border + grey bottom edge while tappable, and a tap anywhere on the box counts; green border + tick when correct; gold while the VO talks about the number; T03's answer box glows gold | ✅ `driven` | 02_T02_* |
+| O4 | Boards centred in the card, clear of Swifty and the Next pill (checked in the DOM) | ✅ `driven` | |
+| S1 | (round 3.10 → 3.11, T04) «चिह्न का खुला हिस्सा बड़ी संख्या की ओर है»: a **thin dotted V inside the open mouth**, parallel to the symbol's arms (a clear gap from them) and a little longer, fading in on that line, **no glow, no motion**. Replaces the blurred yellow ellipse everywhere the open side is pointed out (T04, G04–G06 hints and reveals, P screens); the symbol itself does not glow then | ✅ `driven` | 04_T04_*, 09_G04_b_wa1 |
+| S2 | (round 3.10, all screens) **Highlights = pulse + glow together, in the element's own shape**: numbers and symbols get a drop-shadow glow that follows their glyphs / strokes and pulses with them (`cmpShapeGlow`). The radial yellow blob behind numbers (`.cmp-glow-num`, `.cmp-ref-num`) is gone; `.cmp-read` pulses instead of a static scale. Blocks already used the reference's in-shape light | ✅ | 04_T04_*, 09_G04_d_wa3_reveal |
+| S3 | (round 3.10, T04) No panel behind 38 > 34. Smoother motion: one easing for the swap (1 s), the tables fade out *before* they collapse (they used to jump: `max-height` animated from `none`), the numbers grow on the same curve, the symbol slides in and draws once (the erase-and-redraw "trace" on step 3 is gone); the symbol's glow is no longer cut square by its slot | ✅ | 04_T04_* |
+| P1 | (round 3.12, G01–P05) **No panel** behind any guided / practice screen (`.cmp-panel` background, shadow and P03's dotted frame removed) | ✅ | 06_G01_* … 16_P05_* |
+| P2 | (round 3.12) G01: each number is **one box** like T02: number row on top, दहाई / इकाई table in the reference's green / peach; G02 / G03: the digits box uses the same headers, column tints and digit colours (दहाई green `#1E6400`, इकाई brown `#9A4300`). The whole box is the reference's white / grey answer tile; no ✓ badge on these boxes | ✅ `driven` | 06_G01_*, 07_G02_*, 08_G03_* |
+| P3 | (round 3.12) P01 / P02 options, G04–G06 symbol buttons, P03 statement cards and P04 / P05 number chips are the reference's answer tile (white, `#D5D8DF`, grey bottom edge); placed chips use the reference's green filled style; the blank is the reference's dashed question slot (`#8DB8E8`, `#F4F9FF`) | ✅ | 09_G04_*, 12_P01_*, 14_P03_*, 15_P04_* |
+| P4 | (round 3.12) No overlap on G01–P05: tiles vs each other, the prompt bar and the screen edge, checked in the DOM | ✅ `driven` | |
+| H1 | (round 3.13, all screens) **Every highlight is one pulse + glow, ~1 s, on the word that names it, then it is over** (user, on T04: "जो बोले 38 तब वो हाईलाइटेड हो … 1 सेकंड हो उसके बाद खत्म"). One mechanism (`cmpFlash` + `.cmp-flash`) replaces the highlights that stayed lit until the next line or looped forever (`.cmp-hl`, `.cmp-glow`, `.cmp-glow-num`, `.cmp-read`, `.cmp-hl-dg`, `.cmp-soft-hl`, the blue / gold pairing marks). Cues land on the recorded word timings (new `{w: k}` cue = the k-th word of the line), e.g. T04: "यह चिह्न" → symbol, "खुला" → dotted V, "बड़ी संख्या" → 38, "अड़तीस / चौंतीस / से बड़ा" → 38, 34, symbol. Replaying a line (speaker) replays its highlights | ✅ `driven` (timeline vs word timings, T01–T05) | 04_T04_* |
+| H2 | (round 3.13) The dotted V on the open side now **pulses and glows along its dots** for that second (dots swell, glow sized for the symbol's viewBox), then stays a plain thin dotted V until the line ends. Also on G04–G06 / P03 WA1, on the word "मुँह" | ✅ | 04_T04_c, 09_G04_b_wa1 |
+| H3 | (round 3.13) Read-outs follow the **VO's** order: P03 correct / reveal and G04–G06 correct read "पैंतालीस, चौवन से छोटा" → 45, 54, then the symbol (the deck says 45, <, 54; the recorded line puts "से छोटा" last). T04 step 4 had the symbol on "चौंतीस" — fixed | ✅ | |
+| C1 | (round 3.14, G02 / G03) The green "correct" box no longer has square inner corners poking past its rounded border. Cause: the shell's correct beat (`.ck-correct`) sets `overflow:visible !important` so its sparks can leave the tile, which turned off the box's corner clipping; the दहाई / इकाई halves and header rows now carry the inner radius themselves (G01 got the same fix in 3.12) | ✅ `render` | 07_G02_c_done, 08_G03_c_done |
+| C2 | (round 3.15, G04–G06) The question (e.g. 64 ? 61) is **on screen the moment the screen opens** (it used to wait for the whole prompt line, ~2.7 s). The two symbol buttons rise in **one by one on "चुनिए"** (≈1.05 s, then +0.26 s); taps open when the line ends, as before | ✅ `driven` (timeline) | 09_G04_a_question |
+| C3 | (round 3.16, P01–P03) The question is **on screen from the start** (it used to wait for the whole prompt line). **When the line ends the options rise in one by one** (260 ms apart: P01 / P02's three numbers, P03's two statement cards), then taps open | ✅ `driven` (timeline) | 12_P01_a, 13_P02_a, 14_P03_a |
+| C5 | (round 3.17, P03) P03's prompt is 8.4 s long, so waiting for its end was still late: the two statement cards are **on screen as it opens**, rising in one by one straight away (0.15 s, 0.41 s); taps still open when the line ends | ✅ `driven` (timeline) | 14_P03_a |
+| C6 | (round 3.18, P03) The statement cards' symbol is a **plain green < / >** — the crocodile's eye and teeth (from round 1) are removed; its dotted open-side V on WA1 is unchanged | ✅ | 14_P03_* |
+| C7 | (round 3.19, T05) The houses scene is the **supplied final art** («Kids Building Glossy Block Houses», 1672×941, saved as `2_MOCKUPS/art_build_houses.png`; `cut_characters.py` now makes `sc_build_houses.webp` from it, whole, instead of cropping the mock-up). It sits 18 px clear of the frame top and bottom (its top edge used to touch the border) | ✅ `render` | 05_T05_* |
+| C4 | (round 3.16, P01 / P02) The **underline for the missing number is gone**: it is the reference's dashed "?" slot (as on G04–G06), centred with the number and the symbol; the chosen answer lands in it | ✅ | 12_P01_*, 13_P02_* |
+| H4 | (round 3.13) A shown answer keeps its outline (it is what the child taps) but it no longer blinks; the sort bins' "say" glow is 1 s | ✅ | |
+| O6 | (round 3.9, user: "remove the right tick") No ✓ badge on the T02 / T03 boxes; the green box marks the right answer. QA check updated to "the 34 box turns green, no tick badge" | ✅ `driven` | 02_T02_* |
+| O5 | Tap-anywhere verified with a real press on the ones column (not the number). Pitfall fixed: the number row must never get a `translate` / `transform` on `:active`, or its `::after` tap layer shrinks to the row mid-press and the click is lost | ✅ `driven` | |
 
 ---
 

@@ -382,3 +382,304 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
 .cmp-board.v-tut .cmp-rod i{width:24px;height:15px;}
 .cmp-board.v-tut .cmp-units{grid-template-columns:repeat(2,30px);gap:10px 18px;}
 .cmp-board.v-tut .cmp-cube{width:30px;height:30px;}
+
+/* ==== the reference shell's blocks (ananya-goswami/MTG2A01_L03_S01 - user 2026-11-26: "use the repo blocks") ====
+   a ten = the reference's green rod (assets/pv_rod11.webp, ten cubes; laid flat in the trays as pv_rod11_h.webp,
+   1_SPEC/make_rod_h.py), a one = its yellow cube (assets/pv_cube10.webp). The ten <i> cells stay, laid as a grid over
+   the art's ten cubes, so counting a rod cube by cube still lights each one. Highlights use the reference's own
+   inner light (#pvInGlow, defined by the shell) and a small grow - the same light on the green and the yellow. */
+.cmp-cube{background:url(assets/pv_cube10.webp) center/100% 100% no-repeat !important;border:0 !important;border-radius:0;
+  filter:drop-shadow(0 2px 2px rgba(12,46,92,.28));transition:filter .3s,opacity .4s,scale .3s;}
+.cmp-rod,.cmp-hrod{background:url(assets/pv_rod11.webp) 0 0/100% 100% no-repeat;border:0;border-radius:0;gap:0;display:grid;
+  filter:drop-shadow(0 2px 2px rgba(12,46,92,.28));transition:filter .3s,opacity .4s,transform .35s,scale .3s;}
+.cmp-rod{width:31px;height:auto;aspect-ratio:147/987;grid-template-rows:48fr repeat(10,93.2fr) 7fr;grid-template-columns:113fr 34fr;}
+.cmp-rod i{grid-column:1;}
+/* each cell on its own cube (auto-placement would drop cell 2 into the end-face track) */
+.cmp-rod i:nth-child(1){grid-row:2;}.cmp-rod i:nth-child(2){grid-row:3;}.cmp-rod i:nth-child(3){grid-row:4;}.cmp-rod i:nth-child(4){grid-row:5;}.cmp-rod i:nth-child(5){grid-row:6;}
+.cmp-rod i:nth-child(6){grid-row:7;}.cmp-rod i:nth-child(7){grid-row:8;}.cmp-rod i:nth-child(8){grid-row:9;}.cmp-rod i:nth-child(9){grid-row:10;}.cmp-rod i:nth-child(10){grid-row:11;}
+.cmp-hrod{background-image:url(assets/pv_rod11_h.webp);width:220px;height:auto;aspect-ratio:987/147;
+  grid-template-columns:48fr repeat(10,93.2fr) 7fr;grid-template-rows:42fr 105fr;}
+.cmp-hrod i{grid-row:2;}
+.cmp-hrod i:nth-child(1){grid-column:2;}.cmp-hrod i:nth-child(2){grid-column:3;}.cmp-hrod i:nth-child(3){grid-column:4;}.cmp-hrod i:nth-child(4){grid-column:5;}.cmp-hrod i:nth-child(5){grid-column:6;}
+.cmp-hrod i:nth-child(6){grid-column:7;}.cmp-hrod i:nth-child(7){grid-column:8;}.cmp-hrod i:nth-child(8){grid-column:9;}.cmp-hrod i:nth-child(9){grid-column:10;}.cmp-hrod i:nth-child(10){grid-column:11;}
+.cmp-rod i,.cmp-hrod i{width:auto !important;height:auto !important;min-width:0;min-height:0;background:none;border:0 !important;border-radius:6px;position:relative;}
+/* sizes: a rod keeps its old length; a loose cube is about one of the rod's cubes */
+.cmp-board.v-card .cmp-rod{width:31px;}
+.cmp-board.v-pop .cmp-rod{width:29px;}
+.cmp-board.v-tut .cmp-rod{width:25px;}
+.cmp-land .cmp-hrod{width:160px;}
+.cmp-land .cmp-tray-loose .cmp-cube{width:20px;height:19px;}
+.cmp-tray-loose .cmp-cube{width:30px;height:29px;}
+.cmp-cube{width:36px;height:35px;}
+.cmp-board.v-pop .cmp-cube{width:32px;height:31px;}
+.cmp-board.v-tut .cmp-cube{width:30px;height:29px;}
+/* look here (the shell's inner light, pulsing) */
+.cmp-cube.cmp-hl,.cmp-rod.cmp-hl,.cmp-hrod.cmp-hl{box-shadow:none !important;
+  filter:url(#pvInGlow) drop-shadow(0 0 5px rgba(255,214,0,.9)) drop-shadow(0 2px 2px rgba(12,46,92,.28));animation:cmpBlkHl 1.1s ease-in-out 2;}
+@keyframes cmpBlkHl{50%{scale:1.08;}}
+.cmp-rod.cmp-hl,.cmp-hrod.cmp-hl{animation-name:cmpRodHl;}
+@keyframes cmpRodHl{50%{scale:1.04;}}
+/* "try the tens again": the rods flash three times */
+.cmp-rod.cmp-hl-blink,.cmp-hrod.cmp-hl-blink{animation:cmpBlkBlink .5s ease 3;}
+@keyframes cmpBlkBlink{50%{filter:brightness(1.25) drop-shadow(0 0 8px rgba(255,214,0,.95));}}
+/* matched pairs (blue) and the extra blocks (held light + gold, pulsing) */
+.cmp-cube.cmp-pair,.cmp-rod.cmp-pair,.cmp-hrod.cmp-pair{box-shadow:none !important;
+  filter:drop-shadow(0 0 1.5px #2F7BEA) drop-shadow(0 0 1.5px #2F7BEA) drop-shadow(0 0 6px rgba(78,163,240,.85));}
+.cmp-cube.cmp-extra,.cmp-rod.cmp-extra,.cmp-hrod.cmp-extra{box-shadow:none !important;
+  filter:url(#pvInGlowS) drop-shadow(0 0 4px #FFE45C) drop-shadow(0 0 12px rgba(255,214,0,.95));animation:cmpBlkHl 1s ease-in-out infinite;}
+/* the rod being counted: lifted, each cube lit in turn with its count */
+.cmp-hrod.cmp-zoom{box-shadow:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));}
+.cmp-rod i.cmp-lit,.cmp-hrod i.cmp-lit{background:radial-gradient(closest-side,rgba(255,255,255,.92),rgba(255,255,255,.45)) !important;}
+.cmp-rod i.cmp-lit::after,.cmp-hrod i.cmp-lit::after{color:#1D5200;}
+@media (prefers-reduced-motion:reduce){ .cmp-cube.cmp-hl,.cmp-rod.cmp-hl,.cmp-hrod.cmp-hl,.cmp-cube.cmp-extra{animation:none;} }
+
+/* ---- round 3.3: trays show the tens STANDING (the reference's upright rod), ones stacked beside them ----
+   tens left, ones right — the same order as the place-value boards on the next screens.
+   Ones stack bottom-up in one column (up to 6); 7-9 split into two even columns (--k = cubes per column, set by cmpTray). */
+.cmp-tray{flex-direction:row;align-items:flex-end;justify-content:center;gap:18px;width:236px;padding:16px 18px;}
+.cmp-tray-rods{flex-direction:row;align-items:flex-end;gap:10px;}
+.cmp-tray .cmp-rod{width:26px;flex:none;}                                   /* 26 x 175 */
+.cmp-tray-loose{flex-direction:column-reverse;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;
+  height:calc(var(--k,1) * 29px - 4px);gap:4px 6px;margin:0;}
+.cmp-tray-loose .cmp-cube{width:26px;height:25px;flex:none;}
+.cmp-tray .cmp-rod.cmp-zoom{transform:scale(1.22);filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));position:relative;z-index:3;}
+/* landing hero (186px tall): smaller blocks, same layout */
+.cmp-land .cmp-tray{width:150px;padding:9px 12px;gap:12px;}
+.cmp-land .cmp-tray-rods{gap:7px;}
+.cmp-land .cmp-tray .cmp-rod{width:20px;}                                   /* 20 x 134 */
+.cmp-land .cmp-tray-loose{height:calc(var(--k,1) * 23px - 4px);gap:4px;}
+.cmp-land .cmp-tray-loose .cmp-cube{width:20px;height:19px;}
+
+/* ---- round 3.4-3.6: T01 + T05 trays, decluttered: no title on screen (the VO still asks the question; the text
+   stays in the card), no full-body kids, no name tags. Each kid's round face sits ABOVE its tray, the number BELOW,
+   and the group is centred in the card, above the Next pill. Height: face 72 + 8 + tray 267 + 8 + number 54 = 409
+   of the ~438 the content area has once the title is gone. T01 count-up: the rod grows 1.12x and stays inside its
+   tray; each count number sits just LEFT of its cube, never on it. */
+.tut-card:has(.cmp-trays-scene.cmp-faces) .tut-prompt{display:none;}
+.cmp-trays-scene.cmp-faces{padding:0;margin:0;align-items:center;justify-content:center;}
+.cmp-faces .cmp-trays{gap:72px;margin:0;}
+.cmp-tray-wrap.has-face{gap:8px;}
+.cmp-tray-face{display:block;width:72px;height:72px;border-radius:50%;border:4px solid #fff;
+  box-shadow:0 0 0 3px #B9B4EC,0 6px 12px rgba(60,50,140,.22);background:#fff;pointer-events:none;flex:none;}
+.cmp-tray-wrap.has-face > .cmp-tray{flex:none;width:290px;padding:20px 24px;gap:26px;}
+.cmp-tray-wrap.has-face .cmp-tray-rods{gap:14px;}
+.cmp-tray-wrap.has-face .cmp-tray .cmp-rod{width:32px;}                    /* 32 x 215 */
+.cmp-tray-wrap.has-face .cmp-tray-loose{height:calc(var(--k,1) * 34px - 4px);}
+.cmp-tray-wrap.has-face .cmp-tray-loose .cmp-cube{width:31px;height:30px;}
+.cmp-tray-wrap.has-face .cmp-tray-num{font-size:38px;min-width:104px;border-width:4px;}
+.cmp-tray .cmp-rod.cmp-zoom{transform:scale(1.12);z-index:3;}
+.cmp-tray .cmp-rod i.cmp-lit::after{inset:0 auto 0 auto;right:calc(100% + 6px);width:auto;font-size:15px;line-height:1;color:#0B3D8C;text-shadow:0 0 3px #fff,0 0 3px #fff;}
+
+/* ---- round 3.7: T02 / T03 place-value boards in the reference's look (ananya-goswami/MTG2A01_L03_S01) ----
+   one table, no cream card around it ("box inside a box"); green दहाई / peach इकाई headers and tints; the number is
+   the reference's white answer tile (border #D5D8DF, grey bottom edge #D9D9D9, navy #012F76), green when correct
+   (the reference's filled style), gold while the VO talks about it (the reference's .pv-say). No peeking kids. */
+.cmp-boards-scene:has(.v-tut) .cmp-boards{gap:72px;margin-top:0;align-items:flex-start;}
+.cmp-board.v-tut{width:392px;padding:0;background:none;border:0;border-radius:0;box-shadow:none;gap:12px;}
+.cmp-board.v-tut .cmp-bnum{position:relative;top:auto;left:auto;transform:none;min-width:150px;height:76px;padding:0 26px;
+  display:flex;align-items:center;justify-content:center;border-radius:20px;background:#fff;border:2.69px solid #D5D8DF;
+  box-shadow:0 4px 0 #D9D9D9;color:#012F76;font-size:50px;font-weight:800;line-height:1;
+  transition:border-color .25s,background-color .25s,box-shadow .25s,translate .12s;}
+.cmp-board.v-tut .cmp-bnum.cmp-btn-on{cursor:pointer;background:#fff;border-color:#D5D8DF;box-shadow:0 6px 0 #D9D9D9,0 10px 18px rgba(11,61,140,.10);}
+.cmp-board.v-tut .cmp-bnum.cmp-btn-on:active{transform:none;translate:0 4px;box-shadow:0 2px 0 #D9D9D9;}
+.cmp-board.v-tut .cmp-bnum.cmp-glow{border-color:#F5B301;background:#FFF6D6;box-shadow:inset 0 0 0 2px #FFD65A,0 4px 0 #E9B320;border-radius:20px;}
+.cmp-board.v-tut .cmp-bnum.cmp-correct{border:5px solid #00B132 !important;background:#EFFBF2;box-shadow:0 4px 0 #A8E3B9,0 0 6px #00B132 !important;border-radius:20px;}
+.cmp-board.v-tut .cmp-bnum.cmp-wiggle{animation:cmpWiggle .55s ease;}
+.cmp-board.v-tut .cmp-bnum.cmp-pulse{animation:cmpPulse 1s ease-in-out 2;}
+.cmp-board.v-tut .cmp-bnum .cmp-tick{top:-22px;right:-22px;width:46px;height:46px;font-size:28px;border:4px solid #fff;}
+.cmp-board.v-tut .cmp-btable{border:3px solid #BCD3EA;border-radius:20px;background:#fff;box-shadow:0 8px 18px rgba(12,46,92,.10);}
+.cmp-board.v-tut .cmp-bcol.tens{border-right:2px solid #BCD3EA;background:#F4FAEF;}
+.cmp-board.v-tut .cmp-bcol.ones{background:#FFF9F0;}
+.cmp-board.v-tut .cmp-bhead{height:42px;font-size:27px;border-bottom:2px solid #BCD3EA;}
+.cmp-board.v-tut .cmp-bcol.tens .cmp-bhead{background:#E7F6DC;color:#1E6400;}
+.cmp-board.v-tut .cmp-bcol.ones .cmp-bhead{background:#FFF1D8;color:#9A4300;}
+.cmp-board.v-tut .cmp-bfoot{margin-top:0;background:none;color:#012F76;font-size:28px;}
+.cmp-board.v-tut .cmp-bfoot b{color:#1E6400;}
+.cmp-board.v-tut .cmp-bfoot b.sp{color:#9A4300;}
+.cmp-board.v-tut.cmp-board-hl{box-shadow:none !important;}
+.cmp-board.v-tut.cmp-board-hl .cmp-btable{box-shadow:0 0 0 5px #FFE45C,0 0 26px rgba(255,214,0,.7);}
+/* fit: title letters end ~190, the Next pill starts at 560 -> each board is ~340 tall */
+.cmp-board.v-tut{gap:9px;}
+.cmp-board.v-tut .cmp-bnum{height:62px;font-size:42px;min-width:136px;border-radius:18px;}
+.cmp-board.v-tut .cmp-bhead{height:38px;font-size:25px;}
+.cmp-board.v-tut .cmp-bbody{min-height:0;padding:9px 8px;}
+.cmp-board.v-tut .cmp-rod{width:23px;}                                     /* 23 x 154 */
+.cmp-board.v-tut .cmp-units{gap:8px 16px;}
+.cmp-board.v-tut .cmp-cube{width:28px;height:27px;}
+.cmp-board.v-tut .cmp-bfoot{font-size:25px;line-height:1.2;}
+
+/* ---- round 3.8: T02 / T03, each board is ONE box (user: "सब बॉक्स के अंदर ही रहे"): number row on top,
+   दहाई / इकाई table, "3 दहाई 4 इकाई" row at the bottom; no title on screen (the VO still says it). The whole box
+   is the reference's answer card: white / grey while tappable (a tap anywhere on it counts), green when correct,
+   gold while the VO talks about the number. */
+.tut-card:has(.cmp-board.v-tut) .tut-prompt{display:none;}
+.cmp-boards-scene:has(.v-tut){align-items:center;}
+.cmp-boards-scene:has(.v-tut) .cmp-boards{gap:64px;margin:0;align-items:stretch;}
+.cmp-board.v-tut{width:400px;gap:0;padding:0;background:#fff;border:3px solid #BCD3EA;border-radius:24px;overflow:visible;
+  box-shadow:0 8px 18px rgba(12,46,92,.10);transition:border-color .25s,box-shadow .25s,translate .12s,opacity .5s,transform .5s;}
+/* number row */
+.cmp-board.v-tut .cmp-bnum,.cmp-board.v-tut .cmp-bnum.cmp-btn-on,.cmp-board.v-tut .cmp-bnum.cmp-glow,.cmp-board.v-tut .cmp-bnum.cmp-correct{
+  position:static;width:100%;min-width:0;height:72px;padding:0;margin:0;border:0 !important;border-bottom:2px solid #BCD3EA !important;
+  border-radius:21px 21px 0 0;background:#fff;box-shadow:none !important;font-size:52px;color:#012F76;translate:none;transform:none;animation:none;}
+.cmp-board.v-tut .cmp-bnum.cmp-glow{background:#FFF6D6;}
+.cmp-board.v-tut .cmp-bnum.cmp-correct{background:#EFFBF2;}
+.cmp-board.v-tut .cmp-bnum.cmp-btn-on::after{content:"";position:absolute;inset:0;z-index:3;cursor:pointer;}   /* tap anywhere on the box */
+/* table: no frame of its own, it is the middle of the box */
+.cmp-board.v-tut .cmp-btable{border:0;border-radius:0;box-shadow:none;background:none;}
+.cmp-board.v-tut.cmp-board-hl .cmp-btable{box-shadow:none;}
+.cmp-board.v-tut .cmp-bhead{height:40px;font-size:26px;}
+.cmp-board.v-tut .cmp-bbody{padding:12px 8px;}
+.cmp-board.v-tut .cmp-rod{width:25px;}                                     /* 25 x 168 */
+.cmp-board.v-tut .cmp-cube{width:30px;height:29px;}
+/* bottom row */
+.cmp-board.v-tut .cmp-bfoot{height:46px;display:block;text-align:center;border-top:2px solid #BCD3EA;   /* block, not flex: keeps the spaces in "3 दहाई" */
+  border-radius:0 0 21px 21px;background:#F7FAFE;font-size:26px;line-height:44px;}
+/* states on the whole box */
+.cmp-board.v-tut:has(.cmp-bnum.cmp-btn-on){border-color:#D5D8DF;box-shadow:0 6px 0 #D9D9D9,0 12px 22px rgba(11,61,140,.10);cursor:pointer;}
+.cmp-board.v-tut:has(.cmp-bnum.cmp-btn-on):active{translate:0 4px;box-shadow:0 2px 0 #D9D9D9;}
+.cmp-board.v-tut:has(.cmp-bnum.cmp-glow){border-color:#F5B301;box-shadow:inset 0 0 0 2px #FFD65A,0 4px 0 #E9B320;}
+.cmp-board.v-tut:has(.cmp-bnum.cmp-correct){border-color:#00B132;box-shadow:0 0 0 2px #00B132,0 4px 0 #A8E3B9,0 0 10px rgba(0,177,50,.45);}
+.cmp-board.v-tut:has(.cmp-bnum.cmp-wiggle){animation:cmpWiggle .55s ease;}
+.cmp-board.v-tut:has(.cmp-bnum.cmp-pulse){animation:cmpPulse 1s ease-in-out 2;}
+.cmp-board.v-tut.cmp-board-hl{border-color:#F5B301;box-shadow:0 0 0 5px #FFE45C,0 0 26px rgba(255,214,0,.7) !important;}
+.cmp-board.v-tut .cmp-bnum .cmp-tick{top:-20px;right:-20px;}
+/* the number row must never move or transform: a translate/transform makes it the containing block of its ::after,
+   shrinking the "tap anywhere" layer to the row mid-press (mousedown on the box, mouseup on the blocks = no click).
+   Only the whole box presses down. */
+.cmp-board.v-tut .cmp-bnum.cmp-btn-on:active{translate:none;transform:none;box-shadow:none !important;}
+/* round 3.9: no ✓ badge on the T02 / T03 boxes (user: "remove the right tick"); the green box says it */
+.cmp-board.v-tut .cmp-tick{display:none !important;}
+
+/* ---- round 3.10: highlights = pulse + glow together, in the shape of the thing itself (user, on T04) ----
+   No blurred yellow blobs or boxes behind numbers: the glow is a drop-shadow that follows the glyphs / strokes, and
+   it pulses with the element. Used by every screen's number / symbol highlight (.cmp-glow-num, .cmp-read). */
+@keyframes cmpShapeGlow{
+  0%,100%{scale:1;filter:drop-shadow(0 0 3px rgba(255,176,0,.85)) drop-shadow(0 0 9px rgba(255,176,0,.45));}
+  50%{scale:1.07;filter:drop-shadow(0 0 6px rgba(255,176,0,1)) drop-shadow(0 0 18px rgba(255,176,0,.7));}}
+.cmp-glow-num .cmp-num,.cmp-ref-num.cmp-glow-num,.cmp-xnum.cmp-glow-num{background:none !important;box-shadow:none !important;}
+.cmp-glow-num .cmp-num,.cmp-ref-num.cmp-glow-num,.cmp-xnum.cmp-glow-num,.cmp-read,.cmp-sym.cmp-read{
+  animation:cmpShapeGlow 1.1s ease-in-out infinite;transform:none;}
+.cmp-symintro .cmp-grp.cmp-glow-num .cmp-num{animation:none;}               /* T04: the whole group glows (digits only are visible) */
+.cmp-symintro .cmp-grp.cmp-glow-num{animation:cmpShapeGlow 1.1s ease-in-out infinite;}
+/* the open side of < / >: a dotted line across the mouth (replaces the blurred yellow ellipse), dots marching */
+.cmp-sym .cmp-open{display:none;}
+.cmp-sym .cmp-mouth{fill:none;stroke:#F59E0B;stroke-width:8;stroke-linecap:round;stroke-dasharray:0 13;opacity:0;transition:opacity .35s ease;}
+.cmp-sym.cmp-open-on .cmp-mouth{opacity:1;animation:cmpMouth .9s linear infinite;}
+@keyframes cmpMouth{to{stroke-dashoffset:-26;}}
+.cmp-sym.cmp-open-on{animation:cmpShapeGlow 1.1s ease-in-out infinite;}
+/* T04: no panel behind the numbers; smoother swap / shrink / symbol entrance */
+.cmp-sym-panel{margin-top:0;background:none;border:0;box-shadow:none;}
+.cmp-symintro .cmp-grp{transition:transform 1s cubic-bezier(.65,0,.35,1);will-change:transform;}
+.cmp-symintro .cmp-btable{max-height:420px;transition:opacity .35s ease,max-height .7s cubic-bezier(.65,0,.35,1) .15s,border-width .7s ease .15s;}
+.cmp-symintro .cmp-grp .cmp-bnum{transition:font-size .85s cubic-bezier(.65,0,.35,1) .15s,margin .85s cubic-bezier(.65,0,.35,1) .15s;}
+.cmp-symintro .cmp-slot{transition:width .7s cubic-bezier(.22,1,.36,1);}
+.cmp-symintro .cmp-sym.cmp-draw .cmp-stroke{animation:cmpDraw 1s cubic-bezier(.45,0,.2,1) .25s both;}
+/* the slot still animates its width from 0, but lets the symbol's glow spill past its box (no square-cut glow) */
+.cmp-symintro .cmp-slot{overflow:clip;overflow-clip-margin:48px;}
+.cmp-symintro .cmp-slot:not(.cmp-show) .cmp-sym{opacity:0;}
+
+/* round 3.11: the open side = a THIN dotted V inside the mouth, parallel to the arms and a little longer than them
+   (user: "इनसाइड की तरफ डोटेड पतली सी लाइन... उसी शेप की... ग्लो नहीं"). No glow, no marching: it just fades in. */
+.cmp-sym .cmp-mouth{fill:none;stroke:#F59E0B;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 7.5;
+  opacity:0;transition:opacity .4s ease;animation:none;}
+.cmp-sym.cmp-open-on .cmp-mouth{opacity:1;animation:none;}
+.cmp-sym.cmp-open-on{animation:none;filter:none;}
+
+/* ---- round 3.12: guided + practice screens in the reference's look (user, on G01: no panel behind, colours from
+   the repo, no overlap) ----
+   no cream panel behind any screen; every tappable tile is the reference's answer tile (white, #D5D8DF border,
+   grey bottom edge #D9D9D9, navy #012F76); place-value columns use the reference's दहाई green / इकाई peach. */
+.cmp-panel,.cmp-panel.dotted{background:none;box-shadow:none;outline:none;}
+/* G01: one box per number: number row on top, दहाई | इकाई table below */
+.cmp-tcard.blocks{gap:0;padding:0;background:#fff;border:3px solid #D5D8DF;border-radius:26px;overflow:hidden;
+  box-shadow:0 6px 0 #D9D9D9,0 12px 22px rgba(11,61,140,.10);}
+.cmp-tcard.blocks .cmp-tnum{width:100%;height:96px;display:flex;align-items:center;justify-content:center;font-size:76px;color:#012F76;
+  background:#fff;border-bottom:2px solid #BCD3EA;}
+.cmp-tcard.blocks .cmp-board.v-card{width:470px;}
+.cmp-board.v-card .cmp-btable{border:0;border-radius:0;background:none;}
+.cmp-board.v-card .cmp-bcol.tens{background:#F4FAEF;border-right:2px solid #BCD3EA;}
+.cmp-board.v-card .cmp-bcol.ones{background:#FFF9F0;}
+.cmp-board.v-card .cmp-bhead{height:48px;font-size:30px;border-bottom:2px solid #BCD3EA;}
+.cmp-board.v-card .cmp-bcol.tens .cmp-bhead{background:#E7F6DC;color:#1E6400;}
+.cmp-board.v-card .cmp-bcol.ones .cmp-bhead{background:#FFF1D8;color:#9A4300;}
+.cmp-board.v-card .cmp-bbody{min-height:232px;padding:12px 10px;}
+/* G02 / G03: digits box */
+.cmp-tcard.digits{width:440px;height:300px;border:3px solid #D5D8DF;border-radius:26px;box-shadow:0 6px 0 #D9D9D9,0 12px 22px rgba(11,61,140,.10);}
+.cmp-half{padding-top:0;}
+.cmp-half .lbl{width:100%;height:52px;display:flex;align-items:center;justify-content:center;font-size:32px;border-bottom:2px solid #BCD3EA;}
+.cmp-half.tens{background:#F4FAEF;border-right:2px solid #BCD3EA;color:#1E6400;}
+.cmp-half.ones{background:#FFF9F0;color:#9A4300;}
+.cmp-half.tens .lbl{background:#E7F6DC;}
+.cmp-half.ones .lbl{background:#FFF1D8;}
+.cmp-half .cmp-dg{font-size:176px;margin:auto 0;}
+/* the reference's answer tile everywhere else */
+.cmp-opt,.cmp-stmt,.cmp-symbtn,.cmp-chip{background:#fff;border:3px solid #D5D8DF;color:#012F76;box-shadow:0 6px 0 #D9D9D9,0 12px 22px rgba(11,61,140,.08);}
+.cmp-opt,.cmp-stmt{border-radius:26px;}
+.cmp-opt:active,.cmp-stmt:active,.cmp-symbtn:active,.cmp-tcard:active{translate:0 4px;}
+.cmp-chip.placed{border-color:#00B132;background:#EFFBF2;box-shadow:0 4px 0 #A8E3B9;}
+/* the blank: the reference's question slot */
+.cmp-blank{border:3px dashed #8DB8E8;background:#F4F9FF;border-radius:22px;}
+.cmp-blank .q{color:#5A7CAD;}
+.cmp-expr{border:3px solid #E3ECF7;}
+.cmp-tcard.digits{padding:0;}                                              /* no white frame inside the box */
+.cmp-tcard.blocks .cmp-btable{border-radius:0 0 23px 23px;overflow:hidden;}  /* table corners follow the box (green border stays whole) */
+.cmp-tcard .cmp-tick{display:none !important;}                             /* like T02: the green box marks the answer, no ✓ badge */
+.cmp-tcard.blocks .cmp-tnum{border-radius:23px 23px 0 0;}                   /* number-row corners follow the box too */
+
+/* ---- round 3.13: every highlight is ONE pulse + glow in the element's own shape, ~1 s, started on the VO word
+   that names it, then gone (user, on T04: "जो बोले 38 तब वो हाईलाइटेड हो ... 1 सेकंड हो उसके बाद खत्म").
+   The JS (cmpFlash) adds .cmp-flash on the word's cue and takes it off after the second; nothing glows on after
+   its word. Big boxes (trays) pulse less so they never grow into their neighbours. ---- */
+@keyframes cmpFlash{
+  0%{scale:1;filter:drop-shadow(0 0 0 rgba(255,176,0,0)) drop-shadow(0 0 0 rgba(255,176,0,0));}
+  30%{scale:var(--fl-s,1.08);filter:drop-shadow(0 0 7px rgba(255,170,0,1)) drop-shadow(0 0 20px rgba(255,170,0,.85));}
+  62%{scale:calc((var(--fl-s,1.08) + 1) / 2);filter:drop-shadow(0 0 6px rgba(255,170,0,.95)) drop-shadow(0 0 16px rgba(255,170,0,.7));}
+  100%{scale:1;filter:drop-shadow(0 0 0 rgba(255,176,0,0)) drop-shadow(0 0 0 rgba(255,176,0,0));}}
+.cmp-flash{animation:cmpFlash 1s cubic-bezier(.45,0,.25,1) 1 both !important;}
+.cmp-tray.cmp-flash{--fl-s:1.03;}
+.cmp-bfoot b.cmp-flash{display:inline-block;}
+/* the dotted V: pulses about its own middle and glows along its dots, then stays as a plain thin dotted V */
+/* (inside the symbol's 100-unit viewBox the glow is sized in its units, so it has its own smaller keyframes; the dots
+   swell as the pulse) */
+@keyframes cmpFlashV{
+  0%,100%{stroke-width:3.6;filter:drop-shadow(0 0 0 rgba(255,170,0,0)) drop-shadow(0 0 0 rgba(255,170,0,0));}
+  30%{stroke-width:5.6;filter:drop-shadow(0 0 1.6px rgba(255,170,0,1)) drop-shadow(0 0 4px rgba(255,170,0,.8));}
+  62%{stroke-width:4.6;filter:drop-shadow(0 0 1.3px rgba(255,170,0,.95)) drop-shadow(0 0 3px rgba(255,170,0,.6));}}
+.cmp-sym .cmp-mouth.cmp-flash{animation:cmpFlashV 1s cubic-bezier(.45,0,.25,1) 1 both !important;opacity:1;transition:none;}
+/* the shown answer keeps its outline (it is what the child must tap) but no longer blinks */
+.cmp-outline{animation:none;}
+.cmp-bin.cmp-bin-say{animation-duration:1s;}
+
+/* round 3.14 (user, on G02's green box): the shell's correct beat sets overflow:visible !important on the tile (its
+   sparks leave the box), so the box no longer clips its square-cornered halves and they poked out past the rounded
+   green border. The halves and their header rows now carry the box's inner radius themselves (26px − 3px border). */
+.cmp-tcard.digits .cmp-half.tens{border-radius:23px 0 0 23px;}
+.cmp-tcard.digits .cmp-half.ones{border-radius:0 23px 23px 0;}
+.cmp-tcard.digits .cmp-half.tens .lbl{border-radius:23px 0 0 0;}
+.cmp-tcard.digits .cmp-half.ones .lbl{border-radius:0 23px 0 0;}
+
+/* round 3.15 (user, on G04/G05): the question (38 ? 34) is there the moment the screen opens; the two symbol buttons
+   rise in one by one on "चुनिए" (.cmp-btn-in, added by the JS). The screen stays untappable (.cmp-pre) until the line ends. */
+.cmp-panel.cmp-symfill.cmp-pre > *{opacity:1;}
+.cmp-symfill .cmp-symbtn{opacity:0;translate:0 22px;transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),box-shadow .2s;}
+.cmp-symfill .cmp-symbtn.cmp-btn-in{opacity:1;translate:0 0;}
+.cmp-symfill .cmp-symbtn.cmp-btn-in.cmp-used{opacity:.25;}                  /* keep the faded / disabled looks over the entrance */
+.cmp-symfill .cmp-symbtn.cmp-btn-in.cmp-off{opacity:.35;}
+.cmp-symfill .cmp-symbtn.cmp-btn-in:active{translate:0 4px;}                 /* and the press-down */
+
+/* round 3.16 (user, on P01–P03): the question is on screen from the start (it used to wait for the whole prompt line);
+   when the line ends the options rise in one by one (.cmp-opt-in, from cmpOptsIn), then taps open */
+.cmp-panel.cmp-refpick.cmp-pre > *,.cmp-panel.cmp-truestmt.cmp-pre > *{opacity:1;}
+.cmp-panel.cmp-refpick .cmp-opt,.cmp-panel.cmp-truestmt .cmp-stmt{transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),transform .2s,box-shadow .2s;}
+.cmp-panel.cmp-refpick .cmp-opt:not(.cmp-opt-in),.cmp-panel.cmp-truestmt .cmp-stmt:not(.cmp-opt-in){opacity:0;translate:0 24px;}
+/* P01 / P02: no underline for the missing number — the reference's dashed "?" slot, as on G04–G06; the answer lands in it */
+.cmp-ref{align-items:center;}
+.cmp-sym.ref{margin-bottom:0;}
+.cmp-ref-blank{width:170px;height:146px;border:3px dashed #8DB8E8;border-bottom:3px dashed #8DB8E8;background:#F4F9FF;border-radius:22px;
+  display:flex;align-items:center;justify-content:center;font-size:110px;}
+.cmp-ref-blank:not(.filled)::before{content:"?";font-size:80px;font-weight:800;color:#5A7CAD;}
+.cmp-ref-blank.filled{border-color:transparent;background:none;}
+
+/* round 3.19: T05's scene is the supplied final art (2_MOCKUPS/art_build_houses.png). Kept clear of the frame's border
+   (its top edge sat on it) with room above and below */
+.cmp-houses-img{inset:18px 0 18px 0;}
