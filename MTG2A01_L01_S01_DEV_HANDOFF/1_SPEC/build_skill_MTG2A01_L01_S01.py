@@ -41,7 +41,8 @@ def vo(i, text):
 
 
 # ---------------------------------------------------------------- landing + phase gates
-vo("vo_landing", "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज हम सीखेंगे—कौन-सी संख्या बड़ी है और कौन-सी छोटी।")
+# (checklist: the greeting is a one-liner of at most 10 s - "नमस्ते दोस्त!" + the title; the old line ran 10.9 s)
+vo("vo_landing", "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज सीखेंगे—कौन-सी संख्या बड़ी है!")
 # the three transition lines are the reference build's own recordings (lip-synced to its peeking clips)
 vo("vo_pt_tutorial", "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!")
 vo("vo_pt_guided", "बहुत बढ़िया! चलिए, साथ में करें!")
@@ -191,14 +192,6 @@ def symbol_slide(sid, phase, a, b, correct, correct_text, hint_id, hint_text, re
 
 
 slides.append(symbol_slide(
-    "G04", "guided", 64, 61, ">",
-    "शाबाश! चौंसठ, इकसठ से बड़ी संख्या है।",
-    "vo_g04_hint", "दोनों की दहाई देखिए। दहाई बराबर हैं। अब इकाई देखकर बड़ी संख्या पहचानिए।",
-    "चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिह्न आएगा।",
-    ["tens", "ones"]))
-slides[-1]["audio"]["correct_explain"] = vo(
-    "vo_g04_correct_x", "शाबाश! दोनों में छह दहाई हैं। चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।")
-slides.append(symbol_slide(
     "G05", "guided", 76, 67, ">",
     "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
     "vo_sym_hint_tens", None,
@@ -210,6 +203,16 @@ slides.append(symbol_slide(
     "vo_sym_hint_tens", None,
     "उनतीस, इकतालीस से छोटा है। इसलिए यह चिह्न आएगा।",
     ["tens"]))
+
+# (checklist: easier to harder) G04 - the tens are equal, so the ones decide - comes AFTER G05 / G06 (different tens)
+slides.append(symbol_slide(
+    "G04", "guided", 64, 61, ">",
+    "शाबाश! चौंसठ, इकसठ से बड़ी संख्या है।",
+    "vo_g04_hint", "दोनों की दहाई देखिए। दहाई बराबर हैं। अब इकाई देखकर बड़ी संख्या पहचानिए।",
+    "चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिह्न आएगा।",
+    ["tens", "ones"]))
+slides[-1]["audio"]["correct_explain"] = vo(
+    "vo_g04_correct_x", "शाबाश! दोनों में छह दहाई हैं। चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।")
 
 # ================================================================ PRACTICE (deck slides 15-22)
 slides.append({
@@ -325,7 +328,7 @@ card = {
     "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
     "number_set": list(range(1, 100)),
     "phase_distribution": phase_counts,
-    "scaffold_rules": {"nudge_timeout_ms": {"tutorial": 7000, "guided": 7000, "practice": 7000}, "max_attempts": 3},
+    "scaffold_rules": {"nudge_timeout_ms": {"tutorial": 13000, "guided": 13000, "practice": 13000}, "max_attempts": 3},   # checklist: nudges after 12-14 s
     "signals_expected": ["slide_entered", "slide_completed", "tutorial_tap_first_try", "compare_tap_first_try",
                          "symbol_fill_first_try", "story_question_first_try", "true_statement_first_try",
                          "gender_sort_correct", "space_race_completed", "lesson_completed",

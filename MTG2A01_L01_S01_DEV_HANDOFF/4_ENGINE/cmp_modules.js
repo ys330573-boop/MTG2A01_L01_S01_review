@@ -123,13 +123,19 @@ function cmpSeq(T, steps, done){
   })();
 }
 
-/* ---------------- idle (7 s, the shell's IDLE_MS): never during a line, never a wrong attempt ---------------- */
+/* ---------------- idle: never during a line, never a wrong attempt ----------------
+   round 3.21 (QA checklist "inactivity nudges are activated after 12-14 seconds"): the wait is the card's own
+   scaffold_rules.nudge_timeout_ms for the slide's phase (13 s - the reference shell's setting, which its Next-button hand
+   nudge reads too), counted from the last tap AND from the end of the last line (the repo's voQuietLeft rule). */
+function cmpNudgeMs(){ const s = CARD.slides[state.idx] || {}; return (((CARD.scaffold_rules || {}).nudge_timeout_ms || {})[s.phase]) || 13000; }
 function cmpIdleStop(){ if(CMP.idle){ clearTimeout(CMP.idle.t); CMP.idle = null; } }
 function cmpIdle(T, ms, fn){
   cmpIdleStop();
+  ms = ms || cmpNudgeMs();
   const I = { t: 0, n: 0 };
   I.arm = (wait)=>{ clearTimeout(I.t); I.t = setTimeout(()=>{ if(!T.alive() || CMP.idle !== I) return;
     if(isPlaying){ I.arm(); return; }                  // a line is sounding (a speaker replay): wait for quiet
+    const quiet = ms - (performance.now() - (_voEndAt || 0)); if(quiet > 30){ I.arm(quiet); return; }   // and a full wait after it
     I.n++; fn(I.n); I.arm(); }, wait || ms); };
   CMP.idle = I; I.arm();
 }
@@ -153,12 +159,23 @@ function cmpFlash(els){
 function cmpMouthOn(syms){ (Array.isArray(syms) ? syms : [syms]).forEach(s =>{ if(!s) return; s.classList.add("cmp-open-on"); cmpFlash(s.querySelector(".cmp-mouth")); }); }
 /* options enter one by one (round 3.16, P01–P03): each rises in 260 ms after the last; `done` when the last has landed */
 function cmpOptsIn(T, els, done){
-  els.forEach((e, i)=> T.after(cmpMs(i * 260), ()=> e.classList.add("cmp-opt-in")));
+  els.forEach((e, i)=> T.after(cmpMs(i * 260), ()=>{ e.classList.add("cmp-opt-in"); cmpBloop(i, i === els.length - 1); }));
   T.after(cmpMs((els.length - 1) * 260 + 300), done);
 }
 const cmpNumOf = el => el && (el.querySelector(".cmp-bnum .cmp-num") || el.querySelector(".cmp-num"));
 /* the shell's idle cue: the pulse restarts, with its encouraging nudge chime */
 function cmpIdlePulse(els){ cmpPulse(els); try{ sfxNudge(); }catch(e){} }
+/* the repo's inactivity nudge, audio + visual (round 3.21): the question is asked again (its own VO) while what can be
+   tapped pulses. Like the repo's re-ask it never locks the screen - a tap while it speaks cuts it short and counts. */
+function cmpReask(T, id, els){
+  cmpPulse(els);
+  if(!id){ try{ sfxNudge(); }catch(e){} return; }
+  cmpSay(T, id, null);
+  voEl.addEventListener("playing", ()=> setTimeout(()=>{ try{ VoLock.release(); }catch(e){} }, 0), { once: true });
+  if(!cmpShipped(cmpSrc(id))) setTimeout(()=>{ try{ VoLock.release(); }catch(e){} }, 0);
+}
+/* options come one by one, each with the repo's bloop (sfxCubePop: one step higher per card, a sparkle on the last) */
+function cmpBloop(i, last){ try{ sfxCubePop(i, last); }catch(e){} }
 function cmpWiggle(el){ cmpRe(el, "cmp-wiggle"); }
 function cmpClear(root, classes){ classes.split(" ").forEach(c => cmpAll(root, "." + c).forEach(e => e.classList.remove(c))); }
 function cmpTick(el){ if(el && !el.querySelector(".cmp-tick")) el.appendChild(cmpEl('<span class="cmp-tick">✓</span>')); }
@@ -340,7 +357,7 @@ Object.assign(SlideModules, {
         cmpClear(root, "cmp-dim cmp-hl cmp-pair cmp-extra cmp-glow");
         cmpPrompt(d.tap_prompt_hi);
         active = true; pills.forEach(p => p.classList.add("cmp-btn-on")); holdTurn(false);
-        cmpIdle(T, d.idle_ms || 10000, ()=>{ if(!active) return; cmpSay(T, A.idle); cmpIdlePulse(pills); });
+        cmpIdle(T, null, ()=>{ if(!active) return; cmpReask(T, A.idle, pills); });
       };
       /* round 3.13: each highlight is a 1 s flash on its word — "तीन दहाई" → 34's rods, "दो दहाई" → 26's rods,
          "ज़्यादा" → the rod 34 has extra; "चौंतीस" / "छब्बीस" → that number. Nothing stays lit. */
@@ -496,12 +513,12 @@ Object.assign(SlideModules, {
       const idleFn = (n)=>{
         if(!active) return;
         if(d.ghost_hand_first_idle && n === 1 && wrongs === 0){ ghost(); return; }
-        cmpIdlePulse(revealed ? [right] : cards.filter(c => !c.classList.contains("cmp-off")));
+        if(revealed) cmpIdlePulse([right]); else cmpReask(T, A.prompt, cards.filter(c => !c.classList.contains("cmp-off")));
       };
       const ghost = ()=>{   // the shell's hand demonstrates a tap on the right card; it does NOT submit
         if(placeNudge(right)) T.after(2600, ()=>{ if(!revealed) stopNudge(); });
       };
-      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, idleFn); };
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, null, idleFn); };
       /* a rung's look, as cues on its VO line (round 3.13: each highlight = one 1 s flash on its word) */
       const show = (what, k)=>{
         cmpClear(root, "cmp-hl cmp-hl-dg cmp-dim");
@@ -538,7 +555,11 @@ Object.assign(SlideModules, {
           cmpSay(T, rungs[rung], ()=>{ cmpClear(root, "cmp-dim"); setSwMood("point"); arm(); }, cues); });
       }));
       setSwMood("talk"); holdTurn(true);
-      cmpSay(T, A.prompt, ()=>{ cards.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); });
+      /* round 3.21 (QA checklist: "options ... come one by one accompanied with some SFX"): the cards pop in one by one,
+         each with the repo's bloop, and the question is asked once the last has landed (the repo's order) */
+      root.classList.add("cmp-entering");
+      T.after(cmpMs(200), ()=> cmpOptsIn(T, cards, ()=>{
+        cmpSay(T, A.prompt, ()=>{ cards.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); }); }));
       state.replayAudio = ()=>{ if(active) cmpSay(T, A.prompt, ()=>{}); };
     }
   },
@@ -562,7 +583,7 @@ Object.assign(SlideModules, {
       const bigEl = root.querySelector(d.left > d.right ? ".cmp-xnum.l" : ".cmp-xnum.r");
       let active = false, wrongs = 0, solved = false, busy = false;
       root.classList.add("cmp-pre");
-      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active && !busy) cmpIdlePulse(btns); }); };
+      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, null, ()=>{ if(active && !busy) cmpReask(T, A.prompt, btns); }); };
       /* fly a copy of the button's symbol into the blank */
       const flyIn = (btn, cb)=>{
         const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
@@ -621,7 +642,7 @@ Object.assign(SlideModules, {
         setSwMood("hint");
         cmpSay(T, A.hint, ()=>{
           ret.disabled = false; ret.classList.add("on"); setSwMood("point"); holdTurn(false);   // the arrow waits for the child
-          cmpIdle(T, 7000, ()=> cmpIdlePulse(ret));
+          cmpIdle(T, null, ()=> cmpIdlePulse(ret));
         }, cues);
         ret.onclick = ()=>{
           if(ret.disabled) return; cmpIdleStop();
@@ -665,7 +686,7 @@ Object.assign(SlideModules, {
       });
       /* round 3.15 (user, on G04/G05): the question is on screen from the start; the two symbol buttons come in one
          by one as the VO says "चुनिए"; taps open when the line ends */
-      const showBtns = ()=> btns.forEach((b, i)=> T.after(cmpMs(i * 260), ()=> b.classList.add("cmp-btn-in")));
+      const showBtns = ()=> btns.forEach((b, i)=> T.after(cmpMs(i * 260), ()=>{ b.classList.add("cmp-btn-in"); cmpBloop(i, i === btns.length - 1); }));
       setSwMood("talk");
       holdTurn(true);
       cmpSay(T, A.prompt, ()=>{ btns.forEach(b => b.classList.add("cmp-btn-in")); root.classList.remove("cmp-pre"); setSwMood("point"); arm(); },
@@ -689,7 +710,7 @@ Object.assign(SlideModules, {
       const right = opts.find(o => +o.dataset.n === d.answer);
       let active = false, wrongs = 0, solved = false, revealed = false;
       root.classList.add("cmp-pre");
-      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active) cmpIdlePulse(revealed ? [right] : opts.filter(o => !o.classList.contains("cmp-off"))); }); };
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, null, ()=>{ if(!active) return; if(revealed) cmpIdlePulse([right]); else cmpReask(T, A.prompt, opts.filter(o => !o.classList.contains("cmp-off"))); }); };
       opts.forEach(o => o.addEventListener("click", ()=>{
         if(!active || solved || o.classList.contains("cmp-off")) return;
         if(o === right){
@@ -737,7 +758,7 @@ Object.assign(SlideModules, {
       const right = cards.find(c => c.dataset.s === d.correct), wrong = cards.find(c => c !== right);
       let active = false, wrongs = 0, solved = false, revealed = false;
       root.classList.add("cmp-pre");
-      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(active) cmpIdlePulse(revealed ? [right] : cards); }); };
+      const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, null, ()=>{ if(!active) return; if(revealed) cmpIdlePulse([right]); else cmpReask(T, A.prompt, cards); }); };
       cards.forEach(c => c.addEventListener("click", ()=>{
         if(!active || solved || c.classList.contains("cmp-off")) return;
         if(c === right){
@@ -804,7 +825,7 @@ Object.assign(SlideModules, {
       let active = false, busy = false, placed = 0, firstTryAll = true, forced = null;
       bins.forEach(b => b.classList.add("cmp-pre")); chips.forEach(c => c.classList.add("cmp-pre"));
       const remaining = ()=> chips.filter(c => !c.classList.contains("placed"));
-      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, 7000, ()=>{ if(!active || busy) return; if(forced){ cmpIdlePulse([forced, binFor(+forced.dataset.n)]); } else cmpIdlePulse(remaining()); }); };
+      const arm = ()=>{ active = true; busy = false; holdTurn(false); cmpIdle(T, null, ()=>{ if(!active || busy) return; if(forced){ cmpIdlePulse([forced, binFor(+forced.dataset.n)]); } else cmpReask(T, A.prompt, remaining()); }); };
       const sc = ()=> parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
       const comparePop = (n, cb)=>{   // enlarge the card beside the pivot; tens digits highlighted equally
         const eq = TENS(n) === TENS(P);
@@ -872,7 +893,7 @@ Object.assign(SlideModules, {
       setSwMood("talk"); holdTurn(true);
       T.after(200, ()=> bins.forEach((b, i)=> T.after(i * 200, ()=> b.classList.remove("cmp-pre"))));
       cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); }, [
-        { at: 0.18, fn(){ chips.forEach((c, i)=> T.after(i * 90, ()=> c.classList.add("cmp-showing"))); } },
+        { at: 0.18, fn(){ chips.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === chips.length - 1); })); } },
         { at: d.cue_big, fn(){ cmpRe(root.querySelector(".cmp-bin.big"), "cmp-bin-say"); } },
         { at: d.cue_small, fn(){ cmpRe(root.querySelector(".cmp-bin.small"), "cmp-bin-say"); } }
       ]);
@@ -1101,7 +1122,7 @@ SlideModules.SPACE_RACE = {
 
     /* sound toggle (music only — VO always plays) */
     const sound = root.querySelector(".sr-sound");
-    sound.onclick = ()=>{ const m = !sound.classList.contains("muted"); sound.classList.toggle("muted", m); srMute(m); };
+    sound.onclick = ()=>{ const m = !sound.classList.contains("muted"); sound.classList.toggle("muted", m); srMute(m); sfxTap(); };
     srMusicStart();
 
     /* 1. character selection */
@@ -1109,12 +1130,14 @@ SlideModules.SPACE_RACE = {
       sel.querySelectorAll(".sr-card").forEach(x => x.classList.remove("on")); c.classList.add("on"); picked = c.dataset.id;
       sfxTap(); go.disabled = false; go.classList.add("on");
     });
-    go.onclick = ()=>{ if(go.disabled) return; cmpIdleStop(); start(); };
+    go.onclick = ()=>{ if(go.disabled) return; cmpIdleStop(); try{ sfxPlay(); }catch(e){} start(); };      /* the standard start sound (round 3.21) */
     /* 0. the Mothership Drop intro (round 3.20); the picker and its prompt come when the pods have landed */
     const intro = srIntro(T, root, ()=>{
       sel.classList.remove("wait");
+      const pick = cmpAll(sel, ".sr-card");
+      pick.forEach((c, i)=> T.after(cmpMs(250 + i * 260), ()=>{ c.classList.add("cmp-opt-in"); cmpBloop(i, i === pick.length - 1); }));
       cmpSay(T, A.choose, null);
-      cmpIdle(T, 7000, ()=>{ if(!picked) cmpPulse(cmpAll(sel, ".sr-card")); else cmpPulse(go); });
+      cmpIdle(T, null, ()=>{ if(!picked) cmpReask(T, A.choose, cmpAll(sel, ".sr-card")); else cmpIdlePulse(go); });
     });
 
     /* 2. race begins — selected creature in the centre lane, companions either side */
@@ -1156,12 +1179,12 @@ SlideModules.SPACE_RACE = {
       T.after(500, posTick);
     };
     const openInput = ()=>{ inputOpen = true; waited = 0; btns.forEach(x => x.classList.add("live"));
-      cmpIdle(T, 7000, ()=>{ if(inputOpen) cmpPulse(btns); }); };
+      cmpIdle(T, null, ()=>{ if(inputOpen) cmpIdlePulse(btns); }); };      /* the race: pulse + the nudge chime (no VO in the race, ever) */
     const closeInput = ()=>{ inputOpen = false; btns.forEach(x => x.classList.remove("live")); };
     /* 6. answer: the chosen symbol moves from the panel into the middle asteroid */
     btns.forEach(btn => btn.onclick = ()=>{
       if(!inputOpen) return;
-      closeInput(); cmpIdleStop();
+      closeInput(); cmpIdleStop(); sfxTap();          /* every tap answers with a sound (round 3.21) */
       const [a, b] = d.blockers[idx], want = a > b ? ">" : "<", ok = btn.dataset.s === want;
       const slot = blockerEl.querySelector(".sr-slot");
       const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1;
@@ -1254,3 +1277,25 @@ mountSlide = function(idx){
          .observe(document.body, { attributes: true, attributeFilter: ["class"] });
 })();
 
+
+
+/* ---------------- round 3.21: the title screen's speaker holds the Play button ----------------
+   QA checklist: "When the speaker button is clicked, the play button should be immediately disabled" (and "the Play button
+   pulsates immediately after the VO is complete"). A speaker tap that replays the greeting greys Play out and makes it
+   untappable at once; the moment the greeting ends, Play is live again and pulses. (The shell's own landing code is
+   untouched: this listens beside it.) */
+(function(){
+  const vo = document.getElementById("sgVo"), btn = document.getElementById("sgBtn");
+  if(!vo || !btn) return;
+  let held = false;
+  const release = ()=>{ if(!held) return; held = false;
+    btn.classList.remove("cmp-play-hold"); btn.setAttribute("aria-disabled", "false");
+    btn.classList.remove("idle-pulse"); void btn.offsetWidth; btn.classList.add("idle-pulse"); };
+  vo.addEventListener("click", ()=> setTimeout(()=>{
+    if(btn.classList.contains("sg-waiting") || !isPlaying) return;     // Play not out yet (first greeting), or nothing replayed
+    held = true; btn.classList.add("cmp-play-hold"); btn.setAttribute("aria-disabled", "true"); btn.classList.remove("idle-pulse");
+    const done = ()=>{ ["ended", "error", "pause"].forEach(t => voEl.removeEventListener(t, done)); release(); };
+    ["ended", "error", "pause"].forEach(t => voEl.addEventListener(t, done));
+  }, 0));
+  btn.addEventListener("click", e =>{ if(held){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();

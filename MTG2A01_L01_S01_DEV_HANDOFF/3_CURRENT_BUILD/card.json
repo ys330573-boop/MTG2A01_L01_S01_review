@@ -133,9 +133,9 @@
   },
   "scaffold_rules": {
     "nudge_timeout_ms": {
-      "tutorial": 7000,
-      "guided": 7000,
-      "practice": 7000
+      "tutorial": 13000,
+      "guided": 13000,
+      "practice": 13000
     },
     "max_attempts": 3
   },
@@ -295,7 +295,7 @@
       "vo_game_choose": "अपने साथी को चुनिए।",
       "vo_game_finish": "वाह! आप अंतरिक्ष स्टेशन पहुँच गए!",
       "vo_game_start": "अंतरिक्ष स्टेशन तक पहुँचिए! सही चिह्न चुनकर रास्ता खोलिए।",
-      "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज हम सीखेंगे—कौन-सी संख्या बड़ी है और कौन-सी छोटी।",
+      "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज सीखेंगे—कौन-सी संख्या बड़ी है!",
       "vo_p01_correct": "शाबाश! उनतालीस, इकतालीस से छोटी है।",
       "vo_p01_hint": "इकतालीस में चार दहाई और एक इकाई है। इससे छोटी संख्या देखकर चुनिए।",
       "vo_p01_prompt": "कौन-सी संख्या इकतालीस से छोटी है?",
@@ -1644,7 +1644,7 @@
         ]
       },
       "vo_landing": {
-        "ms": 10902,
+        "ms": 9078,
         "w": [
           [
             100,
@@ -1671,40 +1671,24 @@
             "आज"
           ],
           [
-            5308,
-            "हम"
-          ],
-          [
-            5566,
+            5322,
             "सीखेंगे"
           ],
           [
-            6748,
+            6422,
             "कौन-सी"
           ],
           [
-            7319,
+            6979,
             "संख्या"
           ],
           [
-            7862,
+            7509,
             "बड़ी"
           ],
           [
-            8243,
+            7890,
             "है"
-          ],
-          [
-            8474,
-            "और"
-          ],
-          [
-            8800,
-            "कौन-सी"
-          ],
-          [
-            9343,
-            "छोटी"
           ]
         ]
       },
@@ -4484,32 +4468,6 @@
       }
     },
     {
-      "id": "G04",
-      "phase": "guided",
-      "eis": "symbolic",
-      "type": "CMP_SYMBOL_FILL",
-      "prompt_hi": "सही चिह्न चुनिए।",
-      "audio": {
-        "prompt": "vo_sym_prompt",
-        "correct": "vo_g04_correct",
-        "wa1": "vo_sym_wa1",
-        "hint": "vo_g04_hint",
-        "return": "vo_sym_return",
-        "reveal": "vo_g04_reveal",
-        "correct_explain": "vo_g04_correct_x"
-      },
-      "data": {
-        "left": 64,
-        "right": 61,
-        "correct": ">",
-        "hint_steps": [
-          "tens",
-          "ones"
-        ],
-        "signal_name": "symbol_fill_first_try"
-      }
-    },
-    {
       "id": "G05",
       "phase": "guided",
       "eis": "symbolic",
@@ -4553,6 +4511,32 @@
         "correct": "<",
         "hint_steps": [
           "tens"
+        ],
+        "signal_name": "symbol_fill_first_try"
+      }
+    },
+    {
+      "id": "G04",
+      "phase": "guided",
+      "eis": "symbolic",
+      "type": "CMP_SYMBOL_FILL",
+      "prompt_hi": "सही चिह्न चुनिए।",
+      "audio": {
+        "prompt": "vo_sym_prompt",
+        "correct": "vo_g04_correct",
+        "wa1": "vo_sym_wa1",
+        "hint": "vo_g04_hint",
+        "return": "vo_sym_return",
+        "reveal": "vo_g04_reveal",
+        "correct_explain": "vo_g04_correct_x"
+      },
+      "data": {
+        "left": 64,
+        "right": 61,
+        "correct": ">",
+        "hint_steps": [
+          "tens",
+          "ones"
         ],
         "signal_name": "symbol_fill_first_try"
       }

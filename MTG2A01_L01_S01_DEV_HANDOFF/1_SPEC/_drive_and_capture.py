@@ -279,12 +279,12 @@ with sync_playwright() as p:
     # idle behaviour: G03 first idle = ghost hand (no submit); later idles pulse both cards
     goto([x["id"] for x in slides].index("G03"))
     wait("!document.querySelector('.cmp-tcard.cmp-pre')", 15000)
-    free(); page.wait_for_timeout(7600)
-    ok(page.locator("#nudgeHand.show").count() == 1, "G03: first 7 s idle - the reference's hand demonstrates the tap")
+    free(); page.wait_for_timeout(13600)   # round 3.21: nudges after 13 s (checklist 12-14 s; card nudge_timeout_ms)
+    ok(page.locator("#nudgeHand.show").count() == 1, "G03: first 13 s idle - the reference's hand demonstrates the tap")
     shot("zz_G03_ghost_hand")
     ok(not page.evaluate(nav_on) and page.locator(".cmp-tick").count() == 0, "G03: the hand does not submit")
-    page.wait_for_timeout(7400)
-    ok(page.locator(".cmp-tcard.cmp-pulse").count() == 2, "G03: second idle pulses both cards")
+    page.wait_for_timeout(13400)
+    ok(page.locator(".cmp-tcard.cmp-pulse").count() == 2, "G03: second idle pulses both cards (and asks the question again)")
 
     ok(not errors, "no console errors / page errors / failed requests" + ("" if not errors else ": " + " | ".join(errors[:6])))
     b.close()
