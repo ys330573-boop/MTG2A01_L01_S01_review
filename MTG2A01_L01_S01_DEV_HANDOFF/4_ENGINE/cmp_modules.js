@@ -1089,7 +1089,7 @@ SlideModules.SPACE_RACE = {
     host.appendChild(root);
     const sel = root.querySelector(".sr-select"), go = sel.querySelector(".sr-go");
     const lanes = root.querySelector(".sr-lanes"), blockerEl = root.querySelector(".sr-blocker");
-    const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step");
+    const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step"), panel = root.querySelector(".sr-panel");
     const sky = root.querySelector(".sr-sky"), deco = root.querySelector(".sr-deco");
     const station = root.querySelector(".sr-station");
     let picked = null, idx = 0, inputOpen = false, wrongs = 0, speed = 0, target = 0, y = 0, raf = 0, last = 0;
@@ -1178,7 +1178,13 @@ SlideModules.SPACE_RACE = {
       if(inputOpen && (waited += .5) > 4){ others().forEach((id, i)=>{ lead[id] += i ? 1.8 : 2.6; }); lead[picked] = Math.max(12, lead[picked] - 1.2); showLead(); }
       T.after(500, posTick);
     };
-    const openInput = ()=>{ inputOpen = true; waited = 0; btns.forEach(x => x.classList.add("live"));
+    /* round 3.22 (user): the < > buttons are not on screen during the flight. They pop in one by one (bloop) only once
+       the asteroid has stopped in front of the ship; on a right answer the other button vanishes at once, then both go
+       with the asteroid, so each asteroid brings them in fresh. (A wrong answer keeps both up for the retry.) */
+    const hideBtns = (keep)=>{ btns.forEach(x => { if(x !== keep) x.classList.remove("cmp-opt-in", "live"); }); if(!keep) panel.classList.remove("on"); };
+    const openInput = ()=>{
+      if(!panel.classList.contains("on")){ panel.classList.add("on"); cmpOptsIn(T, btns, ()=> openInput()); return; }
+      inputOpen = true; waited = 0; btns.forEach(x => x.classList.add("live"));
       cmpIdle(T, null, ()=>{ if(inputOpen) cmpIdlePulse(btns); }); };      /* the race: pulse + the nudge chime (no VO in the race, ever) */
     const closeInput = ()=>{ inputOpen = false; btns.forEach(x => x.classList.remove("live")); };
     /* 6. answer: the chosen symbol moves from the panel into the middle asteroid */
@@ -1193,7 +1199,7 @@ SlideModules.SPACE_RACE = {
       fly.style.transform = `translate(${(rb.left + rb.width / 2 - rs.left - rs.width / 2) / sc}px, ${(rb.top + rb.height / 2 - rs.top - rs.height / 2) / sc}px)`;
       void fly.offsetWidth; fly.classList.add("go"); fly.style.transform = "";
       T.after(560, ()=>{
-        if(ok){ clearBlocker(fly); return; }
+        if(ok){ clearBlocker(fly, btn); return; }
         wrongs++; GameBus.emit("answer_wrong", { slide_id: slide.id, phase: slide.phase, blocker: idx + 1, attempts: wrongs });
         cmpAnswered(slide, false, wrongs, btn.dataset.s);
         sfxWrongSoft(); cmpRe(blockerEl, "shake"); fly.classList.add("bad");
@@ -1202,13 +1208,13 @@ SlideModules.SPACE_RACE = {
       });
     });
     /* 7. only the right symbol clears it: crack → break apart → drift away → fly on */
-    const clearBlocker = (fly)=>{
-      fly.classList.add("good"); sfxCorrect(); cmpAnswered(slide, true, wrongs + 1, d.blockers[idx][0] > d.blockers[idx][1] ? ">" : "<");
+    const clearBlocker = (fly, btn)=>{
+      hideBtns(btn); fly.classList.add("good"); sfxCorrect(); cmpAnswered(slide, true, wrongs + 1, d.blockers[idx][0] > d.blockers[idx][1] ? ">" : "<");
       GameBus.emit("space_race_blocker", { slide_id: slide.id, blocker: idx + 1, first_try: wrongs === 0, attempts: wrongs + 1 });
       T.after(450, ()=>{
         blockerEl.classList.add("crack");
         T.after(500, ()=>{
-          blockerEl.classList.add("break");
+          blockerEl.classList.add("break"); hideBtns();
           cmpAll(blockerEl, ".sr-rock").forEach((r, i)=>{
             for(let k = 0; k < 6; k++){ const p = document.createElement("i"); p.className = "sr-bit";
               const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 160;

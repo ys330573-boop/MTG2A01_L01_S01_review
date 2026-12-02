@@ -773,3 +773,16 @@ body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
 .sr-fly.bad .cmp-stroke{stroke:#F5A524;}
 /* the title screen's Play button while the speaker replays the greeting: greyed, untappable, not pulsing */
 #sgBtn.cmp-play-hold{filter:grayscale(1) opacity(.55);pointer-events:none;animation:none !important;}
+
+/* round 3.22 (user): the race's < > buttons are hidden until the asteroid stops in front of the ship, then pop in one
+   by one (cmpOptsIn adds .cmp-opt-in with the bloop); the other one vanishes when the right one is tapped */
+.sr-root.racing .sr-panel{opacity:0;transition:opacity .3s;}
+.sr-root.racing .sr-panel.on{opacity:1;}
+.sr-root.arriving .sr-panel.on{opacity:0;}
+.sr-btn{opacity:0;scale:.5;translate:0 26px;pointer-events:none;
+  transition:opacity .3s ease,scale .45s cubic-bezier(.34,1.6,.6,1),translate .45s cubic-bezier(.22,1,.36,1),transform .15s;}
+.sr-btn.cmp-opt-in{opacity:1;scale:1;translate:0 0;pointer-events:auto;}
+
+/* round 3.22 (user): the shell's dev label («engine ready · slides=N» / signals check) is hidden even with ?dev=1 / ?nav=1;
+   the slide-jump panel those switches open still works */
+.dev-banner,.dev-banner.show{display:none !important;}
