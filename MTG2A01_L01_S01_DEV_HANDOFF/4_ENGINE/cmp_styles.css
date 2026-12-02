@@ -786,3 +786,41 @@ body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
 /* round 3.22 (user): the shell's dev label («engine ready · slides=N» / signals check) is hidden even with ?dev=1 / ?nav=1;
    the slide-jump panel those switches open still works */
 .dev-banner,.dev-banner.show{display:none !important;}
+
+/* round 3.22 (user): the racer picker comes FIRST, as a 3D carousel on a plain dark screen (GSAP turns the ring; each
+   card's transform / opacity / brightness is set per frame from its angle). The intro plays after «शुरू करें». */
+.sr-select{background:radial-gradient(ellipse at 50% 42%,#221D5C 0%,#120F3A 45%,#07081C 100%);gap:14px;justify-content:flex-start;padding-top:70px;}
+.sr-select .sr-title{font-size:50px;}
+.sr-carousel{position:relative;width:1100px;height:380px;perspective:1100px;touch-action:none;user-select:none;cursor:grab;}
+.sr-ring{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;}
+.sr-ring .sr-card{pointer-events:auto;}
+.sr-select .sr-card{position:absolute;left:50%;top:50%;translate:none !important;transition:border-color .25s,box-shadow .25s !important;will-change:transform,opacity;backface-visibility:hidden;}
+.sr-select .sr-card:hover{transform:none;}
+.sr-select .sr-card.on{border-color:#FFD23F;box-shadow:0 0 0 6px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.55);}
+.sr-arrow{position:absolute;top:145px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12);border:4px solid rgba(255,255,255,.55);cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.sr-arrow:active{background:rgba(255,255,255,.28);}
+.sr-arrow.l{left:40px;}
+.sr-arrow.r{right:40px;}
+.sr-arrow svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;}
+.sr-name{font-family:var(--font-hi);font-size:44px;font-weight:800;color:#FFD23F;min-height:56px;text-shadow:0 3px 0 rgba(0,0,0,.3);}
+.sr-name.pop{animation:srNamePop .35s cubic-bezier(.34,1.6,.6,1);}
+@keyframes srNamePop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* round 3.22 (user): no progress strip, no speaker button in the race (the steps still fill, hidden, for the log) */
+.sr-top{display:none !important;}
+/* round 3.22 (user: "glitching"): the star / dust layers are one tile taller than the screen and slide on the GPU
+   (the race loop sets translate3d, wrapping by one tile) instead of repainting background-position every frame */
+.sr-stars.s1{inset:-660px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-stars.s2{inset:-470px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-dust{inset:-920px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-d{will-change:transform;}
+/* the racers' lead: eased every frame by the loop (style.translate), no more `top` transition restarting each 0.5 s */
+.sr-ship{top:0 !important;transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;will-change:transform;}
+/* round 3.22 (user): the margins around the game (wide / tall screens) are the game's own dark sky, not the beige */
+html:has(body.cmp-game){background:#06081E;}
+body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
+/* (the shell fills the bands beside the stage with a mirror of the stage's own background: the game's sky gradient) */
+.stage.cmp-game{background:linear-gradient(#120B3A,#06081E);}
+/* the sky / dust / intro / picker fade out over their last 80px left and right, onto the stage's own gradient (which the
+   bands mirror), so a cloud or the moon never ends in a hard line at the stage's edge on a wide screen */
+.sr-sky,.sr-dust,.sr-intro,.sr-select{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);}
