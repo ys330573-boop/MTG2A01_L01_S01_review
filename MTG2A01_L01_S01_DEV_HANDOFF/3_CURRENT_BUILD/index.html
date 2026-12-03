@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">   <!-- user 2026-11-05 ("ye translation ka pop up kisi bhi file me nahi aana chahiye"), as MTG2A03 / MTG2A04 (QA 2026-10-22): no browser translate popup -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- [responsive] the page fills the whole screen (notch, home bar); app.js fits the stage inside the safe area -->
-<title>SwiftPAL · MTG2A01_L01_S01 · कौन-सी संख्या बड़ी?</title>
+<title>SwiftPAL · MTG2A01_L01_S01 · बड़ी, छोटी या बराबर</title>
 <link rel="icon" href="data:,">   <!-- [QA 15] no favicon request: the browser's automatic /favicon.ico 404 was the last console error -->
 <!-- [QA 02] No blank white flash before the loader. style.css is a separate
      request, so without this the very first paint is unstyled. This inline rule
@@ -3301,7 +3301,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       <img class="sg-mascot" data-src="assets/gif/new_landing_swiftee_anim.webp" alt="Swiftee"
            onerror="this.style.display='none'">
       <div class="sg-content">
-        <div class="sg-title" id="sgTitle">कौन-सी संख्या बड़ी?</div>
+        <div class="sg-title" id="sgTitle">बड़ी, छोटी या बराबर</div>
 
         <!-- r4/#2: concept strip is now DATA-DRIVEN — the engine fills #sgHero from
              CARD.landing_hero (kind:"concept_strip"). Each tile is a visual example of the
@@ -3374,7 +3374,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
     }
   },
   "title": {
-    "hi": "कौन-सी संख्या बड़ी?",
+    "hi": "बड़ी, छोटी या बराबर",
     "en": "Comparing groups and numbers (1-99) using < and >"
   },
   "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
@@ -3649,7 +3649,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_game_choose": "अपने साथी को चुनिए।",
       "vo_game_finish": "वाह! आप अंतरिक्ष स्टेशन पहुँच गए!",
       "vo_game_start": "अंतरिक्ष स्टेशन तक पहुँचिए! सही चिह्न चुनकर रास्ता खोलिए।",
-      "vo_landing": "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज सीखेंगे—कौन-सी संख्या बड़ी है!",
+      "vo_landing": "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है, कौन-सी छोटी है या दोनों बराबर हैं। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे। चलिए शुरू करें!",
       "vo_p01_correct": "शाबाश! उनतालीस, इकतालीस से छोटी है।",
       "vo_p01_hint": "इकतालीस में चार दहाई और एक इकाई है। इससे छोटी संख्या देखकर चुनिए।",
       "vo_p01_prompt": "कौन-सी संख्या इकतालीस से छोटी है?",
@@ -4998,51 +4998,139 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
         ]
       },
       "vo_landing": {
-        "ms": 9078,
+        "ms": 20550,
         "w": [
           [
             100,
             "नमस्ते"
           ],
           [
-            820,
+            1241,
             "दोस्त"
           ],
           [
-            2401,
+            2876,
             "मैं"
           ],
           [
-            2727,
+            3202,
             "हूँ"
           ],
           [
-            3189,
+            3664,
             "स्विफ्टी"
           ],
           [
-            4901,
+            5376,
             "आज"
           ],
           [
-            5322,
-            "सीखेंगे"
+            5784,
+            "हम"
           ],
           [
-            6422,
+            6055,
+            "जानेंगे"
+          ],
+          [
+            6680,
+            "कि"
+          ],
+          [
+            6898,
             "कौन-सी"
           ],
           [
-            6979,
+            7441,
             "संख्या"
           ],
           [
-            7509,
+            7971,
             "बड़ी"
           ],
           [
-            7890,
+            8338,
             "है"
+          ],
+          [
+            8909,
+            "कौन-सी"
+          ],
+          [
+            9493,
+            "छोटी"
+          ],
+          [
+            9982,
+            "है"
+          ],
+          [
+            10227,
+            "या"
+          ],
+          [
+            10458,
+            "दोनों"
+          ],
+          [
+            10906,
+            "बराबर"
+          ],
+          [
+            11354,
+            "हैं"
+          ],
+          [
+            12699,
+            "साथ"
+          ],
+          [
+            13311,
+            "ही"
+          ],
+          [
+            13909,
+            "हम"
+          ],
+          [
+            14221,
+            "इनके"
+          ],
+          [
+            14574,
+            "लिए"
+          ],
+          [
+            14873,
+            "सही"
+          ],
+          [
+            15281,
+            "चिह्न"
+          ],
+          [
+            15607,
+            "लगाना"
+          ],
+          [
+            16110,
+            "भी"
+          ],
+          [
+            16300,
+            "सीखेंगे"
+          ],
+          [
+            18066,
+            "चलिए"
+          ],
+          [
+            18718,
+            "शुरू"
+          ],
+          [
+            19072,
+            "करें"
           ]
         ]
       },
@@ -11819,7 +11907,7 @@ const ASSET_SIZES = {
   "assets/voiceover/vo_game_choose.ogg": 11811,
   "assets/voiceover/vo_game_finish.ogg": 20013,
   "assets/voiceover/vo_game_start.ogg": 29263,
-  "assets/voiceover/vo_landing.ogg": 37879,
+  "assets/voiceover/vo_landing.ogg": 90580,
   "assets/voiceover/vo_p01_correct.ogg": 25009,
   "assets/voiceover/vo_p01_hint.ogg": 35167,
   "assets/voiceover/vo_p01_prompt.ogg": 16840,
@@ -12203,7 +12291,7 @@ function boot(){
   const playLanding = ()=>{
     if(!onLandingNow()) return;
     document.dispatchEvent(new Event("sg-greeting-start"));                  // (the cube row's watchdog counts from here)
-    clearTimeout(_startWatchT); _startWatchT = setTimeout(()=> releaseStart(true), 18000);   // watchdog (forces it; 18s: the intro now starts on "आज", ends ~13.5s)
+    clearTimeout(_startWatchT); _startWatchT = setTimeout(()=> releaseStart(true), 26000);   // watchdog (forces it; 18s: the intro now starts on "आज", ends ~13.5s)
     /* released only when the greeting was really heard; a blocked/failed start leaves it grey for the
        child's first tap (or the watchdog) */
     /* review 2026-10-05: "why is the sound box getting disabled - this should not happen anywhere in the game": the

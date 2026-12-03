@@ -42,7 +42,7 @@ def vo(i, text):
 
 # ---------------------------------------------------------------- landing + phase gates
 # (checklist: the greeting is a one-liner of at most 10 s - "नमस्ते दोस्त!" + the title; the old line ran 10.9 s)
-vo("vo_landing", "नमस्ते दोस्त! मैं हूँ स्विफ्टी। आज सीखेंगे—कौन-सी संख्या बड़ी है!")
+vo("vo_landing", "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है, कौन-सी छोटी है या दोनों बराबर हैं। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे। चलिए शुरू करें!")
 # the three transition lines are the reference build's own recordings (lip-synced to its peeking clips)
 vo("vo_pt_tutorial", "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!")
 vo("vo_pt_guided", "बहुत बढ़िया! चलिए, साथ में करें!")
@@ -323,7 +323,7 @@ card = {
     # the landing picture: Aaru and Pari come in from both sides with their trays (34 / 26) - cmp_modules.js cmpLanding
     "landing_hero": {"kind": "cmp_story", "title_first": True,
                      "left": {"n": 34, "kid": "ch_aaru_point"}, "right": {"n": 26, "kid": "ch_pari_point"}},
-    "title": {"hi": "कौन-सी संख्या बड़ी?", "en": "Comparing groups and numbers (1-99) using < and >"},
+    "title": {"hi": "बड़ी, छोटी या बराबर", "en": "Comparing groups and numbers (1-99) using < and >"},
     "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
     "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
     "number_set": list(range(1, 100)),

@@ -11,6 +11,7 @@ Plus four small, asserted patches to the shell (each fails the build if its anch
   P2 the landing's play button also releases after a not-yet-recorded greeting (silent-VO pacing)
   P3 ASSET_SIZES regenerated from 3_CURRENT_BUILD/assets (the shell only prefetches / plays listed files)
   P5 GSAP 3.12.5 core inlined in <head> (4_ENGINE/vendor) for the Space Race intro
+  P6 the landing's Play watchdog waits 26 s (this lesson's greeting is 20.6 s)
   (P4, which dropped pv_rod11.webp from the head preload list, is retired: the reference's blocks ship now)
 
 Run from the handoff root:  python -I 4_ENGINE/inject_cmp.py   (the builder runs it for you)
@@ -85,6 +86,10 @@ html = once(html, ans, ans[:-2] + "," + ",".join(f'"{k}"' for k in MY_TYPES) + "
 html = once(html, "play(landSrc, ()=>{ if(voEl.ended){ _greetingHeard = true; releaseStart(); } });",
             "play(landSrc, ()=>{ if(voEl.ended || window.__cmpSilentEnded){ _greetingHeard = true; releaseStart(); } });",
             "P2 landing greeting")
+# P6 (round 3.22) the landing's Play watchdog waits 26 s, not 18 s: this lesson's greeting (the user's text) is 20.6 s, and
+#    at 18 s the shell forced Play on while the greeting was still speaking (a tap then was swallowed by the VO lock)
+html = once(html, "_startWatchT = setTimeout(()=> releaseStart(true), 18000);",
+            "_startWatchT = setTimeout(()=> releaseStart(true), 26000);", "P6 landing watchdog")
 # P3 ASSET_SIZES
 sizes = {}
 for dp, _, fs in os.walk(os.path.join(BUILD, "assets")):
