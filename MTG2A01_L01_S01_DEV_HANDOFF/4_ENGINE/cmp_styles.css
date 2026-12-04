@@ -824,3 +824,192 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
 /* the sky / dust / intro / picker fade out over their last 80px left and right, onto the stage's own gradient (which the
    bands mirror), so a cloud or the moon never ends in a hard line at the stage's edge on a wide screen */
 .sr-sky,.sr-dust,.sr-intro,.sr-select{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);}
+
+/* =====================================================================================
+   ROUND 4 — SME review (2026-12). Later rules win over the rounds above.
+   ===================================================================================== */
+/* ---- the place-value card (the user's reference image, G01 «42 | 35») ---- */
+.cmp-pvc{position:relative;display:flex;flex-direction:column;width:340px;padding:52px 14px 14px;border-radius:30px;background:#fff;
+  border:3px solid #C6D6EE;box-shadow:0 7px 0 #DCE5F2,0 16px 28px rgba(12,46,92,.10);font-family:var(--font-hi);color:#0E2A6B;text-align:center;
+  transition:background-color .5s,border-color .5s,box-shadow .5s,opacity .45s;}
+.cmp-pvc-tab{position:absolute;left:50%;top:0;translate:-50% -50%;min-width:148px;height:82px;padding:0 24px;border-radius:24px;
+  background:#DDEBFF;border:3px solid #A9C6EE;box-shadow:0 4px 0 #BFD3F1;display:flex;align-items:center;justify-content:center;
+  font-size:60px;font-weight:800;line-height:1;color:#0E2A6B;z-index:2;transition:opacity .45s,scale .5s cubic-bezier(.34,1.5,.6,1);}
+.cmp-pvc-body{flex:1;display:flex;gap:12px;min-height:0;}
+.cmp-pvc-col{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:20px;padding:8px 10px 14px;min-width:0;
+  transition:background-color .5s,opacity .4s;--fl-s:1.04;}
+.cmp-pvc-col.tens{flex:1.45 1 0;background-color:#EBF6E1;}
+.cmp-pvc-col.ones{flex:1 1 0;background-color:#FFF1DA;}
+.cmp-pvc-head{font-size:28px;font-weight:800;line-height:1.3;transition:opacity .4s;}
+.cmp-pvc-col.tens .cmp-pvc-head{color:#2F7D17;}
+.cmp-pvc-col.ones .cmp-pvc-head{color:#B5600B;}
+.cmp-pvc-in{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:6px;transition:opacity .35s;}
+.cmp-pvc .cmp-rod{width:25px;flex:none;}
+.cmp-pvc .cmp-units{display:grid;grid-template-columns:repeat(2,29px);gap:7px 9px;align-content:center;}
+.cmp-pvc .cmp-cube{width:29px;height:28px;}
+.cmp-pvc-big{position:absolute;left:0;right:0;top:44px;bottom:6px;display:flex;align-items:center;font-size:160px;font-weight:800;line-height:1;
+  opacity:0;pointer-events:none;transition:opacity .35s;}
+.cmp-pvc-col.tens .cmp-pvc-big{justify-content:flex-end;padding-right:4px;color:#2F7D17;}
+.cmp-pvc-col.ones .cmp-pvc-big{justify-content:flex-start;padding-left:4px;color:#B5600B;}
+.cmp-pvc-face{position:absolute;left:-22px;top:-22px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;background:#fff;z-index:3;pointer-events:none;
+  box-shadow:0 0 0 3px #C6D6EE,0 6px 12px rgba(60,50,140,.2);}
+.cmp-pvc .cmp-tick{display:none !important;}
+.cmp-pvc.cmp-flash{--fl-s:1.03;}
+.cmp-pvc.cmp-hidden{opacity:0;}
+.cmp-pvc.cmp-in{animation:cmpFade .55s ease both;}
+.cmp-pvc .cmp-dim{opacity:.35;}
+/* T01: the block tray before the blocks sort themselves (the columns are there, invisible and packed together) */
+.cmp-pvc.m-tray{background:linear-gradient(#FFFFFF,#F3F1FC);border-color:#B9B4EC;box-shadow:inset 0 -8px 0 #DFDBF7,0 10px 16px rgba(60,50,140,.16);}
+.cmp-pvc.m-tray .cmp-pvc-tab{opacity:0;scale:.4;}
+.cmp-pvc.m-tray .cmp-pvc-head{opacity:0;}
+.cmp-pvc.m-tray .cmp-pvc-body{justify-content:center;gap:2px;}
+.cmp-pvc.m-tray .cmp-pvc-col{flex:0 0 auto;background-color:rgba(255,255,255,0);}
+.cmp-pvc.m-tray .cmp-pvc-face{box-shadow:0 0 0 3px #B9B4EC,0 6px 12px rgba(60,50,140,.22);}
+.cmp-pvc-tab .cmp-dg{transition:opacity .3s;}
+.cmp-pvc-tab .cmp-dg.cmp-hid{opacity:0;}
+.cmp-dg-pop{animation:cmpPop .45s cubic-bezier(.34,1.6,.6,1);}
+/* the rod being counted (T01): grows a little, each cube's count just LEFT of it */
+.cmp-pvc .cmp-rod.cmp-zoom{transform:scale(1.12);position:relative;z-index:3;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));}
+.cmp-pvc .cmp-rod i.cmp-lit::after{inset:0 auto 0 auto;right:calc(100% + 6px);width:auto;font-size:15px;line-height:1;color:#0B3D8C;text-shadow:0 0 3px #fff,0 0 3px #fff;}
+/* G02 / G03: the number card - each digit big in its coloured column, the two close together so they read as one number */
+.cmp-pvc.m-digits .cmp-pvc-tab{opacity:0;scale:.5;}
+.cmp-pvc.m-digits .cmp-pvc-in{opacity:0;}
+.cmp-pvc.m-digits .cmp-pvc-big{opacity:1;}
+.cmp-pvc.m-digits .cmp-pvc-body{gap:4px;}
+.cmp-pvc.m-digits .cmp-pvc-col.tens{flex-grow:1;}
+.cmp-pvc.cmp-opening .cmp-rod,.cmp-pvc.cmp-opening .cmp-cube{animation:cmpBlkIn .42s cubic-bezier(.34,1.5,.6,1) both;animation-delay:calc(var(--i,0) * 70ms + 250ms);}
+@keyframes cmpBlkIn{from{opacity:0;scale:.3;}to{opacity:1;scale:1;}}
+/* the guided answer cards */
+.cmp-tap{gap:70px;}
+.cmp-tcard.cmp-pvc{width:400px;height:372px;padding:52px 16px 16px;border-radius:32px;overflow:visible;
+  transition:background-color .5s,border-color .4s,box-shadow .4s,opacity .4s,padding .45s ease,translate .2s;}
+.cmp-tcard.cmp-pvc .cmp-pvc-col{transition:background-color .5s,opacity .4s,flex-grow .45s ease;}
+.cmp-tcard.cmp-pvc.m-digits{padding-top:16px;}
+.cmp-tcard.cmp-pvc .cmp-rod{width:25px;}
+.cmp-tcard.cmp-pvc .cmp-pvc-in{gap:6px;}
+.cmp-tcard.cmp-pvc .cmp-units{grid-template-columns:repeat(2,31px);}
+.cmp-tcard.cmp-pvc .cmp-cube{width:31px;height:30px;}
+.cmp-tcard.cmp-pvc:hover{transform:none;translate:0 -4px;}
+.cmp-tcard.cmp-pvc:active{translate:0 4px;box-shadow:0 2px 0 #DCE5F2,0 8px 16px rgba(12,46,92,.10);}
+.cmp-tap.cmp-entering .cmp-tcard.cmp-pvc{transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),background-color .5s,border-color .4s,box-shadow .4s,padding .45s ease;}
+.cmp-tcard.cmp-pvc.cmp-correct{border-color:var(--correct) !important;}
+
+/* ---- tutorial scene: two cards, the sign's place between them ---- */
+.tut-card:has(.cmp-pvscene) .tut-prompt{display:none;}
+.cmp-pvscene{flex:1;display:flex;align-items:center;justify-content:center;padding-top:34px;}
+.cmp-pvside{display:flex;}
+.cmp-pvslot{position:relative;width:230px;height:230px;flex:none;display:flex;align-items:center;justify-content:center;touch-action:none;}
+body.cmp-seamless .slide-in,body.cmp-seamless #slideHost{animation:none !important;}
+
+/* ---- the sign: a math sign, violet (round 4) ---- */
+.cmp-sym .cmp-stroke,.cmp-sym.ref .cmp-stroke,.cmp-sym.croc .cmp-stroke{fill:none;stroke:#5B3CC4;stroke-width:10;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:10;}
+/* tracing (T02, T04) */
+.cmp-trace{width:230px;height:230px;overflow:visible;opacity:0;scale:.6;transition:opacity .4s,scale .5s cubic-bezier(.34,1.5,.6,1);}
+.cmp-pvslot.on .cmp-trace{opacity:1;scale:1;}
+.cmp-trace .tr-guide{fill:none;stroke:#9A82EA;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 10.5;transition:opacity .3s;}
+.cmp-trace .tr-ink{fill:none;stroke:#6A45D8;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s;}
+.cmp-trace.fade .tr-ink{opacity:0;}
+.cmp-trace .tr-demo{fill:none;stroke:#C2B2F4;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;}
+.cmp-trace .tr-done{opacity:0;stroke:#6A45D8;stroke-width:11;transition:opacity .25s;}
+.cmp-trace.done .tr-done{opacity:1;}
+.cmp-trace.done .tr-guide,.cmp-trace.done .tr-ink,.cmp-trace.done .tr-start{opacity:0;}
+.cmp-trace .tr-start{fill:#6A45D8;animation:cmpStartDot 1.2s ease-in-out infinite;}
+.cmp-trace.drawing .tr-start{opacity:0;animation:none;}
+@keyframes cmpStartDot{50%{opacity:.3;}}
+.cmp-thand{position:absolute;left:0;top:0;width:86px;height:108px;pointer-events:none;opacity:0;z-index:6;transform-origin:34px 16px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22));}
+.cmp-thand img{display:block;width:100%;height:100%;}
+
+/* ---- G04-G06: number tiles, the "?" box, the sign cards ---- */
+.cmp-symfill{gap:30px;}
+.cmp-expr{gap:22px;padding:20px 32px;border-radius:34px;background:#fff;border:3px solid #DCE6F4;box-shadow:0 8px 0 #E3EAF5,0 16px 30px rgba(12,46,92,.10);transition:scale .5s cubic-bezier(.34,1.4,.6,1),box-shadow .35s,border-color .35s;}
+.cmp-expr .cmp-xnum{display:flex;align-items:center;justify-content:center;min-width:196px;height:168px;padding:0 18px;border-radius:26px;background:#F4F8FF;border:3px solid #CFDDF3;font-size:116px;color:#0E2A6B;}
+.cmp-blank{width:150px;height:150px;border-radius:28px;border:4px dashed #B5C3DA;background:#F7F9FC;}
+.cmp-blank .q{font-size:86px;color:#B7C0CF;}
+.cmp-blank.filled{border-color:transparent;background:#F2EDFF;}
+.cmp-fly .cmp-sym{width:112px;height:112px;}
+.cmp-symbtns{gap:36px;max-height:200px;transition:max-height .5s ease,opacity .35s,margin .5s ease;}
+.cmp-symbtn{width:150px;height:150px;border-radius:30px;background:#fff;border:3px solid #D5DCEA;box-shadow:0 7px 0 #D9DFEA,0 14px 22px rgba(12,46,92,.10);}
+.cmp-symbtn .cmp-sym{width:92px;height:92px;}
+.cmp-symfill .cmp-symbtn.cmp-btn-in.pressed{translate:0 5px;box-shadow:0 2px 0 #D9DFEA,0 6px 12px rgba(12,46,92,.10);border-color:#9C86E8;background:#F6F2FF;}
+.cmp-symfill .cmp-symbtn.cmp-btn-in.cmp-gone{opacity:0;scale:.6;pointer-events:none;transition:opacity .35s,scale .35s;}
+.cmp-symfill.cmp-solved .cmp-symbtns{max-height:0;opacity:0;margin-top:-30px;}
+.cmp-symfill.cmp-solved .cmp-expr{scale:1.08;}
+.cmp-expr.cmp-correct{border-color:var(--correct) !important;}
+
+/* ---- P01 / P02: option cards with their digits; the right one flies into the gap ---- */
+.cmp-opt{display:flex;align-items:center;justify-content:center;width:236px;height:176px;border-radius:30px;font-size:110px;}
+.cmp-opt:hover{transform:none;translate:0 -4px;}
+.cmp-opts{max-height:240px;transition:max-height .5s ease,opacity .35s,margin .5s ease;}
+.cmp-ref-blank{position:relative;}
+.cmp-ref-blank:has(.cmp-ref-fly)::before{opacity:0;}
+.cmp-ref-fly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;color:#0E2A6B;z-index:5;transition:transform .55s cubic-bezier(.3,.7,.3,1);}
+.cmp-panel.cmp-refpick .cmp-opt.cmp-flown{opacity:0;transition:opacity .15s;}
+.cmp-panel.cmp-refpick .cmp-opt.cmp-gone{opacity:0;scale:.7;pointer-events:none;transition:opacity .35s,scale .35s;}
+.cmp-refpick .cmp-ref{transition:scale .6s cubic-bezier(.34,1.4,.6,1);}
+.cmp-refpick.cmp-solved .cmp-opts{max-height:0;opacity:0;margin-top:-40px;}
+.cmp-refpick.cmp-solved .cmp-ref{scale:1.3;}
+.cmp-ref-blank.filled{color:#0E2A6B;}
+
+/* ---- P04: soft colourful page, light-blue instruction panel, two big boxes, six cards in one row ---- */
+.stage.cmp-sortpage{background:linear-gradient(160deg,#FBF3FF 0%,#EEF5FF 48%,#ECFAF0 100%);}
+.stage.cmp-sortpage .prompt-band{background:#DCEEFF;border-color:#9CC9F4;}
+.cmp-sort{gap:38px;}
+.cmp-bins{gap:48px;}
+.cmp-bin{width:500px;height:250px;border-radius:32px;border:4px solid;padding:14px 16px;box-shadow:0 8px 0 rgba(40,30,90,.06),0 14px 26px rgba(12,46,92,.08);}
+.cmp-bin.small{background:#F1E8FD;border-color:#B497EC;color:#5B32A8;}
+.cmp-bin.big{background:#E4F6E8;border-color:#86CF98;color:#1F7A37;}
+.cmp-bin-lbl{font-size:42px;font-weight:800;}
+.cmp-bin.cmp-flash{--fl-s:1.03;}
+.cmp-chips{gap:24px;}
+.cmp-chip-slot{width:132px;height:132px;}
+.cmp-chip{width:132px;height:132px;border-radius:28px;background:#fff;border:3px solid #DCE3EE;box-shadow:0 7px 0 #DDE3EC,0 14px 22px rgba(12,46,92,.10);font-size:76px;}
+.cmp-chip.placed{width:100px;height:100px;font-size:56px;border-radius:24px;}
+.cmp-dragghost{position:absolute;z-index:40;display:flex;align-items:center;justify-content:center;border-radius:28px;background:#fff;border:3px solid #9C86E8;
+  box-shadow:0 18px 28px rgba(12,46,92,.22);font-size:76px;font-weight:800;color:#0E2A6B;pointer-events:none;opacity:0;line-height:1;}
+
+/* ---- the race (SME round 4): picker without heading / names, a Play button; bigger racers; shaded asteroids with a
+   greyed "?" box; the < > as math signs on raised cards with a clear press ---- */
+.sr-select{padding-top:120px;gap:34px;}
+.sr-select .sr-go{width:136px;height:136px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;filter:grayscale(1) opacity(.5);transition:filter .3s,scale .2s;}
+.sr-select .sr-go img{display:block;width:100%;height:100%;}
+.sr-select .sr-go.on{background:none;filter:none;animation:cmpBtnPulse2 1.4s ease-in-out infinite;}
+.sr-select .sr-go:active{scale:.94;}
+.sr-blocker{top:64px;}
+.sr-rock{width:196px;height:196px;}
+.sr-rnum{font-size:90px;-webkit-text-stroke:7px #1D2133;}
+.sr-slot{display:flex;align-items:center;justify-content:center;width:118px;height:118px;border-radius:28px;background:rgba(16,20,50,.88);border:5px dashed #AEB6D3;
+  box-shadow:inset 0 0 16px rgba(0,0,0,.5),0 0 20px rgba(174,182,211,.35);}
+.sr-slot .q{font-size:78px;font-weight:800;line-height:1;color:#8790B0;transition:opacity .2s;}
+.sr-slot:has(.sr-fly) .q{opacity:0;}
+.sr-fly .cmp-sym{width:86px;height:86px;}
+.sr-fly .cmp-stroke{stroke:#fff;stroke-width:11;}
+.sr-lanes{bottom:168px;height:232px;gap:118px;}
+.sr-ship{width:124px;height:232px;}
+.sr-ship .sr-pod{--pw:124px;}
+.sr-ship.me::after{top:172px;width:112px;margin-left:-56px;}
+.sr-panel{bottom:20px;gap:60px;padding:0;background:none;border:0;}
+.sr-btn{width:140px;height:140px;border-radius:32px;background:linear-gradient(#FFFFFF,#ECEFFA);border:4px solid #C9CFF0;box-shadow:0 8px 0 #7F87C2,0 16px 26px rgba(0,0,0,.35);}
+.sr-btn .cmp-sym{width:86px;height:86px;}
+.sr-btn .cmp-stroke{stroke:#2A2F7A;stroke-width:11;}
+.sr-btn.live:active{transform:translateY(6px);box-shadow:0 2px 0 #7F87C2,0 6px 12px rgba(0,0,0,.3);}
+
+/* ---- the title picture: 25 < 32 with their blocks ---- */
+#sgHero .cmp-land2{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:186px;}
+.cmp-lgrp{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.cmp-lnum{font-size:64px;font-weight:800;line-height:1;color:#0E2A6B;font-family:var(--font-hi);}
+.cmp-land2 .cmp-lgrp{opacity:0;transform:translateY(24px) scale(.85);transition:opacity .4s,transform .55s cubic-bezier(.34,1.5,.6,1);}
+.cmp-land2.go .cmp-lgrp{opacity:1;transform:none;transition-delay:.45s;}
+.cmp-land2.go .cmp-lgrp:last-child{transition-delay:.65s;}
+.cmp-lsym{width:92px;height:92px;margin:0 4px 46px;opacity:0;scale:.5;transition:opacity .4s,scale .5s cubic-bezier(.34,1.5,.6,1);}
+.cmp-lsym.on{opacity:1;scale:1;}
+.cmp-lsym .cmp-sym{width:92px;height:92px;}
+.cmp-land2 .cmp-tray-wrap{opacity:1;transform:none;}
+.cmp-land2 .cmp-tray{width:auto;min-height:0;padding:9px 13px;gap:10px;border-width:4px;border-radius:20px;}
+.cmp-land2 .cmp-tray-rods{gap:6px;}
+.cmp-land2 .cmp-tray .cmp-rod{width:14px;}
+.cmp-land2 .cmp-tray-loose{height:calc(var(--k,1) * 17px - 3px);gap:3px;}
+.cmp-land2 .cmp-tray-loose .cmp-cube{width:15px;height:14px;}
+
+/* the page itself never scrolls (a tap / focus on a card could scroll the hidden-overflow body 235 px sideways, moving the
+   whole screen off-centre - the same fix the game got in round 3.20, now on every screen) */
+html,body{overflow:clip;}

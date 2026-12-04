@@ -75,11 +75,14 @@ with sync_playwright() as p:
     page.goto(URL)
     page.wait_for_timeout(2600)
     shot("00_landing")
+    ok(page.locator("#sgHero .cmp-lsym.on").count() == 0, "landing: no < before the greeting reaches «सही चिह्न»")
     ok(page.locator("#sgBtn.sg-waiting").count() == 1, "play button not offered while the greeting plays")
     wait("!document.getElementById('sgBtn').classList.contains('sg-waiting')", 40000, "play button after the greeting")
     shot("00_landing_play")
     ok(page.inner_text("#sgTitle") == "बड़ी, छोटी या बराबर", "landing title is «बड़ी, छोटी या बराबर»")
-    ok(page.locator("#sgHero .cmp-land .cmp-tray-wrap").count() == 2, "landing picture: the children with their two trays")
+    ok(page.evaluate("[...document.querySelectorAll('#sgHero .cmp-lnum')].map(e=>e.textContent).join(' ')") == "25 32", "landing picture: 25 and 32, large")
+    ok(page.locator("#sgHero .cmp-land .cmp-tray-wrap").count() == 2, "landing picture: each number with its blocks below")
+    ok(page.locator("#sgHero .cmp-lsym.on .cmp-sym[data-s='<']").count() == 1, "landing: the < has appeared between them (on «सही चिह्न लगाना»)")
     page.click("#sgBtn", force=True)
     page.wait_for_timeout(1500); shot("00_transition_tutorial")
     ok(page.locator("#phaseGate.show").count() == 1, "the play tap opens the reference's peeking transition")
@@ -88,75 +91,109 @@ with sync_playwright() as p:
     ok(page.evaluate("CARD.slides[state.idx].id") == "T01", "शुरू करें opens T01")
 
     slides = CARD["slides"]
+    ids = [x["id"] for x in slides]
+    SIGN = {">": [(24, 20), (80, 50), (24, 80)], "<": [(76, 20), (20, 50), (76, 80)]}
+
+    def trace(sym, good=True):
+        """drag a finger along the dotted sign (good) - or only a short way, then lift (a wrong attempt)"""
+        free()
+        box = page.locator(".cmp-pvslot .cmp-trace").bounding_box()
+        pt = lambda q: (box["x"] + q[0] / 100 * box["width"], box["y"] + q[1] / 100 * box["height"])
+        P = SIGN[sym]
+        page.mouse.move(*pt(P[0])); page.mouse.down()
+        legs = ((P[0], P[1]), (P[1], P[2])) if good else ((P[0], P[1]),)
+        for a, b in legs:
+            for k in range(1, (13 if good else 5)):
+                t = k / 12
+                page.mouse.move(*pt((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)))
+        page.mouse.up()
+
+    def trace_ready():
+        wait("document.querySelector('.cmp-pvslot.on') && !document.body.classList.contains('vo-lock') && getComputedStyle(document.querySelector('.cmp-thand')).opacity > 0.5",
+             40000, "the tracing hand after the instruction")
+
     for i, s in enumerate(slides):
         sid, typ = s["id"], s["type"]
         tag = f"{i + 1:02d}_{sid}"
         goto(i)
-        if typ in ("CMP_TRAYS_INTRO", "CMP_ONES_NEXT", "CMP_SYMBOL_INTRO", "CMP_HOUSES"):
-            ok(not page.evaluate(nav_on), f"{sid}: Next disabled while the story plays")
+        if typ in ("CMP_TRAYS_INTRO", "CMP_ONES_NEXT"):
+            nxt = ids[i + 1]
             page.wait_for_timeout(900)
             shot(tag + "_a_mid")
-            wait(nav_on, 30000, f"{sid} Next to enable")
+            ok(not page.evaluate(nav_on), f"{sid}: no Next while the story plays")
+            wait("document.querySelectorAll('.cmp-pvc:not(.m-tray)').length===2 && !document.querySelector('.cmp-pvc-tab .cmp-hid')", 40000, f"{sid}: both place-value tables built")
+            page.wait_for_timeout(300)
+            shot(tag + "_b_tables")
+            ok(page.locator(".cmp-bfoot").count() == 0, f"{sid}: no '3 दहाई 4 इकाई' labels")
+            ok(page.locator(".cmp-pvscene .cmp-pvc-head").count() == 4, f"{sid}: दहाई / इकाई headings on both tables")
+            wait(f"CARD.slides[state.idx].id==='{nxt}'", 30000, f"{sid} to run on into {nxt} by itself")
+            ok(page.evaluate("CARD.slides[state.idx].id") == nxt, f"{sid} → {nxt} with no Next button")
+        elif typ in ("CMP_TENS_FIRST", "CMP_TRACE"):
+            sym = s["data"]["symbol"]
+            ok(not page.evaluate(nav_on), f"{sid}: no Next before the tracing")
+            trace_ready()
+            shot(tag + "_a_trace_demo")
+            ok(page.locator(f".cmp-pvslot .cmp-trace[data-s='{sym}']").count() == 1, f"{sid}: a dotted {sym} between {s['data']['left']['n']} and {s['data']['right']['n']}")
+            trace(sym, good=False)
+            page.wait_for_timeout(700)
+            shot(tag + "_b_trace_wrong")
+            ok(page.locator(".cmp-trace.done").count() == 0 and page.evaluate("state.attempts") == 1, f"{sid}: a short stroke is a wrong attempt (not done)")
+            page.wait_for_timeout(600)
+            ok(page.evaluate("getComputedStyle(document.querySelector('.cmp-thand')).opacity > 0"), f"{sid}: after a wrong stroke the hand shows the tracing again")
+            trace(sym, good=True)
             page.wait_for_timeout(400)
-            shot(tag + "_b_end")
-            ok(page.evaluate(nav_on), f"{sid}: Next enabled after the last VO step")
-            if typ == "CMP_SYMBOL_INTRO":
-                ok(page.locator(".cmp-sym-panel .cmp-grp").first.get_attribute("data-n") == "38", "T04: 38 moved to the LEFT of 34")
-        elif typ == "CMP_TENS_FIRST":
-            wait("document.querySelectorAll('.cmp-bnum.cmp-btn-on').length===2", 30000, "T02 number buttons to activate")
-            shot(tag + "_a_tap")
-            ok(page.inner_text(".tut-prompt") == s["data"]["tap_prompt_hi"], "T02: title switches to «बड़ी संख्या पर टैप कीजिए।»")
-            free(); page.click(".cmp-board[data-n='26'] .cmp-bnum")
-            page.wait_for_timeout(500)
-            ok(not page.evaluate(nav_on), "T02: wrong tap (26) does not enable Next")
-            page.wait_for_timeout(900)
-            free(); page.click(".cmp-board[data-n='34'] .cmp-bnum")
-            wait(nav_on, 8000, "T02 Next after correct")
-            shot(tag + "_b_correct")
-            ok(page.locator(".cmp-board[data-n='34'] .cmp-bnum.cmp-correct").count() == 1 and not page.locator(".cmp-board[data-n='34'] .cmp-tick").is_visible(), "T02: the 34 box turns green, no tick badge")
+            ok(page.locator(".cmp-trace.done").count() == 1, f"{sid}: a full trace completes the sign")
+            shot(tag + "_c_traced")
+            wait(nav_on, 30000, f"{sid} Next after the praise + reading lines")
+            shot(tag + "_d_end")
+            ok(page.evaluate(nav_on), f"{sid}: Next only after the whole teaching sequence")
+            if typ == "CMP_TRACE":
+                ok([page.locator(".cmp-pvc").nth(k).get_attribute("data-n") for k in (0, 1)] == ["34", "38"], "T04: 34 stays LEFT, 38 right (no swap)")
         elif typ == "CMP_TAP_BIGGER":
-            d = s["data"]; big = max(d["cards"]); small = min(d["cards"])
+            d = s["data"]
+            want = min(d["cards"]) if d["want"] == "small" else max(d["cards"])
+            other = [n for n in d["cards"] if n != want][0]
             wait("!document.querySelector('.cmp-tcard.cmp-pre')", 15000, f"{sid} cards to activate")
             shot(tag + "_a_question")
+            ok(page.inner_text("#promptText").strip() == s["prompt_hi"], f"{sid}: OST «{s['prompt_hi']}»")
+            if d["style"] == "digits":
+                ok(page.locator(".cmp-tcard.m-digits").count() == 2, f"{sid}: number cards (tables closed) at first")
             ok(not page.evaluate(nav_on), f"{sid}: Next disabled during the question")
-            for k in range(len(d["ladder"])):
-                page.wait_for_timeout(300)
-                if page.locator(f".cmp-tcard[data-n='{small}'].cmp-off").count():
-                    break
-                free(); page.click(f".cmp-tcard[data-n='{small}']")
-                page.wait_for_timeout(1500)
-                shot(f"{tag}_b_wa{k + 1}")
-                wait("!state.locked", 2000)
-                page.wait_for_timeout(1200)
-            ok(page.locator(f".cmp-tcard[data-n='{small}'].cmp-off").count() == 1, f"{sid}: last rung disables {small}")
-            ok(page.locator(f".cmp-tcard[data-n='{big}'].cmp-outline").count() == 1, f"{sid}: last rung outlines {big}")
-            page.wait_for_timeout(800)
-            free(); page.click(f".cmp-tcard[data-n='{big}']")
-            wait(nav_on, 8000, f"{sid} Next after the child taps {big}")
+            free(); page.click(f".cmp-tcard[data-n='{other}']")
+            page.wait_for_timeout(1500); shot(f"{tag}_b_wa1")
+            if d["style"] == "digits":
+                ok(page.locator(".cmp-tcard.m-digits").count() == 0, f"{sid}: WA1 opens both place-value tables")
+            ok(page.locator(f".cmp-tcard[data-n='{other}'].cmp-off").count() == 0, f"{sid}: WA1 does not disable {other}")
+            wait("!document.body.classList.contains('vo-lock')", 20000); page.wait_for_timeout(400)
+            free(); page.click(f".cmp-tcard[data-n='{other}']")
+            page.wait_for_timeout(900)
+            ok(page.locator(f".cmp-tcard[data-n='{other}'].cmp-off").count() == 0, f"{sid}: WA2 does not disable {other} while its line plays")
+            wait(f"document.querySelector(\".cmp-tcard[data-n='{other}'].cmp-off\")", 20000, f"{sid} WA2 line to end")
+            page.wait_for_timeout(500); shot(f"{tag}_b_wa2")
+            ok(page.evaluate("document.getElementById('stage').getBoundingClientRect().x === 0 && document.body.scrollLeft === 0"), f"{sid}: the screen stays centred (the page never scrolls)")
+            ok(page.locator("#nudgeHand.show").count() == 1, f"{sid}: after WA2 the hand points at {want}")
+            free(); page.click(f".cmp-tcard[data-n='{want}']")
+            wait(nav_on, 8000, f"{sid} Next after the child taps {want}")
             shot(tag + "_c_done")
-            ok(page.locator(f".cmp-tcard[data-n='{big}'] .cmp-tick").count() == 1, f"{sid}: tick on {big}")
+            ok(not page.locator(f".cmp-tcard[data-n='{want}'] .cmp-tick").is_visible(), f"{sid}: green card, no tick badge")
         elif typ == "CMP_SYMBOL_FILL":
             d = s["data"]; wrong = "<" if d["correct"] == ">" else ">"
             wait("!document.querySelector('.cmp-symfill.cmp-pre')", 15000, f"{sid} buttons")
             shot(tag + "_a_question")
             free(); page.click(f".cmp-symbtn[data-s='{wrong}']")
-            page.wait_for_timeout(1700)
-            shot(tag + "_b_wa1")
-            ok(page.locator(".cmp-blank .cmp-fly").count() == 0, f"{sid}: WA1 wrong symbol returned to its button")
-            wait("document.querySelector('.cmp-symfill') && !document.querySelector('.cmp-overlay')", 8000)
-            page.wait_for_timeout(1500)
+            page.wait_for_timeout(1700); shot(tag + "_b_wa1")
+            ok(page.locator(".cmp-blank .cmp-fly").count() == 0, f"{sid}: WA1 wrong sign returned to its card")
+            ok(page.locator(".cmp-overlay").count() == 0, f"{sid}: no pop-up on a wrong attempt")
+            wait("!document.body.classList.contains('vo-lock')", 20000); page.wait_for_timeout(400)
             free(); page.click(f".cmp-symbtn[data-s='{wrong}']")
-            wait("document.querySelector('.cmp-overlay')", 6000, f"{sid} hint pop-up")
-            ok(page.locator(".cmp-return[disabled]").count() == 1, f"{sid}: return arrow disabled while the hint plays")
-            wait("document.querySelector('.cmp-return.on')", 12000, f"{sid} return arrow to enable")
-            shot(tag + "_c_wa2_popup")
-            free(); page.click(".cmp-return")
-            page.wait_for_timeout(700)
-            ok(page.locator(".cmp-overlay").count() == 0, f"{sid}: return closes the pop-up")
-            free(); page.click(f".cmp-symbtn[data-s='{wrong}']")
-            wait(nav_on, 15000, f"{sid} Next after WA3 show-answer")
-            shot(tag + "_d_wa3_reveal")
-            ok(page.locator(f".cmp-blank.filled").count() == 1, f"{sid}: WA3 places the right symbol automatically")
+            wait(f"document.querySelector(\".cmp-symbtn[data-s='{wrong}'].cmp-off\")", 20000, f"{sid} WA2 line to end")
+            page.wait_for_timeout(500); shot(tag + "_c_wa2")
+            ok(page.locator("#nudgeHand.show").count() == 1, f"{sid}: after WA2 the hand points at the right sign")
+            free(); page.click(f".cmp-symbtn[data-s='{d['correct']}']")
+            wait(nav_on, 15000, f"{sid} Next after the right sign")
+            shot(tag + "_d_done")
+            ok(page.locator(".cmp-blank.filled").count() == 1, f"{sid}: the right sign sits in the box")
+            ok(page.locator(".cmp-symfill.cmp-solved").count() == 1 and page.locator(".cmp-expr .cmp-tick").count() == 0, f"{sid}: the other sign card leaves the screen, no tick")
             # and a clean first-try run, by DRAG this time
             goto(i)
             wait("!document.querySelector('.cmp-symfill.cmp-pre')", 15000)
@@ -170,25 +207,29 @@ with sync_playwright() as p:
             d = s["data"]; wrongs = [n for n in d["options"] if n != d["answer"]]
             wait("!document.querySelector('.cmp-refpick.cmp-pre')", 15000)
             shot(tag + "_a_question")
+            ok(page.inner_text("#promptText").strip() == s["prompt_hi"], f"{sid}: OST «{s['prompt_hi']}»")
             for k in range(3):
                 free(); page.click(f".cmp-opt[data-n='{wrongs[k % 2]}']")
                 page.wait_for_timeout(1300 if k < 2 else 900)
                 shot(f"{tag}_b_wa{k + 1}")
-                wait("true", 100)
-                page.wait_for_timeout(1700)
-            ok(page.locator(".cmp-opt.cmp-off").count() == 2, f"{sid}: WA3 disables the two wrong options")
+                wait("!document.body.classList.contains('vo-lock')", 20000)
+                page.wait_for_timeout(500)
+            ok(page.locator(".cmp-opt.cmp-off").count() == 2, f"{sid}: WA3 leaves only the answer")
+            ok(page.locator("#nudgeHand.show").count() == 1, f"{sid}: after WA3 the hand points at {d['answer']}")
             free(); page.click(f".cmp-opt[data-n='{d['answer']}']")
             wait(nav_on, 8000, f"{sid} Next")
             shot(tag + "_c_done")
-            ok(page.inner_text(".cmp-ref-blank") == str(d["answer"]), f"{sid}: the blank fills with {d['answer']}")
+            ok(page.text_content(".cmp-ref-blank").strip() == str(d["answer"]), f"{sid}: {d['answer']} moved into the gap")
+            ok(page.locator(".cmp-refpick.cmp-solved").count() == 1, f"{sid}: the other options leave, the sentence grows")
         elif typ == "CMP_TRUE_STATEMENT":
             wait("!document.querySelector('.cmp-truestmt.cmp-pre')", 15000)
             shot(tag + "_a_question")
             free(); page.click(".cmp-stmt[data-s='>']"); page.wait_for_timeout(1200); shot(tag + "_b_wa1")
-            page.wait_for_timeout(1500)
-            free(); page.click(".cmp-stmt[data-s='>']"); page.wait_for_timeout(1500); shot(tag + "_c_wa2")
-            ok(page.locator(".cmp-stmt[data-s='>'].cmp-off").count() == 1, "P03: WA2 disables the wrong card")
-            page.wait_for_timeout(1200)
+            wait("!document.body.classList.contains('vo-lock')", 20000); page.wait_for_timeout(400)
+            free(); page.click(".cmp-stmt[data-s='>']")
+            wait("document.querySelector(\".cmp-stmt[data-s='>'].cmp-off\")", 20000, "P03 WA2 line to end")
+            page.wait_for_timeout(500); shot(tag + "_c_wa2")
+            ok(page.locator("#nudgeHand.show").count() == 1, "P03: after WA2 the hand points at the right card")
             free(); page.click(".cmp-stmt[data-s='<']")
             wait(nav_on, 8000, "P03 Next")
             shot(tag + "_d_done")
@@ -196,6 +237,8 @@ with sync_playwright() as p:
             d = s["data"]; P = d["pivot"]
             wait("!document.querySelector('.cmp-chip.cmp-pre')", 15000)
             shot(tag + "_a_question")
+            boxes = page.evaluate("[...document.querySelectorAll('.cmp-bin')].map(b => b.dataset.k)")
+            ok(boxes == ["small", "big"], f"{sid}: «{P} से छोटी» on the left, «{P} से बड़ी» on the right")
 
             def drag(n, which):
                 free()
@@ -205,7 +248,6 @@ with sync_playwright() as p:
                 page.mouse.move(tb["x"] + tb["width"] / 2, tb["y"] + tb["height"] / 2, steps=10); page.mouse.up()
             first = d["items"][0]
             right_bin = "big" if first > P else "small"; wrong_bin = "small" if right_bin == "big" else "big"
-            # drop outside both boxes: not an error
             free(); cb = page.locator(f".cmp-chip[data-n='{first}']").bounding_box()
             page.mouse.move(cb["x"] + 60, cb["y"] + 60); page.mouse.down(); page.mouse.move(80, 700, steps=6); page.mouse.up()
             page.wait_for_timeout(300)
@@ -213,8 +255,13 @@ with sync_playwright() as p:
             for k in range(3):
                 drag(first, wrong_bin); page.wait_for_timeout(1400 if k else 900)
                 shot(f"{tag}_b_{first}_wa{k + 1}")
-                page.wait_for_timeout(1600)
-            ok(page.locator(f".cmp-bin.{right_bin}.cmp-bin-hl").count() == 1, f"{sid}: WA3 highlights the right box for {first}")
+                if k == 1:
+                    ok(page.locator(".cmp-cmp-pop, .cmp-overlay").count() == 0, f"{sid}: WA2 has no pop-up")
+                wait("!document.body.classList.contains('vo-lock')", 20000)
+                page.wait_for_timeout(600)
+            ok(page.locator(f".cmp-bin.{right_bin}.cmp-bin-hl").count() == 1, f"{sid}: WA3 lights the right box for {first}")
+            ok(page.locator(".cmp-dragghost").count() == 1, f"{sid}: WA3 then the hand shows the drag")
+            shot(f"{tag}_b_{first}_handdrag")
             drag(first, wrong_bin); page.wait_for_timeout(500)
             ok(page.locator(f".cmp-chip[data-n='{first}'].placed").count() == 0, f"{sid}: after WA3 the wrong box still refuses {first}")
             for n in d["items"]:
@@ -225,10 +272,11 @@ with sync_playwright() as p:
             shot(tag + "_c_done")
             ok(page.locator(".cmp-chip.placed").count() == len(d["items"]), f"{sid}: all {len(d['items'])} cards placed")
         elif typ == "SPACE_RACE":
-            # round 3.22: the racer carousel comes FIRST, the Mothership Drop intro after शुरू करें
             ok(page.locator(".sr-intro").count() == 0, "GAME: the racer picker comes before the intro")
             page.wait_for_timeout(2200)
             shot(tag + "_a_select")
+            ok(page.locator(".sr-title, .sr-name").count() == 0, "GAME: picker has no heading and no names")
+            ok(page.locator(".sr-go img[data-asset*='btn-play-round'], .sr-go img[src*='btn-play-round']").count() == 1, "GAME: a Play button, not «शुरू करें»")
             ok(page.locator(".sr-card.on[data-id='dino']").count() == 1, "GAME: the racer in front of the carousel is the choice")
             page.click(".sr-arrow.r"); page.wait_for_timeout(900)
             ok(page.locator(".sr-card.on[data-id='alien']").count() == 1, "GAME: the → arrow turns the carousel to the next racer")
@@ -236,18 +284,18 @@ with sync_playwright() as p:
             ok(page.locator(".sr-card.on[data-id='dino']").count() == 1, "GAME: the ← arrow turns it back")
             free(); page.click(".sr-card[data-id='alien']"); page.wait_for_timeout(900)
             ok(page.locator(".sr-card.on[data-id='alien']").count() == 1, "GAME: a tap on a side racer brings it to the front")
-            shot(tag + "_b_selected")
             page.click(".sr-go", force=True)
             page.wait_for_timeout(2600)
             shot(tag + "_0_intro")
-            ok(page.locator(".sr-intro").count() == 1 and page.locator(".sr-select").count() == 0, "GAME: after शुरू करें the picker goes and the Mothership Drop intro plays")
+            ok(page.locator(".sr-intro").count() == 1 and page.locator(".sr-select").count() == 0, "GAME: after Play the picker goes and the intro plays")
             for bi, (a, b2) in enumerate(s["data"]["blockers"]):
                 wait("document.querySelector('.sr-btn.live')", 30000, f"GAME blocker {bi + 1}")
                 if bi == 0:
                     shot(tag + "_c_blocker1")
                     ok(page.locator(".sr-ship.me[data-id='alien']").count() == 1, "GAME: the chosen creature is outlined")
+                    ok(page.locator(".sr-slot .q").count() == 1, "GAME: the sign box shows a grey «?»")
                 want = ">" if a > b2 else "<"; wrong = "<" if want == ">" else ">"
-                if bi in (0, 3):   # three wrong taps: error sound only, blocker stays, no VO/hint/hand
+                if bi in (0, 3):
                     for _ in range(3):
                         free(); page.click(f".sr-btn[data-s='{wrong}']")
                         page.wait_for_timeout(1700)
@@ -258,11 +306,10 @@ with sync_playwright() as p:
                 if bi == 1:
                     page.wait_for_timeout(1100); shot(tag + "_d_clearing")
                 page.wait_for_timeout(400)
-                ok(page.locator(".sr-step.done").count() >= bi, f"GAME: progress {bi + 1}/5")
             wait("document.querySelector('.sr-station.beam')", 30000, "GAME: the mothership arrives and beams the pods up")
             page.wait_for_timeout(1500)
             shot(tag + "_e_docking")
-            ok(page.locator(".sr-step.done").count() == 5, "GAME: all 5 progress steps filled")
+            ok(page.locator(".sr-step.done").count() == 5, "GAME: all 5 asteroids cleared")
             wait("document.querySelector('#fxLayer .fx-confetti, .fx-confetti')", 6000, "GAME: confetti when the child's pod is inside")
             shot(tag + "_f_confetti")
             wait("CARD.slides[state.idx].type==='CELEBRATION'", 30000, "GAME: on to the end screen after the line")
@@ -275,20 +322,21 @@ with sync_playwright() as p:
             ok(page.locator("#endScreen.show").count() == 1, "CEL: the reference end screen shows")
             wait("document.getElementById('endBtn').classList.contains('show')", 20000, "CEL arrow after the line")
 
-    # full-flow sanity: Next from T05 goes through the guided gate to G01
-    goto(4)
+    # full-flow sanity: Next after T04's tracing goes through the guided gate to G01
+    goto(ids.index("T04"))
+    trace_ready(); trace("<", good=True)
     wait(nav_on, 30000)
     free(); page.click("#navBtn", force=True)   # the reference Next pulses forever: never "stable" to Playwright
-    wait("CARD.slides[state.idx].id==='G01'", 30000, "T05 Next to open G01 (guided Q1)")
-    ok(page.evaluate("CARD.slides[state.idx].id") == "G01", "T05 → (phase gate) → G01")
+    wait("CARD.slides[state.idx].id==='G01'", 30000, "T04 Next to open G01 (guided Q1)")
+    ok(page.evaluate("CARD.slides[state.idx].id") == "G01", "T04 → (phase gate) → G01")
 
     # idle behaviour: G03 first idle = ghost hand (no submit); later idles pulse both cards
-    goto([x["id"] for x in slides].index("G03"))
+    goto(ids.index("G03"))
     wait("!document.querySelector('.cmp-tcard.cmp-pre')", 15000)
-    free(); page.wait_for_timeout(13600)   # round 3.21: nudges after 13 s (checklist 12-14 s; card nudge_timeout_ms)
+    free(); page.wait_for_timeout(13600)   # nudges after 13 s (checklist 12-14 s; card nudge_timeout_ms)
     ok(page.locator("#nudgeHand.show").count() == 1, "G03: first 13 s idle - the reference's hand demonstrates the tap")
     shot("zz_G03_ghost_hand")
-    ok(not page.evaluate(nav_on) and page.locator(".cmp-tick").count() == 0, "G03: the hand does not submit")
+    ok(not page.evaluate(nav_on) and page.locator(".cmp-tcard.cmp-correct").count() == 0, "G03: the hand does not submit")
     page.wait_for_timeout(13400)
     ok(page.locator(".cmp-tcard.cmp-pulse").count() == 2, "G03: second idle pulses both cards (and asks the question again)")
 

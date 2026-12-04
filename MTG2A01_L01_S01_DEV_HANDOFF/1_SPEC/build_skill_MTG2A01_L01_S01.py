@@ -50,210 +50,171 @@ vo("vo_pt_practice", "वाह! अब आपकी बारी!")
 
 slides = []
 
-# ================================================================ TUTORIAL (deck slides 4-8)
+# ================================================================================================
+# Round 4 (SME review 2026-12): every VO / OST below is the SME's text. Numbers the SME wrote as digits inside a VO
+# are spelled out in words (numeral policy: the voice speaks words, the screen shows digits). Lines the SME did not
+# give (G02 correct, G04 correct / WA2, G06 WA2, P04 per number) follow the SME's own pattern - see CHANGES.md R8.
+# ================================================================================================
+
+# shared tutorial lines: the tracing step (T02 + T04)
+vo("vo_trace_prompt", "आइए, अब दोनों संख्याओं के बीच सही तुलना चिह्न लगाते हैं।")
+vo("vo_trace_correct", "शाबाश! चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।")
+
+# ================================================================ TUTORIAL
+# T01 -> T02 and T03 -> T04 run on without a Next button (data.auto_next); Next comes after each tracing step.
 slides.append({
     "id": "T01", "phase": "tutorial", "eis": "enactive", "type": "CMP_TRAYS_INTRO",
     "prompt_hi": "किसके पास ज़्यादा ब्लॉक्स हैं?",
     "audio": {"steps": [
-        vo("vo_t01_1", "आरू और परी ब्लॉक्स से घर बना रहे हैं।"),
-        vo("vo_t01_2", "आइए देखें—किसके पास ज़्यादा ब्लॉक्स हैं!"),
-        vo("vo_t01_3", "एक पट्टी में दस ब्लॉक्स हैं। यानी एक दहाई।"),
-        vo("vo_t01_4", "आरू के पास तीन दहाई और चार इकाई—चौंतीस ब्लॉक्स हैं।"),
-        vo("vo_t01_5", "परी के पास दो दहाई और छह इकाई—छब्बीस ब्लॉक्स हैं।"),
+        vo("vo_t01_1", "आरू और परी ब्लॉक्स से खेल रहे हैं।"),
+        vo("vo_t01_2", "आइए देखते हैं, किसके पास ज़्यादा ब्लॉक्स हैं!"),
+        vo("vo_t01_3", "एक बंडल में दस ब्लॉक्स हैं, यानी यह एक दहाई है।"),
+        vo("vo_t01_4", "आरू के पास तीन दहाई और चार इकाई, यानी चौंतीस ब्लॉक्स हैं।"),
+        vo("vo_t01_5", "परी के पास दो दहाई और छह इकाई, यानी छब्बीस ब्लॉक्स हैं।"),
     ]},
     "data": {"left": {"n": 34, "name": "आरू", "kid": "ch_aaru_point"},
-             "right": {"n": 26, "name": "परी", "kid": "ch_pari_point"}},
+             "right": {"n": 26, "name": "परी", "kid": "ch_pari_point"}, "auto_next": True},
 })
 slides.append({
     "id": "T02", "phase": "tutorial", "eis": "iconic", "type": "CMP_TENS_FIRST",
-    "prompt_hi": "पहले दहाई देखिए",
+    "prompt_hi": "पहले दहाइयाँ देखिए",
     "audio": {
         "steps": [
-            vo("vo_t02_1", "पहले दहाई देखिए।"),
-            vo("vo_t02_2", "तीन दहाई, दो दहाई से ज़्यादा हैं।"),
-            vo("vo_t02_3", "इसलिए चौंतीस, छब्बीस से बड़ा है।"),
-            vo("vo_t02_4", "अब बड़ी संख्या पर टैप कीजिए।"),
+            vo("vo_t02_0", "आइए, दोनों संख्याओं की तुलना करते हैं।"),
+            vo("vo_t02_1", "पहले दहाइयाँ देखिए।"),
+            vo("vo_t02_2", "तीन दहाइयाँ, दो दहाइयों से ज़्यादा हैं।"),
+            vo("vo_t02_3", "इसलिए, संख्या चौंतीस, संख्या छब्बीस से बड़ी है।"),
         ],
-        "wrong": vo("vo_t02_wrong", "दहाई देखिए। फिर से चुनिए।"),
-        "idle": vo("vo_t02_idle", "बड़ी संख्या पर टैप कीजिए।"),
+        "trace": "vo_trace_prompt",
+        "trace_correct": "vo_trace_correct",
+        "read": vo("vo_t02_read", "इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या छब्बीस से बड़ी है।"),
     },
-    "data": {"left": 34, "right": 26, "tap_prompt_hi": "बड़ी संख्या पर टैप कीजिए।", "idle_ms": 10000,
-             "signal_name": "tutorial_tap_first_try"},
+    "data": {"left": {"n": 34, "kid": "ch_aaru_point"}, "right": {"n": 26, "kid": "ch_pari_point"},
+             "symbol": ">", "signal_name": "symbol_trace_first_try"},
 })
 slides.append({
     "id": "T03", "phase": "tutorial", "eis": "iconic", "type": "CMP_ONES_NEXT",
-    "prompt_hi": "पहले दहाई देखिए",
+    "prompt_hi": "दहाइयाँ बराबर हैं, तो इकाइयाँ देखिए",
     "audio": {"steps": [
-        vo("vo_t03_1", "अब चौंतीस और अड़तीस को देखिए।"),
-        vo("vo_t03_2", "दोनों में तीन-तीन दहाई हैं।"),
-        vo("vo_t03_3", "दहाई बराबर हैं, तो इकाई देखिए।"),
-        vo("vo_t03_4", "आठ इकाई, चार इकाई से ज़्यादा हैं।"),
-        vo("vo_t03_5", "इसलिए अड़तीस, चौंतीस से बड़ा है।"),
+        vo("vo_t03_1", "आइए, अब चौंतीस और अड़तीस की तुलना करते हैं।"),
+        vo("vo_t03_2", "दोनों संख्याओं में तीन-तीन दहाइयाँ हैं।"),
+        vo("vo_t03_3", "दहाइयाँ बराबर हैं, तो अब इकाइयाँ देखते हैं।"),
+        vo("vo_t03_4", "चार इकाइयाँ, आठ इकाइयों से कम हैं।"),
+        vo("vo_t03_5", "इसलिए, संख्या चौंतीस, संख्या अड़तीस से छोटी है।"),
     ]},
-    "data": {"left": 34, "right": 38, "title_after_hi": "दहाई बराबर, अब इकाई देखिए"},
+    "data": {"left": {"n": 34}, "right": {"n": 38}, "auto_next": True},
 })
 slides.append({
-    "id": "T04", "phase": "tutorial", "eis": "symbolic", "type": "CMP_SYMBOL_INTRO",
-    "prompt_hi": "",
-    "audio": {"steps": [
-        vo("vo_t04_1", "अड़तीस, चौंतीस से बड़ा है।"),
-        vo("vo_t04_2", "इसे लिखने के लिए यह चिह्न लगाते हैं।"),
-        vo("vo_t04_3", "चिह्न का खुला हिस्सा बड़ी संख्या की ओर है।"),
-        vo("vo_t04_4", "इसे हम पढ़ते हैं—अड़तीस, चौंतीस से बड़ा है।"),
-    ]},
-    "data": {"from_left": 34, "from_right": 38, "big": 38, "small": 34, "symbol": ">"},
-})
-slides.append({
-    "id": "T05", "phase": "tutorial", "eis": "enactive", "type": "CMP_HOUSES",
-    "prompt_hi": "",
-    "audio": {"steps": [
-        vo("vo_t05_1", "परी के पास आरू से अधिक ब्लॉक्स हैं।"),
-        vo("vo_t05_2", "अब दोनों अपने-अपने ब्लॉक्स से घर बनाएँगे।"),
-        vo("vo_t05_3", "आइए, अब कुछ और संख्याओं की तुलना करें!"),
-    ]},
-    "data": {"left": {"n": 34, "name": "आरू", "kid": "ch_aaru_point"},
-             "right": {"n": 38, "name": "परी", "kid": "ch_pari_point"},
-             "scene_image": "sc_build_houses"},
-})
-
-# ================================================================ GUIDED (deck slides 9-14)
-TAP_PROMPT = "बड़ी संख्या पर टैप कीजिए।"
-slides.append({
-    "id": "G01", "phase": "guided", "eis": "iconic", "type": "CMP_TAP_BIGGER",
-    "prompt_hi": TAP_PROMPT,
+    "id": "T04", "phase": "tutorial", "eis": "symbolic", "type": "CMP_TRACE",
+    "prompt_hi": "सही तुलना चिह्न लगाइए",
     "audio": {
-        "prompt": vo("vo_tap_prompt", TAP_PROMPT),
-        "correct": vo("vo_g01_correct", "शाबाश! बयालीस बड़ी संख्या है।"),
-        "correct_explain": vo("vo_g01_correct_x", "शाबाश! चार दहाई, तीन दहाई से ज़्यादा हैं। इसलिए बयालीस बड़ा है।"),
-        "ladder": [
-            vo("vo_g01_wa1", "दहाई की पट्टियाँ देखिए। किसमें ज़्यादा दहाई हैं?"),
-            vo("vo_g01_wa2", "चार दहाई, तीन दहाई से ज़्यादा हैं। बयालीस बड़ी संख्या है। उस पर टैप कीजिए।"),
-        ],
+        "steps": [],
+        "trace": "vo_trace_prompt",
+        "trace_correct": "vo_trace_correct",
+        "read": vo("vo_t04_read", "इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या अड़तीस से छोटी है।"),
     },
-    # ladder rungs: what each wrong attempt SHOWS (the VO above says it)
-    "data": {"cards": [42, 35], "style": "blocks", "ladder": ["hl_tens_fade_ones", "show_tens_outline"],
-             "signal_name": "compare_tap_first_try"},
-})
-slides.append({
-    "id": "G02", "phase": "guided", "eis": "symbolic", "type": "CMP_TAP_BIGGER",
-    "prompt_hi": TAP_PROMPT,
-    "audio": {
-        "prompt": "vo_tap_prompt",
-        "correct": vo("vo_g02_correct", "शाबाश! बावन बड़ी संख्या है।"),
-        "ladder": [
-            vo("vo_g02_wa1", "एक बार फिर देखिए। बड़ी संख्या चुनिए।"),
-            vo("vo_g02_wa2", "पहले दहाई देखिए। किसमें ज़्यादा दहाई हैं?"),
-            vo("vo_g02_wa3", "पाँच दहाई, तीन दहाई से ज़्यादा हैं। बावन बड़ी संख्या है। उस पर टैप कीजिए।"),
-        ],
-    },
-    "data": {"cards": [38, 52], "style": "digits", "ladder": ["none", "hl_tens_digits", "show_tens_outline"],
-             "signal_name": "compare_tap_first_try"},
-})
-slides.append({
-    "id": "G03", "phase": "guided", "eis": "symbolic", "type": "CMP_TAP_BIGGER",
-    "prompt_hi": TAP_PROMPT,
-    "audio": {
-        "prompt": "vo_tap_prompt",
-        "correct": vo("vo_g03_correct", "शाबाश! चौंसठ बड़ी संख्या है।"),
-        # speaker note on deck slide 11: "first wrong attempt mein second wrong attempt ka hint aana hai. remove WA3"
-        "ladder": [
-            vo("vo_g03_wa1", "दोनों में छह दहाई हैं। अब इकाई देखकर चुनिए।"),
-            vo("vo_g03_wa2", "चार इकाई, एक इकाई से ज़्यादा हैं। चौंसठ बड़ी संख्या है। उस पर टैप कीजिए।"),
-        ],
-    },
-    "data": {"cards": [64, 61], "style": "digits", "ladder": ["hl_tens_then_ones", "show_ones_outline"],
-             "ghost_hand_first_idle": True, "signal_name": "compare_tap_first_try"},
+    # 34 stays on the LEFT, 38 on the right (no swap); the dotted < opens toward 38
+    "data": {"left": {"n": 34}, "right": {"n": 38}, "symbol": "<", "signal_name": "symbol_trace_first_try"},
 })
 
-SYM_PROMPT = "सही चिह्न चुनिए।"
-vo("vo_sym_prompt", SYM_PROMPT)
-vo("vo_sym_wa1", "चिह्न का मुँह बड़ी संख्या की ओर खुलता है। अब फिर से चुनिए।")
-vo("vo_sym_return", "अब सही चिह्न चुनिए।")
-vo("vo_sym_hint_tens", "दोनों की दहाई देखिए। दहाई की तुलना करके बड़ी संख्या पहचानिए।")
+# ================================================================ GUIDED
+BIG_OST, BIG_VO = "बड़ी संख्या चुनिए।", "इनमें से बड़ी संख्या पर टैप कीजिए।"
+SMALL_OST, SMALL_VO = "छोटी संख्या चुनिए।", "इनमें से छोटी संख्या पर टैप कीजिए।"
+vo("vo_g_big_prompt", BIG_VO)
+vo("vo_g_small_prompt", SMALL_VO)
 
 
-def symbol_slide(sid, phase, a, b, correct, correct_text, hint_id, hint_text, reveal_text, hint_steps):
-    sym = ">" if a > b else "<"
-    assert sym == correct, (sid, a, b, correct)
+def tap_slide(sid, eis, cards, want, style, correct, wa1, wa2, rungs, extra=None):
+    d = {"cards": cards, "want": want, "style": style, "ladder": rungs, "signal_name": "compare_tap_first_try"}
+    d.update(extra or {})
     return {
-        "id": sid, "phase": phase, "eis": "symbolic", "type": "CMP_SYMBOL_FILL",
-        "prompt_hi": SYM_PROMPT,
+        "id": sid, "phase": "guided", "eis": eis, "type": "CMP_TAP_BIGGER",
+        "prompt_hi": BIG_OST if want == "big" else SMALL_OST,
         "audio": {
-            "prompt": "vo_sym_prompt",
-            "correct": vo(f"vo_{sid.lower()}_correct", correct_text),
-            "wa1": "vo_sym_wa1",
-            "hint": vo(hint_id, hint_text) if hint_text else hint_id,
-            "return": "vo_sym_return",
-            "reveal": vo(f"vo_{sid.lower()}_reveal", reveal_text),
+            "prompt": "vo_g_big_prompt" if want == "big" else "vo_g_small_prompt",
+            "correct": vo(f"vo_{sid.lower()}_correct", correct),
+            "ladder": [vo(f"vo_{sid.lower()}_wa1", wa1), vo(f"vo_{sid.lower()}_wa2", wa2)],
         },
-        "data": {"left": a, "right": b, "correct": correct, "hint_steps": hint_steps,
-                 "signal_name": "symbol_fill_first_try"},
+        "data": d,
     }
 
 
-slides.append(symbol_slide(
-    "G05", "guided", 76, 67, ">",
-    "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
-    "vo_sym_hint_tens", None,
-    "छिहत्तर, सड़सठ से बड़ी है। इसलिए यह चिह्न आएगा।",
-    ["tens"]))
-slides.append(symbol_slide(
-    "G06", "guided", 29, 41, "<",
-    "शाबाश! उनतीस, इकतालीस से छोटी संख्या है।",
-    "vo_sym_hint_tens", None,
-    "उनतीस, इकतालीस से छोटा है। इसलिए यह चिह्न आएगा।",
-    ["tens"]))
+# data.style: "blocks" = place-value cards with their blocks from the start; "digits" = number cards whose
+# place-value tables (blocks) open on WA1. data.ladder[k] = what wrong attempt k+1 shows.
+slides.append(tap_slide("G01", "iconic", [42, 35], "big", "blocks", "शाबाश! बयालीस बड़ी संख्या है।",
+                        "दोनों संख्याओं की दहाइयाँ देखिए। किसमें ज़्यादा दहाइयाँ हैं?",
+                        "बयालीस में चार दहाइयाँ हैं और पैंतीस में तीन दहाइयाँ हैं। इसलिए बयालीस, पैंतीस से बड़ी है।",
+                        ["tens_cols", "explain_tens"]))
+slides.append(tap_slide("G02", "symbolic", [38, 52], "small", "digits", "शाबाश! अड़तीस छोटी संख्या है।",
+                        "इस बार छोटी संख्या चुननी है। किस संख्या में दहाइयाँ कम हैं?",
+                        "अड़तीस में तीन दहाइयाँ हैं और बावन में पाँच दहाइयाँ हैं। इसलिए अड़तीस, बावन से छोटी है।",
+                        ["open_tens_cols", "explain_tens"]))
+slides.append(tap_slide("G03", "symbolic", [64, 61], "big", "digits", "शाबाश! चौंसठ बड़ी संख्या है।",
+                        "दोनों संख्याओं में दहाइयाँ बराबर हैं। अब इकाइयाँ देखिए। किसमें ज़्यादा इकाइयाँ हैं?",
+                        "चौंसठ में चार इकाइयाँ हैं और इकसठ में एक इकाई है। इसलिए चौंसठ, इकसठ से बड़ी है।",
+                        ["open_tens_then_ones", "explain_ones"], {"ghost_hand_first_idle": True}))
 
-# (checklist: easier to harder) G04 - the tens are equal, so the ones decide - comes AFTER G05 / G06 (different tens)
-slides.append(symbol_slide(
-    "G04", "guided", 64, 61, ">",
-    "शाबाश! चौंसठ, इकसठ से बड़ी संख्या है।",
-    "vo_g04_hint", "दोनों की दहाई देखिए। दहाई बराबर हैं। अब इकाई देखकर बड़ी संख्या पहचानिए।",
-    "चौंसठ, इकसठ से बड़ी संख्या है। इसलिए यह चिह्न आएगा।",
-    ["tens", "ones"]))
-slides[-1]["audio"]["correct_explain"] = vo(
-    "vo_g04_correct_x", "शाबाश! दोनों में छह दहाई हैं। चार इकाई, एक इकाई से ज़्यादा हैं। इसलिए चौंसठ, इकसठ से बड़ा है।")
+SYM_OST = "सही चिह्न चुनिए।"
+vo("vo_sym_prompt", "दोनों संख्याओं की तुलना कीजिए और सही चिह्न चुनिए।")
+vo("vo_sym_wa1", "चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।")
 
-# ================================================================ PRACTICE (deck slides 15-22)
+
+def symbol_slide(sid, a, b, correct_text, wa2_text):
+    sym = ">" if a > b else "<"
+    return {
+        "id": sid, "phase": "guided", "eis": "symbolic", "type": "CMP_SYMBOL_FILL",
+        "prompt_hi": SYM_OST,
+        "audio": {"prompt": "vo_sym_prompt", "correct": vo(f"vo_{sid.lower()}_correct", correct_text),
+                  "wa1": "vo_sym_wa1", "wa2": vo(f"vo_{sid.lower()}_wa2", wa2_text)},
+        "data": {"left": a, "right": b, "correct": sym, "signal_name": "symbol_fill_first_try"},
+    }
+
+
+# order G04 -> G05 -> G06 (SME); G04's numbers are now 31 and 13
+slides.append(symbol_slide("G04", 31, 13, "शाबाश! इकतीस, तेरह से बड़ी संख्या है।",
+                           "इकतीस, तेरह से बड़ी है। इसलिए चिह्न का मुँह इकतीस की ओर खुलेगा।"))
+slides.append(symbol_slide("G05", 76, 67, "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
+                           "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का मुँह छिहत्तर की ओर खुलेगा।"))
+slides.append(symbol_slide("G06", 29, 41, "शाबाश! उनतीस, इकतालीस से छोटी संख्या है।",
+                           "उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का मुँह इकतालीस की ओर खुलेगा।"))
+
+# ================================================================ PRACTICE
+vo("vo_try_again", "फिर से कोशिश कीजिए।")
 slides.append({
     "id": "P01", "phase": "practice", "eis": "symbolic", "type": "CMP_REF_PICK",
     "prompt_hi": "कौन-सी संख्या 41 से छोटी है?",
     "audio": {
-        "prompt": vo("vo_p01_prompt", "कौन-सी संख्या इकतालीस से छोटी है?"),
+        "prompt": vo("vo_p01_prompt", "कौन-सी संख्या इकतालीस से छोटी है? उस पर टैप कीजिए।"),
         "correct": vo("vo_p01_correct", "शाबाश! उनतालीस, इकतालीस से छोटी है।"),
-        "wa1": vo("vo_p01_wa1", "एक बार फिर देखिए।"),
-        "hint": vo("vo_p01_hint", "इकतालीस में चार दहाई और एक इकाई है। इससे छोटी संख्या देखकर चुनिए।"),
-        "return": vo("vo_p01_return", "अब इकतालीस से छोटी संख्या चुनिए।"),
-        "reveal": vo("vo_p01_reveal", "उनतालीस, इकतालीस से छोटी है।"),
+        "wa1": "vo_try_again",
+        "wa2": vo("vo_p01_wa2", "इकतालीस में चार दहाइयाँ हैं। ध्यान से देखिए, किस संख्या में चार से कम दहाइयाँ हैं?"),
+        "wa3": vo("vo_p01_wa3", "उनतालीस में तीन दहाइयाँ हैं। इसलिए उनतालीस, इकतालीस से छोटी है।"),
     },
-    "data": {"ref": 41, "relation": "less", "options": [43, 39, 50], "answer": 39,
-             "cue_tens": "चार दहाई", "cue_ones": "एक इकाई", "mastery": True,
+    # wa3_order: the numbers WA3 names, in order (39 · then 39, 41) - each is lit as it is said
+    "data": {"ref": 41, "relation": "less", "options": [43, 39, 50], "answer": 39, "wa3_order": [39, 39, 41], "mastery": True,
              "signal_name": "story_question_first_try"},
 })
 slides.append({
     "id": "P02", "phase": "practice", "eis": "symbolic", "type": "CMP_REF_PICK",
-    "prompt_hi": "49 किस संख्या से छोटी है? उस संख्या पर टैप कीजिए।",
+    "prompt_hi": "संख्या उनचास, किस संख्या से छोटी है?",
     "audio": {
-        "prompt": vo("vo_p02_prompt", "उनचास किस संख्या से छोटी है? उस संख्या पर टैप कीजिए।"),
-        "correct": vo("vo_p02_correct", "शाबाश! इक्यावन, उनचास से बड़ी संख्या है।"),
-        "correct_explain": vo("vo_p02_correct_x", "शाबाश! पाँच दहाई, चार दहाई से ज़्यादा हैं। इसलिए इक्यावन, उनचास से बड़ा है।"),
-        "wa1": vo("vo_try_again", "फिर से कोशिश कीजिए।"),
-        "hint": vo("vo_p02_hint", "उनचास में चार दहाई और नौ इकाई हैं। इससे बड़ी संख्या देखकर चुनिए।"),
-        "return": vo("vo_p02_return", "अब उनचास से बड़ी संख्या चुनिए।"),
-        "reveal": vo("vo_p02_reveal", "इक्यावन, उनचास से बड़ी है।"),
+        "prompt": vo("vo_p02_prompt", "संख्या उनचास, किस संख्या से छोटी है? उस पर टैप कीजिए।"),
+        "correct": vo("vo_p02_correct", "शाबाश! उनचास, इक्यावन से छोटी है।"),
+        "wa1": "vo_try_again",
+        "wa2": vo("vo_p02_wa2", "उनचास में चार दहाइयाँ हैं। ध्यान से देखिए, किस संख्या में चार से ज़्यादा दहाइयाँ हैं?"),
+        "wa3": vo("vo_p02_wa3", "इक्यावन में पाँच दहाइयाँ हैं। इसलिए उनचास, इक्यावन से छोटी है।"),
     },
-    "data": {"ref": 49, "relation": "greater", "options": [47, 39, 51], "answer": 51,
-             "cue_tens": "चार दहाई", "cue_ones": "नौ इकाई", "mastery": True,
+    "data": {"ref": 49, "relation": "greater", "options": [47, 39, 51], "answer": 51, "wa3_order": [51, 49, 51], "mastery": True,
              "signal_name": "story_question_first_try"},
 })
 slides.append({
     "id": "P03", "phase": "practice", "eis": "symbolic", "type": "CMP_TRUE_STATEMENT",
-    "prompt_hi": "किस संख्या वाक्य में तुलना सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।",
+    "prompt_hi": "सही तुलना चुनिए।",
     "audio": {
-        "prompt": vo("vo_p03_prompt", "किस संख्या वाक्य में तुलना सही है? बाएँ से दाएँ पढ़िए और सही कार्ड पर टैप कीजिए।"),
-        "correct": vo("vo_p03_correct", "शाबाश! पैंतालीस, चौवन से छोटा है।"),
-        "wa1": vo("vo_p03_wa1", "चिह्न का मुँह बड़ी संख्या की ओर खुलता है। ध्यान से देखकर सही कार्ड चुनिए।"),
-        "reveal": vo("vo_p03_reveal", "चार दहाई, पाँच दहाई से कम हैं। इसलिए पैंतालीस, चौवन से छोटा है।"),
+        "prompt": vo("vo_p03_prompt", "पैंतालीस और चौवन की तुलना कीजिए। किस कार्ड में सही चिह्न लगा है? उस पर टैप कीजिए।"),
+        "correct": vo("vo_p03_correct", "शाबाश! पैंतालीस, चौवन से छोटी संख्या है।"),
+        "wa1": "vo_sym_wa1",
+        "wa2": vo("vo_p03_wa2", "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का मुँह चौवन की ओर खुलेगा।"),
     },
     "data": {"a": 45, "b": 54, "cards": ["<", ">"], "correct": "<", "mastery": True,
              "signal_name": "true_statement_first_try"},
@@ -263,41 +224,39 @@ slides.append({
 def sort_slide(sid, pivot, items):
     w = HI[pivot]
     a = {
-        "prompt": vo(f"vo_{sid.lower()}_prompt", f"हर संख्या को खींचकर सही डिब्बे में रखिए—{w} से बड़ी या {w} से छोटी।"),
+        "prompt": vo(f"vo_{sid.lower()}_prompt", f"हर संख्या को देखिए। क्या वह {w} से छोटी है या बड़ी? उसे खींचकर सही डिब्बे में रखिए।"),
         "correct": vo("vo_sort_correct", "शाबाश! सही जगह रखा।"),
         "wa1": "vo_try_again",
-        "hint": vo(f"vo_{sid.lower()}_hint", f"ध्यान से देखिए। यह संख्या {pivot} से बड़ी है या छोटी?"),
-        "hint_equal_tens": vo("vo_sort_hint_eq", "दहाई बराबर हैं। अब इकाई देखकर तुलना कीजिए।"),
-        "all_done": vo("vo_sort_all_done", "शाबाश! आपने सभी संख्याएँ सही जगह रखीं।"),
-        "explain": {}, "reveal": {},
+        "wa2": vo(f"vo_{sid.lower()}_wa2", f"ध्यान से देखिए। यह संख्या {w} से छोटी है या बड़ी?"),
+        "all_done": vo("vo_sort_all_done", "शाबाश! आपने सभी संख्याएँ सही जगह रख दीं।"),
+        "reveal": {},
     }
     for n in items:
-        rel = "बड़ा" if n > pivot else "छोटा"
-        a["explain"][str(n)] = vo(f"vo_cmp_{n}_{pivot}", f"शाबाश! {HI[n]}, {w} से {rel} है।")
+        rel = "बड़ी" if n > pivot else "छोटी"
         a["reveal"][str(n)] = vo(f"vo_put_{n}_{pivot}", f"{HI[n]}, {w} से {rel} है। इसे इस डिब्बे में रखिए।")
     return {
         "id": sid, "phase": "practice", "eis": "symbolic", "type": "CMP_SORT",
-        "prompt_hi": f"हर संख्या को खींचकर सही डिब्बे में रखिए — {pivot} से बड़ी या {pivot} से छोटी।",
+        "prompt_hi": "संख्याओं को सही डिब्बों में रखिए।",
         "audio": a,
-        "data": {"pivot": pivot, "items": items, "labels": [f"{pivot} से बड़ी", f"{pivot} से छोटी"],
-                 "cue_big": f"{w} से बड़ी", "cue_small": f"{w} से छोटी",
-                 "correct_vo": "short", "mastery": True, "signal_name": "gender_sort_correct"},
+        # left box: smaller (light purple), right box: bigger (light green)
+        "data": {"pivot": pivot, "items": items, "labels": {"small": f"{pivot} से छोटी", "big": f"{pivot} से बड़ी"},
+                 "cue_small": f"{w} से छोटी", "cue_big": "बड़ी?", "mastery": True, "signal_name": "gender_sort_correct"},
     }
 
 
 slides.append(sort_slide("P04", 50, [49, 38, 72, 27, 61, 55]))
-slides.append(sort_slide("P05", 30, [28, 31, 13, 92, 19, 40]))
 
+# the race: fresh numbers only - none of them appears anywhere earlier in the lesson, none repeats
 slides.append({
     "id": "GAME", "phase": "practice", "eis": "symbolic", "type": "SPACE_RACE",
-    "prompt_hi": "अपने साथी को चुनिए।",
+    "prompt_hi": "अपना साथी चुनिए।",
     "audio": {
-        "choose": vo("vo_game_choose", "अपने साथी को चुनिए।"),
-        "start": vo("vo_game_start", "अंतरिक्ष स्टेशन तक पहुँचिए! सही चिह्न चुनकर रास्ता खोलिए।"),
-        "finish": vo("vo_game_finish", "वाह! आप अंतरिक्ष स्टेशन पहुँच गए!"),
+        "choose": vo("vo_game_choose", "अपना साथी चुनिए।"),
+        "start": vo("vo_game_start", "आपको अपने साथी को अंतरिक्ष स्टेशन तक पहुँचाना है! सही चिह्न चुनकर रास्ता खोलिए।"),
+        "finish": vo("vo_game_finish", "शाबाश! आपने अपने साथी को अंतरिक्ष स्टेशन तक पहुँचा दिया!"),
     },
     "data": {
-        "blockers": [[24, 42], [64, 61], [76, 67], [29, 41], [58, 53]],
+        "blockers": [[92, 48], [36, 63], [75, 57], [24, 21], [83, 86]],
         "creatures": [{"id": "dino", "name": "डिनो"}, {"id": "alien", "name": "एलियन"}, {"id": "dragon", "name": "ड्रैगन"}],
         "signal_name": "space_race_completed",
     },
@@ -306,12 +265,12 @@ slides.append({
 slides.append({
     "id": "CEL", "phase": "practice", "eis": "symbolic", "type": "CELEBRATION",
     "prompt_hi": "शाबाश! आपने संख्याओं की तुलना करना सीख लिया!",
-    "audio": {"prompt": vo("vo_well_done", "शाबाश! आपने संख्याओं की तुलना करना सीख लिया! पहले दहाई, फिर इकाई — और मुँह हमेशा बड़ी संख्या की ओर।")},
+    "audio": {"prompt": vo("vo_well_done", "बहुत बढ़िया, दोस्त! तुमने कमाल कर दिया!")},
     "data": {"end_subtitle": "पहले दहाई, फिर इकाई!"},
 })
 
 # ------------------------------------------------------------------------------------ card
-IMAGES = ["ch_aaru_point", "ch_pari_point", "ch_aaru_peek", "ch_pari_peek", "sc_build_houses"]
+IMAGES = ["ch_aaru_point", "ch_pari_point", "ch_aaru_face", "ch_pari_face"]
 phase_counts = {}
 for s in slides:
     phase_counts[s["phase"]] = phase_counts.get(s["phase"], 0) + 1
@@ -320,16 +279,17 @@ card = {
     "version": "0.3",
     "skill_code": SKILL, "lo_code": "MTG2A01_L01", "grade": "G2", "attribute": "A01",
     "skill_type": "CORE", "part_label": "", "theme": "toybox",
-    # the landing picture: Aaru and Pari come in from both sides with their trays (34 / 26) - cmp_modules.js cmpLanding
-    "landing_hero": {"kind": "cmp_story", "title_first": True,
-                     "left": {"n": 34, "kid": "ch_aaru_point"}, "right": {"n": 26, "kid": "ch_pari_point"}},
+    # the landing picture (SME round 4): 25 and 32, large, each with its blocks below; the < between them appears on
+    # «सही चिह्न लगाना» in the greeting - cmp_modules.js cmpLanding
+    "landing_hero": {"kind": "cmp_story", "title_first": True, "left": {"n": 25}, "right": {"n": 32}, "symbol": "<",
+                     "symbol_cue": "सही चिह्न"},
     "title": {"hi": "बड़ी, छोटी या बराबर", "en": "Comparing groups and numbers (1-99) using < and >"},
     "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
     "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
     "number_set": list(range(1, 100)),
     "phase_distribution": phase_counts,
     "scaffold_rules": {"nudge_timeout_ms": {"tutorial": 13000, "guided": 13000, "practice": 13000}, "max_attempts": 3},   # checklist: nudges after 12-14 s
-    "signals_expected": ["slide_entered", "slide_completed", "tutorial_tap_first_try", "compare_tap_first_try",
+    "signals_expected": ["slide_entered", "slide_completed", "symbol_trace_first_try", "compare_tap_first_try",
                          "symbol_fill_first_try", "story_question_first_try", "true_statement_first_try",
                          "gender_sort_correct", "space_race_completed", "lesson_completed",
                          "mastery_score"],
@@ -375,7 +335,7 @@ def guard_no_roman():
 
 def guard_prompts():
     for s in slides:
-        if s["type"] not in ("CMP_SYMBOL_INTRO", "CMP_HOUSES") and not s["prompt_hi"].strip():
+        if not s["prompt_hi"].strip():
             fail(f"[guard_prompts] {s['id']} has an empty on-screen prompt")
 
 
@@ -383,6 +343,20 @@ def guard_images():
     for k in IMAGES:
         if not os.path.exists(os.path.join(BUILD, "assets", k + ".webp")):
             fail(f"[guard_images] missing assets/{k}.webp (run 1_SPEC/cut_characters.py)")
+
+
+def _numbers_in(obj):
+    if isinstance(obj, bool):
+        return
+    if isinstance(obj, int):
+        yield obj
+    elif isinstance(obj, list):
+        for x in obj:
+            yield from _numbers_in(x)
+    elif isinstance(obj, dict):
+        for k, x in obj.items():
+            if k not in ("idle_ms",):
+                yield from _numbers_in(x)
 
 
 def guard_numbers():
@@ -400,6 +374,18 @@ def guard_numbers():
             for a, b in d["blockers"]:
                 if a == b or not (1 <= a <= 99 and 1 <= b <= 99):
                     fail(f"[guard_numbers] bad blocker {a},{b}")
+            # SME round 4: the race uses fresh numbers - none seen earlier in the lesson, none repeated in the race
+            race = [n for pair in d["blockers"] for n in pair]
+            if len(set(race)) != len(race):
+                fail(f"[guard_numbers] a number repeats inside the race: {race}")
+            seen = set(card["landing_hero"]["left"].values()) | set(card["landing_hero"]["right"].values())
+            for t in slides:
+                if t is s:
+                    break
+                seen |= set(n for n in _numbers_in(t["data"]) if isinstance(n, int))
+            old = sorted(set(race) & seen)
+            if old:
+                fail(f"[guard_numbers] the race reuses numbers from earlier screens: {old}")
 
 
 def guard_phase_order():

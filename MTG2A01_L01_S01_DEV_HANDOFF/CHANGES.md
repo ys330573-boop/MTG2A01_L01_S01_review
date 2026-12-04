@@ -1,4 +1,32 @@
-# CHANGES — MTG2A01_L01_S01 «कौन-सी संख्या बड़ी?»
+# CHANGES — MTG2A01_L01_S01 «बड़ी, छोटी या बराबर»
+
+## Round 4 — SME review (2026-12-04)
+
+**Ask (user):** apply every SME suggestion (title, T01–T05, G01–G06, P01–P05, game). The user will send any VO
+changes later; until then every line is the SME's text, and the few the SME did not write follow the SME's own
+pattern (marked ✎ below). All 67 lines are recorded with the lesson's voice (edge-tts hi-IN-SwaraNeural, −8 %),
+with word timings, so every highlight lands on its word. Numbers the SME wrote as digits inside a VO are spelled
+out (numeral policy: the voice speaks words, the screen shows digits).
+
+| # | change | status | proof |
+|---|---|---|---|
+| S1 | **Title slide:** 25 and 32 in a large font, each with its blocks below; the < appears between them on «सही चिह्न लगाना» in the greeting (its recorded word time) and flashes there again on a replay. The children are gone from the title picture | ✅ `driven` | 00_landing_play |
+| S2 | **New place-value card** (the user's reference image): white rounded card, number on a light-blue tab across its top edge, green «दहाई» panel with the rods, peach «इकाई» panel with the cubes. Used on T01–T04 and G01–G03 | ✅ | every T / G capture |
+| S3 | **T01:** VO «ब्लॉक्स से खेल रहे हैं», «आइए देखते हैं, …», «एक बंडल में दस ब्लॉक्स हैं, यानी यह एक दहाई है।», «…, यानी चौंतीस / छब्बीस ब्लॉक्स हैं।». On each child's line the blocks glide out of the tray into their columns (FLIP), the दहाई / इकाई headings appear, and the number builds on its tab: tens digit on «तीन दहाई», ones digit on «चार इकाई». No "3 दहाई 4 इकाई" labels. **No Next:** T01 runs straight on into T02 (same layout, no slide-in) | ✅ `driven` | 01_T01_a_mid, _b_tables |
+| S4 | **T02:** new opening «आइए, दोनों संख्याओं की तुलना करते हैं।»; «दहाइयाँ / दहाइयों», «इसलिए, संख्या चौंतीस, संख्या छब्बीस से बड़ी है।». The tap-the-bigger-number step and its VO are gone. **Tracing:** «आइए, अब दोनों संख्याओं के बीच सही तुलना चिह्न लगाते हैं।» → a dotted **>** (violet, not green) appears between 34 and 26 → the hand traces it → the child traces it (the ink follows the sign's path; 90 % covered = done). A short / off-path stroke = wrong: soft sound, ink fades, the hand traces again and keeps tracing until the child tries; inactivity (13 s) does the same. Right: «शाबाश! चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।» (open side on «मुँह», 34 on «बड़ी संख्या») → 0.5 s → «इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या छब्बीस से बड़ी है।» (34, 26, the sign, each as read) → Next | ✅ `driven` | 02_T02_a–d |
+| S5 | **T03:** the five new lines (34 vs 38, «चार इकाइयाँ, आठ इकाइयों से कम हैं», «…से छोटी है»), highlights re-timed to them; 34 left, 38 right. **No Next:** runs on into T04 | ✅ `driven` | 03_T03 |
+| S6 | **T04:** no swap (34 left, 38 right); the old four lines replaced by the tracing step with a dotted **<** opening toward 38, same mechanism and feedback as T02, reading «…संख्या चौंतीस, संख्या अड़तीस से छोटी है।»; Next after it | ✅ `driven` | 04_T04 |
+| S7 | **T05 removed** (and its picture) | ✅ | |
+| S8 | **G01–G03:** the new cards (G01 with blocks; G02 / G03 as number cards — each digit big in its coloured column, the two close together — whose tables open on WA1). OST «बड़ी / छोटी संख्या चुनिए।», VO «इनमें से … पर टैप कीजिए।». **G02 now asks for the smaller number** (answer 38). Two wrong attempts: WA1 = the SME's column highlight (G03: tens, then ones); WA2 = the SME's explanation, each number and column lit as it is named, and only after the line ends the wrong card is disabled and the hand points at the right one. ✎ G02 right: «शाबाश! अड़तीस छोटी संख्या है।» | ✅ `driven` | 05–07_G0x |
+| S9 | **G04 → G05 → G06** (G04 moved before G05; its numbers 31 and 13). Signs drawn as math signs (straight arms, sharp point, violet); number tiles and a dashed «?» box; sign cards closer, raised, with a press state. VO «दोनों संख्याओं की तुलना कीजिए और सही चिह्न चुनिए।». Right: the sign moves into the box, the other card leaves the screen, no tick. WA1: tens digits + both open sides equally, «चिह्न का मुँह हमेशा …»; WA2: the SME's line, then the wrong card disabled + hand. The old pop-up hint and auto-placed WA3 are gone. ✎ G04 right «शाबाश! इकतीस, तेरह से बड़ी संख्या है।», G04 WA2 «इकतीस, तेरह से बड़ी है। इसलिए चिह्न का मुँह इकतीस की ओर खुलेगा।», G06 WA2 «उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का मुँह इकतालीस की ओर खुलेगा।» | ✅ `driven` (tap + drag) | 08–10_G0x |
+| S10 | **P01 / P02:** new OST / VOs («उस पर टैप कीजिए।»; P02 «संख्या उनचास, किस संख्या से छोटी है?»). Right: the card flies into the gap, the other cards leave, the sentence grows. WA1 «फिर से कोशिश कीजिए।» and WA2 (tens hint) with every tens digit lit; WA3 lights only the two numbers that matter, then the hand. P02 right «शाबाश! उनचास, इक्यावन से छोटी है।» | ✅ `driven` | 11–12_P0x |
+| S11 | **P03:** OST «सही तुलना चुनिए।», VO «पैंतालीस और चौवन की तुलना कीजिए। …», right «…से छोटी संख्या है।». WA1 tens digits + both open sides equally; WA2 the SME's line with the right card's open side lit, then the hand | ✅ `driven` | 13_P03 |
+| S12 | **P04:** soft colourful page, light-blue instruction panel; two big boxes — left light purple «50 से छोटी», right light green «50 से बड़ी» — bold headings, solid borders; six white cards in one row. OST / VO as the SME's. WA1 «फिर से कोशिश कीजिए।», WA2 «ध्यान से देखिए। …» (no pop-up), WA3 the number's own line (✎ «उनचास, पचास से छोटी है। इसे इस डिब्बे में रखिए।» pattern for all six) with card + box lit, then the hand shows the drag (repeats until the child picks the card up). Completion «…सही जगह रख दीं।» | ✅ `driven` | 14_P04 |
+| S13 | **P05 removed** | ✅ | |
+| S14 | **Game:** picker without heading and names, VO «अपना साथी चुनिए।», a Play button (the shell's play art) instead of «शुरू करें»; bigger racers; shaded asteroids; a greyed «?» in the sign box; < > as math signs on raised cards with a press. **Fresh numbers** 92/48, 36/63, 75/57, 24/21, 83/86 — none used earlier, none repeated (the builder now fails if that is ever broken). Start / finish VOs as the SME's; end screen «बहुत बढ़िया, दोस्त! तुमने कमाल कर दिया!» | ✅ `driven` | 15_GAME |
+| S16 | **Fix found while testing:** a tap could scroll the page body sideways (235 px), moving the whole screen off-centre; the page now never scrolls (`html, body {overflow: clip}`) | ✅ `driven` (G01–G03 WA2) | |
+| S15 | **Not done (needs the images):** the SME's "attached image" for G05, P04 and the game did not come through; those three screens follow the written notes only | ⏳ | |
+
 
 ## Round 3 — the reference shell (`ananya-goswami/MTG2A01_L03_S01`)
 
