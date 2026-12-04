@@ -81,7 +81,9 @@ with sync_playwright() as p:
     shot("00_landing_play")
     ok(page.inner_text("#sgTitle") == "बड़ी, छोटी या बराबर", "landing title is «बड़ी, छोटी या बराबर»")
     ok(page.evaluate("[...document.querySelectorAll('#sgHero .cmp-lnum')].map(e=>e.textContent).join(' ')") == "25 32", "landing picture: 25 and 32, large")
-    ok(page.locator("#sgHero .cmp-land .cmp-tray-wrap").count() == 2, "landing picture: each number with its blocks below")
+    ok(page.locator("#sgHero .cmp-land .cmp-lpv").count() == 2 and page.locator("#sgHero .cmp-lpv .cmp-lbk img").count() == 2 + 5 + 3 + 2,
+       "landing picture: each number on its own place-value card (2 rods + 5 cubes, 3 rods + 2 cubes)")
+    ok(page.locator("#sgTitle.cmp-tgo .cmp-tw").count() == 4, "landing: the title drops in word by word («बड़ी,» «छोटी» «या» «बराबर»)")
     ok(page.locator("#sgHero .cmp-lsym.on .cmp-sym[data-s='<']").count() == 1, "landing: the < has appeared between them (on «सही चिह्न लगाना»)")
     page.click("#sgBtn", force=True)
     page.wait_for_timeout(1500); shot("00_transition_tutorial")

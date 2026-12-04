@@ -301,7 +301,22 @@ def write_xlsx(card, plays_on, text, lens, shipped):
     ws.row_dimensions[1].height = 24
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = f"A1:E{len(plays_on) + 1}"
-    wb.save(os.path.join(ROOT, f"VO_Manifest_{card['skill_code']}.xlsx"))
+    import datetime                       # a fixed stamp: the file changes only when its content does (no churn per build)
+    wb.properties.created = wb.properties.modified = datetime.datetime(2026, 12, 4)
+    out = os.path.join(ROOT, f"VO_Manifest_{card['skill_code']}.xlsx")
+    buf = io.BytesIO()
+    wb.save(buf)
+    import zipfile                        # the zip's own entry times too, so an unchanged list gives a byte-identical file
+    src, dst = zipfile.ZipFile(io.BytesIO(buf.getvalue())), io.BytesIO()
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        for info in src.infolist():
+            fixed = zipfile.ZipInfo(info.filename, date_time=(2026, 12, 4, 0, 0, 0))
+            fixed.compress_type = zipfile.ZIP_DEFLATED
+            data = src.read(info.filename)
+            if info.filename == "docProps/core.xml":     # openpyxl stamps «modified» with the save time whatever is set
+                data = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*", rb"\g<1>2026-12-04T00:00:00Z", data)
+            z.writestr(fixed, data)
+    open(out, "wb").write(dst.getvalue())
 
 
 def main():

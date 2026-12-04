@@ -151,6 +151,9 @@ function cmpPulse(els){ (Array.isArray(els) ? els : [els]).forEach(e => cmpRe(e,
 function cmpFlash(els){
   (Array.isArray(els) ? els : [els]).forEach(e =>{
     if(!e) return;
+    /* (user 2026-12-05) an element that came in with .cmp-in (a fade) drops it first: .cmp-flash replaces its animation, and
+       when the flash ended the browser re-ran the fade from 0 - the T01 cards blinked out after «किसके» / «ज़्यादा» */
+    e.classList.remove("cmp-in");
     clearTimeout(e._cmpFl); e.classList.remove("cmp-flash"); void e.getBoundingClientRect(); e.classList.add("cmp-flash");
     e._cmpFl = setTimeout(()=> e.classList.remove("cmp-flash"), 1050);
   });
@@ -255,10 +258,13 @@ function cmpImg(id, cls){ return `<img class="${cls}" src="assets/${id}.${IMG_EX
    meeting in a sharp point, an even medium stroke, in the lesson's violet (not green - SME on T02). .cmp-mouth is the
    thin dotted V inside the open side (lights up on «मुँह»). */
 const CMP_SIGN = { ">": [[24, 20], [80, 50], [24, 80]], "<": [[76, 20], [20, 50], [76, 80]] };
+/* the open side («मुँह»): a thin dotted V INSIDE the opening, parallel to the arms and 15 units in from them - it never reaches
+   past the arms (user 2026-12-05: the old one stuck out of the side like a beak) */
+const CMP_MOUTH = { ">": "26,38.1 48.3,50 26,61.9", "<": "74,38.1 51.7,50 74,61.9" };
 function cmpSym(sym, cls){
   const s = sym === ">" ? ">" : "<", pts = CMP_SIGN[s].map(p => p.join(",")).join(" ");
   return `<svg class="cmp-sym ${cls || ""}" viewBox="0 0 100 100" data-s="${s}" aria-label="${s === ">" ? "से बड़ा" : "से छोटा"}">
-    <polyline class="cmp-mouth" points="${s === ">" ? "-4,23 46,50 -4,77" : "104,23 54,50 104,77"}"/>
+    <polyline class="cmp-mouth" points="${CMP_MOUTH[s]}"/>
     <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
 }
 function cmpCroc(sym){ return cmpSym(sym, "croc"); }
@@ -363,7 +369,7 @@ function cmpTraceSVG(sym){
       <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B6BFF"/><stop offset="1" stop-color="#5B3CC4"/></linearGradient>
       <mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path class="tr-ink" d=""/></mask>
     </defs>
-    <polyline class="cmp-mouth" points="${sym === ">" ? "12,28 48,50 12,72" : "88,28 52,50 88,72"}"/>   <!-- kept inside the gap: never over a card -->
+    <polyline class="cmp-mouth" points="${CMP_MOUTH[sym]}"/>
     <path class="tr-bed" d="${o}"/>
     <g clip-path="url(#${id}c)"><polyline class="tr-demo" points="${pts}" pathLength="100"/></g>
     <path class="tr-paint" d="${o}" fill="url(#${id}g)" mask="url(#${id}m)"/>
@@ -452,6 +458,33 @@ function cmpTracer(T, slot, sym, on){
 }
 /* the tracing step: «आइए, अब … चिह्न लगाते हैं।» (the dotted sign appears on «चिह्न») -> the hand shows it -> the child
    traces -> «शाबाश! चिह्न का मुँह …» -> 0.5 s -> «इसे हम पढ़ेंगे, …» (34, 26, the sign, each lit as it is read) -> Next */
+/* user 2026-12-05 (their pick of three mock-ups, «V1 split row»): once the sign is traced the focus is on the two numbers -
+   each place-value table slides out to its own edge of the screen (small, 60 %), the numbers grow and stand on either
+   side of the sign in the middle: [table] 34 > 26 [table]. The new layout is set at once and every piece (both numbers,
+   both tables, the sign) glides from where it was to where it is now (FLIP, 0.6 s): only translate and scale animate. */
+const CMP_FOCUS = { k: .6, frame: 38, sign: 160, gap: 14 };   /* frame: the table's own padding + border (2 x 16 + 2 x 3) */
+function cmpFocusNumbers(scene){
+  const cards = cmpAll(scene, ".cmp-pvc"), svg = scene.querySelector(".cmp-trace");
+  if(cards.length !== 2 || scene.classList.contains("cmp-focus")) return;
+  const F = CMP_FOCUS, sc = cmpScale();
+  const tabs = cards.map(c => c.querySelector(".cmp-pvc-tab")), bodies = cards.map(c => c.querySelector(".cmp-pvc-body"));
+  const els = [...tabs, ...bodies, svg].filter(Boolean), finalScale = e => bodies.includes(e) ? F.k : 1;
+  const before = els.map(e => e.getBoundingClientRect());
+  const bw = bodies[0].offsetWidth, bh = bodies[0].offsetHeight;
+  const cw = Math.floor((scene.clientWidth - parseFloat(getComputedStyle(scene).paddingLeft) - parseFloat(getComputedStyle(scene).paddingRight)
+                         - F.sign - 2 * F.gap) / 2);
+  cards.forEach(c =>{ c.style.setProperty("--bw", bw + "px"); c.style.setProperty("--bh", bh + "px"); c.style.setProperty("--cw", cw + "px"); });
+  scene.classList.add("cmp-focus");
+  const after = els.map(e => e.getBoundingClientRect());
+  els.forEach((e, i)=>{
+    const b = before[i], a = after[i], k = finalScale(e);
+    const dx = (b.left - a.left) / sc, dy = (b.top - a.top) / sc, s0 = (b.width / a.width) * k;
+    const keep = e.style.transformOrigin; e.style.transformOrigin = "0 0";
+    const anim = e.animate([{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, scale: String(s0) }, { translate: "0px 0px", scale: String(k) }],
+                           { duration: cmpMs(600), easing: "cubic-bezier(.5,0,.2,1)" });
+    anim.onfinish = anim.oncancel = ()=>{ if(!bodies.includes(e)) e.style.transformOrigin = keep; };
+  });
+}
 function cmpTracePhase(T, slide, root, sym){
   const A = slide.audio, slot = root.querySelector(".cmp-pvslot");
   const [cl, cr] = cmpAll(root, ".cmp-pvc"), big = +cl.dataset.n > +cr.dataset.n ? cl : cr;
@@ -464,6 +497,7 @@ function cmpTracePhase(T, slide, root, sym){
     done(firstTry){
       first = firstTry; stage = "praise"; cmpIdleStop(); holdTurn(true);
       sfxCorrect(); setSwMood("happy"); cmpFlash(tr.svg); cmpSignal(slide, firstTry);
+      T.after(cmpMs(250), ()=> cmpFocusNumbers(root));
       T.after(cmpMs(800), ()=> cmpSay(T, A.trace_correct, ()=> T.after(cmpMs(500), ()=>{
         tr.svg.classList.remove("cmp-open-on");
         cmpSay(T, A.read, ()=>{ stage = "end"; setSwMood("point"); cmpSolved(T, first); }, readCues);
@@ -1026,10 +1060,27 @@ mountSlide = function(idx){
 (function cmpLanding(){
   const h = CARD.landing_hero, el = document.getElementById("sgHero");
   if(!h || h.kind !== "cmp_story" || !el) return;
-  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lnum">${n}</div>${cmpTray(n)}</div>`;
+  /* user 2026-12-05 (their picks: background «Sky & clouds», picture «mini place-value cards», title «Sunny drop»): each
+     number is a small place-value card - the number on a tab across its top edge, its rods in «दहाई», its cubes in «इकाई» */
+  const blk = (n, h)=>{ const w = Math.round(h * 147 / 987), r = "assets/pv_rod11." + IMG_EXT, c = "assets/pv_cube10." + IMG_EXT;
+    return `<span class="cmp-lbk"><span class="r">${`<img src="${r}" alt="" draggable="false" style="height:${h}px;width:${w}px">`.repeat(Math.floor(n / 10))}</span>` +
+           `<span class="c">${`<img src="${c}" alt="" draggable="false" style="width:${w}px;height:${w}px">`.repeat(n % 10)}</span></span>`; };
+  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lpv"><div class="cmp-lpv-tab"><span class="cmp-lnum">${n}</span></div>` +
+    `<div class="cmp-lpv-col t">दहाई${blk(n - n % 10, 62)}</div><div class="cmp-lpv-col o">इकाई${blk(n % 10, 62)}</div></div></div>`;
+  /* the title drops in word by word (whole words: the Devanagari letters join, so they are never split) */
+  const ttl = document.getElementById("sgTitle");
+  /* the shell (re)writes the title's text after this runs, so the words are wrapped again whenever that happens */
+  const wrapTitle = ()=>{
+    if(!ttl || ttl.querySelector(".cmp-tw") || !ttl.textContent.trim()) return;
+    const words = ttl.textContent.trim().split(/\s+/);
+    ttl.innerHTML = words.map((w, i)=> `<span class="cmp-tw" style="--i:${i}">${w}</span>`).join(" ");
+  };
+  wrapTitle();
+  if(ttl) new MutationObserver(wrapTitle).observe(ttl, { childList: true, characterData: true, subtree: true });
   el.innerHTML = `<div class="cmp-land cmp-land2">${grp(h.left.n)}<div class="cmp-lsym">${cmpSym(h.symbol || "<")}</div>${grp(h.right.n)}</div>`;
   const slot = el.querySelector(".cmp-lsym"), sym = slot.querySelector(".cmp-sym");
-  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
+  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); wrapTitle(); if(ttl) ttl.classList.add("cmp-tgo");
+    try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
   if(document.body.classList.contains("loaded")) go();
   else new MutationObserver((m, o)=>{ if(document.body.classList.contains("loaded")){ o.disconnect(); go(); } })
          .observe(document.body, { attributes: true, attributeFilter: ["class"] });

@@ -1,5 +1,143 @@
 # CHANGES — MTG2A01_L01_S01 «बड़ी, छोटी या बराबर»
 
+## Title screen: space background, mini place-value cards, «Sunny drop» title (2026-12-05)
+
+**Ask (user):** better title-screen designs. The user picked from the mock-ups:
+- background **«Sky & clouds»**;
+- picture **«mini place-value cards»**;
+- title style **«Sunny drop»**, with animation and a new colour.
+
+- **Background (then changed to «space theme», user's reference):**
+  - A deep indigo sky with stars and sparkles, a purple planet, a ringed planet, the moon's surface along the bottom,
+    and a rocket on the right.
+  - Drawn as small inline SVGs in the CSS, nothing borrowed from the race's folder.
+  - The violet `<` gets a soft white glow so it stays clear on the dark sky.
+  - It replaces the brief «Sky & clouds».
+- **Picture:** 25 and 32 each on a small place-value card.
+  - The number sits on a tab across the top edge.
+  - The rods are in «दहाई» and the cubes in «इकाई», using the lesson's own block art.
+  - The cards pop in as the screen appears.
+  - The `<` between them still appears on «सही चिह्न लगाना» in the greeting.
+- **Title:** yellow-to-orange words with a white outline and a navy shadow. They drop in one by one with a bounce.
+  - Whole words move («बड़ी,» «छोटी» «या» «बराबर»), never single letters, because the Devanagari letters join.
+  - The drop starts when the loader clears.
+  - The shell rewrites the title's text after start-up, so the words are re-wrapped whenever that happens.
+  - The plain title is hidden only while the animated words exist, so the title can never vanish.
+  - Reduced-motion users get the title without the drop.
+- **Checked:** nothing overlaps (4 px between the title and the tabs, 32 px between the cards and Play).
+- QA: two title-screen checks updated (the cards with their blocks; the title dropping word by word).
+
+## P04: white page, outlined boxes with a floating label (2026-12-05)
+
+**Ask (user):** the background behind P04 should be plain white.
+
+- P04's page is plain white (it was a soft purple-blue-green gradient). The prompt band, the boxes and the cards are
+  unchanged.
+- **The boxes (user's reference «Outline + floating label»):**
+  - A solid coloured outline (purple `#8A5CDB` / green `#45AE5C`) around a very light tint.
+  - The label is a solid pill with white text, centred on the top border.
+  - Dragging, the help steps and the hand demo are unchanged.
+  - Checked by dragging 49 and 72 in: no overlaps, and a 39 px gap between the labels and the prompt band.
+- QA: **109 pass / 0 fail**.
+
+## Signs: «Bold & rounded»; the open side no longer sticks out (2026-12-05)
+
+**Ask (user):** the sign looks odd, and the bit sticking out of its side like a beak doesn't look good either; show
+ten simple, kid-friendly designs. The user chose **«1 · Bold & rounded»**.
+
+- **Every `<` / `>` in the lesson** is a bold violet (`#6A45D8`) stroke, 16 units in the sign's 100-unit box, with
+  round ends and a round corner. It applies to:
+  - the title screen;
+  - the traced sign in T02 / T04 once it is done (the painted channel fades into the crisp sign);
+  - the G04–G06 sign cards and the sign that lands in the box;
+  - the sign in P01 / P02;
+  - the P03 cards.
+- **The race's buttons keep their own style**, because `6_GAME_SPACE_RACE` is the game developer's folder.
+- **The open side («मुँह»):** the thin dotted V the user asked for in round 3.11 stays, but it now sits fully inside the
+  opening, parallel to the arms and 15 units in from them. Before, it ran past the arms and stuck out like a beak.
+  No glow (round 3.11).
+- QA: **109 pass / 0 fail**. Each place was checked in screenshots; the game was checked unchanged.
+
+## G02 / G03 number cards: a place-value chart (2026-12-05)
+
+**Ask (user):** a new layout for the number cards. The user chose **V2 «place-value chart»** from the mock-ups
+(V1 number tile, V2 chart, V3 underlined number, then five chart variants C1–C5).
+
+- **The number card** (before it opens) is a small place-value chart, 306 × 256 px, centred in the card.
+  - Solid green «दहाई» and orange «इकाई» header bands with white text.
+  - The digits at 150 px, in green and orange, in the soft green / orange cells.
+  - One white line between the columns.
+- **On a wrong answer** the card opens into its block table exactly as before: the number goes up to its box on the
+  card's edge and the rods and cubes pop in.
+- QA: **109 pass / 0 fail**. G02 and G03 were also checked before and after opening.
+
+## After tracing: the «split row» focus (2026-12-05)
+
+**Ask (user):**
+- When the sign is made, the numbers come to the centre and each table moves out to its own side; numbers bigger,
+  tables smaller.
+- The user picked **V1 «split row»** from three mock-ups (V1 split row, V2 numbers on top, V3 sideways cards).
+
+- **T02 / T04, right after a complete trace:** the screen becomes **[table] 34 > 26 [table]** / **[table] 34 < 38 [table]**.
+  - Each card drops its white frame and lies in a row.
+  - Its table, framed on its own at 60 %, goes to the outer edge.
+  - Its number, now 108 px, stands beside the sign (160 px) in the middle.
+- **The motion:** the new layout is set at once and every piece glides into it from where it was, in 0.6 s: both
+  numbers, both tables and the sign. Only translate and scale animate.
+  - This replaces the earlier «shrink in place» focus.
+- **Checked:**
+  - nothing overlaps (Swiftie included) and everything stays inside the frame;
+  - spacing is symmetric (35 / 17 / 17 / 35 px);
+  - the praise and the reading light the numbers and the sign as before, and Next appears after the reading.
+- QA: **109 pass / 0 fail**.
+
+## Tutorial cards: equal दहाई / इकाई panels; T01 cards no longer blink (2026-12-05)
+
+**Ask (user):**
+- the green दहाई panel and the light-orange इकाई panel should be the same size;
+- fix the glitchy box effect in T01 around «किसके पास ज़्यादा ब्लॉक्स हैं».
+
+- **G01–G03 too (user, same ask with the G01 screen):**
+  - Equal दहाई / इकाई panels, 175 × 298 px each.
+  - Rods are 22 px with 4 px gaps, so G03's six rods (64, 61) fit inside the half-width panel.
+  - Opening a number card (G02 / G03) no longer widens दहाई.
+- **Equal panels (T01–T04):**
+  - Both panels are now the same width; the heights already matched. Each is 143 × 232 px.
+  - Not changed in T01's tray, where the blocks are still packed together before they sort.
+  - G01–G03 keep the wider दहाई panel, because G03 shows 6 rods.
+- **The blink, and its cause:**
+  - The highlight on a whole card (Aaru's on «किसके», Pari's on «ज़्यादा») replaced the card's fade-in animation.
+  - When the highlight ended, the browser re-ran the fade from invisible, so the card blinked out and back.
+  - Measured: opacity dropped to 0 at 6.96 s (Aaru) and 7.87 s (Pari).
+- **The fix:** `cmpFlash` now drops a finished `.cmp-in` before flashing. Through all of T01 neither card's opacity
+  now drops below 1 after its fade-in.
+- QA: **109 pass / 0 fail**. Tracing and the focus states were also re-checked.
+
+## Tutorial cards: number on the card's edge, equal spacing; focus on the numbers after tracing (2026-12-04 / 05)
+
+**Ask (user):**
+- the same space on every side of the place-value card;
+- once the sign is made, the focus is only on the two numbers: the blocks get smaller, and the sign sits between
+  the numbers, which grow.
+- Then (2026-12-05), with their reference card «42 | 35»: the number box sits on the card's top edge, not inside.
+
+Scope: **tutorial cards only** (the user's choice).
+
+- **T01–T04 cards:**
+  - The number box sits on the card's top edge like a tab: mostly inside, 14 px above the border.
+  - 16 px everywhere: card edge to both panels, number box to panels, and between the panels.
+  - T01's faces sit in the number box's spot until the VO reaches the number.
+  - G01–G03 cards are unchanged.
+- **T02 / T04, right after a complete trace:**
+  - The tables shrink to 62 % and the numbers grow from 60 to 112 px.
+  - The cards narrow, and the traced sign moves up onto the numbers' row: **34 > 26**, **34 < 38**.
+  - Everything glides together in 0.6 s, using scale, width, font-size and translate transitions.
+  - The praise and the reading, with their highlights, then play on the big numbers.
+- **Note:** commit `6169731` holds a built `index.html` with the focus effect, but its `cmp_modules.js` /
+  `cmp_styles.css` predate it; they were overwritten with an older copy at the moment of that commit. This entry
+  restores the change in the sources.
+- QA: **109 pass / 0 fail**. T01, T03, and the T02 / T04 focus states were also checked in screenshots.
+
 ## Tracing sign: a kids' worksheet outline, coloured in by the finger (2026-12-04)
 
 **Ask (user):** make the sign the child traces (T02 `>`, T04 `<`) look like a hollow outline for kids, and have the

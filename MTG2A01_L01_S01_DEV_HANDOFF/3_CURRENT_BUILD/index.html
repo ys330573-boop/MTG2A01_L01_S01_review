@@ -3155,21 +3155,106 @@ html,body{overflow:clip;}
 .cmp-trace.done .tr-ink{opacity:1;}          /* the ink is the paint's mask now: it stays */
 .cmp-trace.done .tr-start{animation:none;opacity:0;}     /* its pulse animation would otherwise keep it showing */
 
-/* user 2026-12-04 (tutorial cards only, T01-T04): the number sits INSIDE its card, and the space around everything is
-   equal - 16 px from the card's edge to the number and to both panels, between the number and the panels, and between
-   the panels. T01's face takes the number's place inside the card until the VO reaches the number. */
-.cmp-pvscene{padding-top:0;}
-.cmp-pvscene .cmp-pvc{padding:16px;transition:background-color .5s,border-color .5s,box-shadow .5s,opacity .45s,width .6s cubic-bezier(.5,0,.2,1);}
-.cmp-pvscene .cmp-pvc-tab{position:relative;left:auto;top:auto;translate:none;align-self:center;flex:none;margin-bottom:16px;
-  transition:opacity .45s,scale .5s cubic-bezier(.34,1.5,.6,1),font-size .6s cubic-bezier(.5,0,.2,1),height .6s cubic-bezier(.5,0,.2,1),
-  min-width .6s cubic-bezier(.5,0,.2,1),padding .6s cubic-bezier(.5,0,.2,1),border-radius .6s;}
-.cmp-pvscene .cmp-pvc-body{gap:16px;transform-origin:50% 0;transition:scale .6s cubic-bezier(.5,0,.2,1),margin .6s cubic-bezier(.5,0,.2,1);}
-.cmp-pvscene .cmp-pvc-face{top:57px;}                       /* centred where the number will be: 16 px + half the 82 px box */
-/* focus on the numbers once the sign is traced (T02, T04 - cmpFocusNumbers) */
-.cmp-pvscene .cmp-pvslot{transition:translate .6s cubic-bezier(.5,0,.2,1);}
-.cmp-pvscene.cmp-focus .cmp-pvc{width:var(--fw);}
-.cmp-pvscene.cmp-focus .cmp-pvc-tab{font-size:112px;height:148px;min-width:220px;padding:0 30px;border-radius:32px;}
-.cmp-pvscene.cmp-focus .cmp-pvc-body{flex:none;align-self:center;width:var(--bw);height:var(--bh);scale:.62;margin-bottom:calc(var(--bh) * -.38);}
+/* user 2026-12-04 / 05 (tutorial cards only, T01-T04; their reference card «42 | 35»): the number box sits on the card's top
+   edge like a tab - mostly inside, 14 px above the border - and the space is equal everywhere: 16 px from the card's
+   edge to both panels, between the number box and the panels, and between the panels. T01's face takes the number
+   box's spot until the VO reaches the number. */
+.cmp-pvscene{padding-top:14px;}
+.cmp-pvscene .cmp-pvc{padding:16px;}
+.cmp-pvscene .cmp-pvc-tab{position:relative;left:auto;top:auto;translate:none;align-self:center;flex:none;margin:-33px 0 16px;
+  transition:opacity .45s,scale .5s cubic-bezier(.34,1.5,.6,1);}
+.cmp-pvscene .cmp-pvc-body{gap:16px;}
+.cmp-pvscene .cmp-pvc-face{top:24px;}                       /* the number box's centre: 16 - 33 + 82 / 2 */
+/* focus on the numbers once the sign is traced (T02, T04 - cmpFocusNumbers; user 2026-12-05 «V1 split row»):
+   [table] 34 > 26 [table] - each card drops its frame and lies in a row, its table (now framed itself, at 60 %) at the
+   outer edge and its number (big) beside the sign. The final layout applies at once; the JS glides every piece into it. */
+.cmp-pvscene.cmp-focus .cmp-pvc{flex-direction:row;align-items:center;justify-content:space-between;width:var(--cw);padding:0;
+  background:transparent;border-color:transparent;box-shadow:none;transition:none;}
+.cmp-pvscene.cmp-focus .cmp-pvside.l .cmp-pvc-tab{order:2;}
+.cmp-pvscene.cmp-focus .cmp-pvc-tab{margin:0;font-size:108px;height:140px;min-width:176px;padding:0 28px;border-radius:32px;}
+.cmp-pvscene.cmp-focus .cmp-pvc-body{flex:none;align-self:center;width:calc(var(--bw) + 38px);height:calc(var(--bh) + 38px);padding:16px;
+  background:#fff;border:3px solid #C6D6EE;border-radius:30px;box-shadow:0 7px 0 #DCE5F2,0 16px 28px rgba(12,46,92,.10);
+  scale:.6;transform-origin:0 0;margin:0 calc((var(--bw) + 38px) * -.4) calc((var(--bh) + 38px) * -.4) 0;}
+.cmp-pvscene.cmp-focus .cmp-pvslot{width:160px;height:160px;margin:0 14px;}
+.cmp-pvscene.cmp-focus .cmp-trace{width:160px;height:160px;}
+
+/* user 2026-12-05: in the tutorial cards the दहाई and इकाई panels are the same size (equal widths; the heights already
+   match). Not in T01's tray, where the columns are packed together; G01-G03 keep the wider दहाई panel (up to 6 rods). */
+.cmp-pvscene .cmp-pvc:not(.m-tray) .cmp-pvc-col.tens,.cmp-pvscene .cmp-pvc:not(.m-tray) .cmp-pvc-col.ones{flex:1 1 0;}
+
+/* user 2026-12-05: the G01-G03 answer cards also get equal दहाई / इकाई panels (175 px each, same height). Six rods (G03's 64)
+   still fit: rods 22 px with 4 px gaps = 152 px inside the panel's 155 px. The opening of a number card no longer widens दहाई. */
+.cmp-tcard.cmp-pvc .cmp-pvc-col.tens,.cmp-tcard.cmp-pvc .cmp-pvc-col.ones{flex:1 1 0;}
+.cmp-tcard.cmp-pvc .cmp-rod{width:22px;}
+.cmp-tcard.cmp-pvc .cmp-pvc-in{gap:4px;}
+
+/* user 2026-12-05 (their pick «V2 place-value chart»): G02 / G03 number cards are a small place-value chart - solid green
+   «दहाई» and orange «इकाई» header bands (white text), the digits big below in the soft green / orange cells, one white line
+   between the columns. On a wrong answer the card opens into its block table exactly as before (cmpPvOpen). */
+.cmp-tcard.cmp-pvc.m-digits{padding:16px;justify-content:center;align-items:center;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-body{flex:none;width:306px;gap:0;border:3px solid #C6D6EE;border-radius:24px;overflow:hidden;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-col.tens,.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-col.ones{flex:0 0 150px;height:250px;padding:0;border-radius:0;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-col.ones{border-left:3px solid #fff;}
+.cmp-tcard.cmp-pvc .cmp-pvc-head{transition:opacity .4s,background-color .4s,color .4s;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-head{align-self:stretch;text-align:center;padding:10px 0;line-height:1.3;font-size:28px;color:#fff;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-col.tens .cmp-pvc-head{background:#58A92B;color:#fff;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-col.ones .cmp-pvc-head{background:#EE8A1C;color:#fff;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-in{display:none;}
+.cmp-tcard.cmp-pvc.m-digits .cmp-pvc-big{top:56px;bottom:0;padding:0 0 6px;justify-content:center !important;font-size:150px;}
+
+/* user 2026-12-05 (their pick of ten mock-ups, «1 · Bold & rounded»): every < / > in the lesson is a bold violet stroke with
+   round ends and a round corner - the title screen, the traced sign (T02 / T04, once done), the G04-G06 sign cards and the
+   sign that lands in the box, P01 / P02's sign, P03's cards. The race's buttons keep their own style (6_GAME_SPACE_RACE). */
+body:not(.cmp-game) .cmp-sym .cmp-stroke{stroke:#6A45D8;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;}
+/* the traced sign: when it is done, the child's painted channel gives way to the same crisp bold sign */
+.cmp-trace .tr-done{display:block;opacity:0;animation:none;stroke-dasharray:none;transition:opacity .35s ease;}
+.cmp-trace.done .tr-done{opacity:1;}
+.cmp-trace.done .tr-paint{opacity:0;transition:opacity .35s ease;}
+
+/* user 2026-12-05: P04's page behind the boxes is plain white (it was a soft purple-blue-green gradient) */
+.stage.cmp-sortpage{background:#FFFFFF;}
+
+/* user 2026-12-05 (their reference «Outline + floating label»): P04's boxes are a solid coloured outline around a very light
+   tint, the label a solid pill (white text) sitting centred ON the top border. Drag / highlight / hand behaviour unchanged. */
+.cmp-bin{position:relative;overflow:visible;border:4px solid;border-radius:28px;padding:40px 16px 16px;
+  box-shadow:0 6px 0 rgba(40,30,90,.05),0 12px 24px rgba(12,46,92,.07);}
+.cmp-bin.small{background:#F8F5FE;border-color:#8A5CDB;color:#5B32A8;}
+.cmp-bin.big{background:#F2FAF4;border-color:#45AE5C;color:#1F7A37;}
+.cmp-bin-lbl{position:absolute;left:50%;top:0;translate:-50% -50%;white-space:nowrap;font-size:32px;font-weight:800;line-height:1.2;
+  color:#fff;padding:6px 30px;border-radius:18px;}
+.cmp-bin.small .cmp-bin-lbl{background:#8A5CDB;box-shadow:0 4px 0 #6B41C2;}
+.cmp-bin.big .cmp-bin-lbl{background:#45AE5C;box-shadow:0 4px 0 #2F8F46;}
+
+/* ==== user 2026-12-05: the title screen - their three picks ====
+   background «space theme» (2026-12-05, replacing «Sky & clouds»), picture «mini place-value cards»
+   (25 and 32 each on a small card: number tab on the top edge, rods in «दहाई», cubes in «इकाई»; the < still appears on
+   «सही चिह्न लगाना»), title «Sunny drop» (yellow-to-orange words, white outline, navy shadow, dropping in one by one) */
+.sg-card::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='160' viewBox='0 0 90 160'%3E %3Cpath d='M45 160 C 34 140 38 124 45 112 C 52 124 56 140 45 160 Z' fill='%23FFB43B'/%3E%3Cpath d='M45 150 C 40 138 42 128 45 120 C 48 128 50 138 45 150 Z' fill='%23FFF0A8'/%3E %3Cpath d='M24 92 L10 118 L28 112 Z' fill='%23E5484D'/%3E%3Cpath d='M66 92 L80 118 L62 112 Z' fill='%23E5484D'/%3E %3Cpath d='M45 4 C 70 26 70 80 62 112 L28 112 C 20 80 20 26 45 4 Z' fill='%23F7F8FC' stroke='%23C9CEE6' stroke-width='2'/%3E %3Cpath d='M45 4 C 56 14 62 26 64 36 L26 36 C 28 26 34 14 45 4 Z' fill='%23E5484D'/%3E %3Ccircle cx='45' cy='62' r='12' fill='%233D8BFF' stroke='%23C9CEE6' stroke-width='4'/%3E%3Ccircle cx='41' cy='58' r='4' fill='%23fff' opacity='.7'/%3E %3Crect x='30' y='104' width='30' height='8' rx='3' fill='%23C9CEE6'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='110' viewBox='0 0 160 110'%3E %3Cdefs%3E%3CradialGradient id='p' cx='38%25' cy='34%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23FFC1A1'/%3E%3Cstop offset='.6' stop-color='%23E9708C'/%3E%3Cstop offset='1' stop-color='%239B4AA8'/%3E%3C/radialGradient%3E%3C/defs%3E %3Cpath d='M14 66 C 30 92 130 92 146 50' fill='none' stroke='%23F6D27A' stroke-width='7' stroke-linecap='round' opacity='.95'/%3E %3Ccircle cx='80' cy='55' r='38' fill='url%28%23p%29'/%3E%3Cpath d='M50 40 C 70 46 96 44 114 38' stroke='%23fff' stroke-opacity='.35' stroke-width='5' fill='none' stroke-linecap='round'/%3E %3Cpath d='M14 66 C 20 40 140 26 146 50' fill='none' stroke='%23F6D27A' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E %3Cdefs%3E%3CradialGradient id='q' cx='35%25' cy='32%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23C6B3FF'/%3E%3Cstop offset='1' stop-color='%236B4FD8'/%3E%3C/radialGradient%3E%3C/defs%3E %3Ccircle cx='40' cy='40' r='34' fill='url%28%23q%29'/%3E%3Cg fill='%235A3FC2' opacity='.55'%3E%3Ccircle cx='30' cy='48' r='6'/%3E%3Ccircle cx='52' cy='30' r='4'/%3E%3Ccircle cx='50' cy='54' r='3'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='170' viewBox='0 0 1200 170' preserveAspectRatio='none'%3E %3Cdefs%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23C9C6F2'/%3E%3Cstop offset='1' stop-color='%239C98DA'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cpath d='M0 70 C 180 30 360 60 520 46 C 700 30 860 66 1020 44 C 1100 34 1160 40 1200 46 L1200 170 L0 170 Z' fill='url%28%23m%29'/%3E %3Cg fill='%238C88CF' opacity='.7'%3E%3Cellipse cx='150' cy='110' rx='46' ry='12'/%3E%3Cellipse cx='420' cy='130' rx='30' ry='8'/%3E%3Cellipse cx='700' cy='104' rx='54' ry='13'/%3E %3Cellipse cx='930' cy='132' rx='36' ry='9'/%3E%3Cellipse cx='1110' cy='100' rx='28' ry='7'/%3E%3Cellipse cx='560' cy='150' rx='22' ry='6'/%3E%3C/g%3E %3Cg fill='%23DAD8F8' opacity='.8'%3E%3Cellipse cx='146' cy='106' rx='40' ry='6'/%3E%3Cellipse cx='696' cy='99' rx='46' ry='6'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='180' viewBox='0 0 240 180'%3E %3Cg fill='%23fff'%3E%3Ccircle cx='14' cy='20' r='1.4'/%3E%3Ccircle cx='70' cy='60' r='1'/%3E%3Ccircle cx='120' cy='16' r='1.6'/%3E%3Ccircle cx='180' cy='44' r='1.1'/%3E %3Ccircle cx='222' cy='96' r='1.4'/%3E%3Ccircle cx='40' cy='120' r='1.2'/%3E%3Ccircle cx='150' cy='130' r='1'/%3E%3Ccircle cx='96' cy='168' r='1.3'/%3E%3Ccircle cx='206' cy='160' r='1'/%3E%3C/g%3E %3Cg fill='%23FFE38A'%3E%3Cpath d='M60 96 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2z'/%3E%3Cpath d='M196 12 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(ellipse 60% 50% at 70% 30%,rgba(130,110,255,.35),rgba(130,110,255,0) 70%),linear-gradient(180deg,#221C68 0%,#36338F 52%,#6E74CF 82%,#8F95DD 100%) !important;
+  background-size:86px 152px,150px 103px,72px 72px,100% 30%,240px 180px,auto,auto !important;
+  background-position:89% 86%,86% 12%,21% 16%,0 100%,0 0,0 0,0 0 !important;
+  background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat,no-repeat,no-repeat !important;}
+/* (user 2026-12-05 «space theme»: deep indigo sky, stars, a ringed and a purple planet, the moon's surface, a rocket on the right -
+   all inline SVG, nothing borrowed from the race's folder) the violet < gets a soft white glow so it stays clear on the dark sky */
+.cmp-lsym .cmp-sym{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px rgba(200,190,255,.85));}
+#sgHero .cmp-land2{align-items:center;gap:18px;}
+.cmp-lpv{position:relative;display:flex;gap:8px;background:#fff;border:3px solid #C6D6EE;border-radius:20px;padding:30px 10px 10px;box-shadow:0 5px 0 #DCE5F2;}
+.cmp-lpv-tab{position:absolute;left:50%;top:0;translate:-50% -50%;display:flex;align-items:center;height:50px;padding:0 16px;border-radius:14px;
+  background:#DDEBFF;border:3px solid #A9C6EE;}
+.cmp-lpv-tab .cmp-lnum{font-size:36px;}
+.cmp-lpv-col{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:12px;font-family:var(--font-hi);font-size:14px;font-weight:800;}
+.cmp-lpv-col.t{background:#EBF6E1;color:#2F7D17;} .cmp-lpv-col.o{background:#FFF1DA;color:#B5600B;}
+.cmp-lbk{display:inline-flex;align-items:flex-end;gap:4px;min-height:62px;}
+.cmp-lbk .r{display:inline-flex;gap:4px;} .cmp-lbk .c{display:inline-flex;flex-direction:column-reverse;gap:2px;}
+#sgHero .cmp-lbk img{max-width:none;max-height:none;display:block;}
+.cmp-lsym{width:74px;height:74px;margin:0 4px;}
+.cmp-lsym .cmp-sym{width:74px;height:74px;}
+#sgTitle:has(.cmp-tw){color:transparent !important;-webkit-text-stroke:0 !important;text-shadow:none !important;}   /* only once the words are wrapped: the plain title never vanishes */
+#sgTitle .cmp-tw{display:inline-block;background:linear-gradient(#FFD23F,#FF7A1A 75%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 5px 0 #0E2A6B);opacity:0;}
+#sgTitle.cmp-tgo .cmp-tw{animation:cmpTitleDrop .7s cubic-bezier(.34,1.6,.6,1) both;animation-delay:calc(var(--i) * .14s);}
+@keyframes cmpTitleDrop{from{transform:translateY(-120px);opacity:0;}60%{opacity:1;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion:reduce){ #sgTitle .cmp-tw{opacity:1;animation:none !important;} }
 
 /* ==== GAME STYLES (generated from 6_GAME_SPACE_RACE/game.css - do not hand-edit) ==== */
 /* 6_GAME_SPACE_RACE/game.css - the Space Race's styles (every selector .sr-* / cmp-game).
@@ -12330,6 +12415,9 @@ function cmpPulse(els){ (Array.isArray(els) ? els : [els]).forEach(e => cmpRe(e,
 function cmpFlash(els){
   (Array.isArray(els) ? els : [els]).forEach(e =>{
     if(!e) return;
+    /* (user 2026-12-05) an element that came in with .cmp-in (a fade) drops it first: .cmp-flash replaces its animation, and
+       when the flash ended the browser re-ran the fade from 0 - the T01 cards blinked out after «किसके» / «ज़्यादा» */
+    e.classList.remove("cmp-in");
     clearTimeout(e._cmpFl); e.classList.remove("cmp-flash"); void e.getBoundingClientRect(); e.classList.add("cmp-flash");
     e._cmpFl = setTimeout(()=> e.classList.remove("cmp-flash"), 1050);
   });
@@ -12434,10 +12522,13 @@ function cmpImg(id, cls){ return `<img class="${cls}" src="assets/${id}.${IMG_EX
    meeting in a sharp point, an even medium stroke, in the lesson's violet (not green - SME on T02). .cmp-mouth is the
    thin dotted V inside the open side (lights up on «मुँह»). */
 const CMP_SIGN = { ">": [[24, 20], [80, 50], [24, 80]], "<": [[76, 20], [20, 50], [76, 80]] };
+/* the open side («मुँह»): a thin dotted V INSIDE the opening, parallel to the arms and 15 units in from them - it never reaches
+   past the arms (user 2026-12-05: the old one stuck out of the side like a beak) */
+const CMP_MOUTH = { ">": "26,38.1 48.3,50 26,61.9", "<": "74,38.1 51.7,50 74,61.9" };
 function cmpSym(sym, cls){
   const s = sym === ">" ? ">" : "<", pts = CMP_SIGN[s].map(p => p.join(",")).join(" ");
   return `<svg class="cmp-sym ${cls || ""}" viewBox="0 0 100 100" data-s="${s}" aria-label="${s === ">" ? "से बड़ा" : "से छोटा"}">
-    <polyline class="cmp-mouth" points="${s === ">" ? "-4,23 46,50 -4,77" : "104,23 54,50 104,77"}"/>
+    <polyline class="cmp-mouth" points="${CMP_MOUTH[s]}"/>
     <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
 }
 function cmpCroc(sym){ return cmpSym(sym, "croc"); }
@@ -12542,7 +12633,7 @@ function cmpTraceSVG(sym){
       <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B6BFF"/><stop offset="1" stop-color="#5B3CC4"/></linearGradient>
       <mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path class="tr-ink" d=""/></mask>
     </defs>
-    <polyline class="cmp-mouth" points="${sym === ">" ? "12,28 48,50 12,72" : "88,28 52,50 88,72"}"/>   <!-- kept inside the gap: never over a card -->
+    <polyline class="cmp-mouth" points="${CMP_MOUTH[sym]}"/>
     <path class="tr-bed" d="${o}"/>
     <g clip-path="url(#${id}c)"><polyline class="tr-demo" points="${pts}" pathLength="100"/></g>
     <path class="tr-paint" d="${o}" fill="url(#${id}g)" mask="url(#${id}m)"/>
@@ -12631,20 +12722,32 @@ function cmpTracer(T, slot, sym, on){
 }
 /* the tracing step: «आइए, अब … चिह्न लगाते हैं।» (the dotted sign appears on «चिह्न») -> the hand shows it -> the child
    traces -> «शाबाश! चिह्न का मुँह …» -> 0.5 s -> «इसे हम पढ़ेंगे, …» (34, 26, the sign, each lit as it is read) -> Next */
-/* user 2026-12-04: once the sign is traced the focus is on the two numbers - the place-value tables shrink (to 62 %),
-   the numbers grow and the sign moves up between them («34 > 26»). Only animatable properties are used (scale, width,
-   font-size, translate), so everything glides together in 0.6 s. */
-const CMP_FOCUS = { k: .62, tabH: 148, tabW: 220, pad: 16, border: 3 };
+/* user 2026-12-05 (their pick of three mock-ups, «V1 split row»): once the sign is traced the focus is on the two numbers -
+   each place-value table slides out to its own edge of the screen (small, 60 %), the numbers grow and stand on either
+   side of the sign in the middle: [table] 34 > 26 [table]. The new layout is set at once and every piece (both numbers,
+   both tables, the sign) glides from where it was to where it is now (FLIP, 0.6 s): only translate and scale animate. */
+const CMP_FOCUS = { k: .6, frame: 38, sign: 160, gap: 14 };   /* frame: the table's own padding + border (2 x 16 + 2 x 3) */
 function cmpFocusNumbers(scene){
-  const cards = cmpAll(scene, ".cmp-pvc"), slot = scene.querySelector(".cmp-pvslot");
-  if(!cards.length || scene.classList.contains("cmp-focus")) return;
-  const F = CMP_FOCUS, body = cards[0].querySelector(".cmp-pvc-body");
-  const bw = body.offsetWidth, bh = body.offsetHeight;
-  const fw = Math.max(F.tabW, bw * F.k) + 2 * F.pad + 2 * F.border;
-  const cardH = 2 * F.border + F.pad + F.tabH + F.pad + bh * F.k + F.pad;
-  cards.forEach(c =>{ c.style.setProperty("--bw", bw + "px"); c.style.setProperty("--bh", bh + "px"); c.style.setProperty("--fw", fw + "px"); });
+  const cards = cmpAll(scene, ".cmp-pvc"), svg = scene.querySelector(".cmp-trace");
+  if(cards.length !== 2 || scene.classList.contains("cmp-focus")) return;
+  const F = CMP_FOCUS, sc = cmpScale();
+  const tabs = cards.map(c => c.querySelector(".cmp-pvc-tab")), bodies = cards.map(c => c.querySelector(".cmp-pvc-body"));
+  const els = [...tabs, ...bodies, svg].filter(Boolean), finalScale = e => bodies.includes(e) ? F.k : 1;
+  const before = els.map(e => e.getBoundingClientRect());
+  const bw = bodies[0].offsetWidth, bh = bodies[0].offsetHeight;
+  const cw = Math.floor((scene.clientWidth - parseFloat(getComputedStyle(scene).paddingLeft) - parseFloat(getComputedStyle(scene).paddingRight)
+                         - F.sign - 2 * F.gap) / 2);
+  cards.forEach(c =>{ c.style.setProperty("--bw", bw + "px"); c.style.setProperty("--bh", bh + "px"); c.style.setProperty("--cw", cw + "px"); });
   scene.classList.add("cmp-focus");
-  if(slot) slot.style.translate = `0 ${Math.round(F.border + F.pad + F.tabH / 2 - cardH / 2)}px`;   // the sign's centre on the numbers' row
+  const after = els.map(e => e.getBoundingClientRect());
+  els.forEach((e, i)=>{
+    const b = before[i], a = after[i], k = finalScale(e);
+    const dx = (b.left - a.left) / sc, dy = (b.top - a.top) / sc, s0 = (b.width / a.width) * k;
+    const keep = e.style.transformOrigin; e.style.transformOrigin = "0 0";
+    const anim = e.animate([{ translate: `${dx.toFixed(1)}px ${dy.toFixed(1)}px`, scale: String(s0) }, { translate: "0px 0px", scale: String(k) }],
+                           { duration: cmpMs(600), easing: "cubic-bezier(.5,0,.2,1)" });
+    anim.onfinish = anim.oncancel = ()=>{ if(!bodies.includes(e)) e.style.transformOrigin = keep; };
+  });
 }
 function cmpTracePhase(T, slide, root, sym){
   const A = slide.audio, slot = root.querySelector(".cmp-pvslot");
@@ -13221,10 +13324,27 @@ mountSlide = function(idx){
 (function cmpLanding(){
   const h = CARD.landing_hero, el = document.getElementById("sgHero");
   if(!h || h.kind !== "cmp_story" || !el) return;
-  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lnum">${n}</div>${cmpTray(n)}</div>`;
+  /* user 2026-12-05 (their picks: background «Sky & clouds», picture «mini place-value cards», title «Sunny drop»): each
+     number is a small place-value card - the number on a tab across its top edge, its rods in «दहाई», its cubes in «इकाई» */
+  const blk = (n, h)=>{ const w = Math.round(h * 147 / 987), r = "assets/pv_rod11." + IMG_EXT, c = "assets/pv_cube10." + IMG_EXT;
+    return `<span class="cmp-lbk"><span class="r">${`<img src="${r}" alt="" draggable="false" style="height:${h}px;width:${w}px">`.repeat(Math.floor(n / 10))}</span>` +
+           `<span class="c">${`<img src="${c}" alt="" draggable="false" style="width:${w}px;height:${w}px">`.repeat(n % 10)}</span></span>`; };
+  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lpv"><div class="cmp-lpv-tab"><span class="cmp-lnum">${n}</span></div>` +
+    `<div class="cmp-lpv-col t">दहाई${blk(n - n % 10, 62)}</div><div class="cmp-lpv-col o">इकाई${blk(n % 10, 62)}</div></div></div>`;
+  /* the title drops in word by word (whole words: the Devanagari letters join, so they are never split) */
+  const ttl = document.getElementById("sgTitle");
+  /* the shell (re)writes the title's text after this runs, so the words are wrapped again whenever that happens */
+  const wrapTitle = ()=>{
+    if(!ttl || ttl.querySelector(".cmp-tw") || !ttl.textContent.trim()) return;
+    const words = ttl.textContent.trim().split(/\s+/);
+    ttl.innerHTML = words.map((w, i)=> `<span class="cmp-tw" style="--i:${i}">${w}</span>`).join(" ");
+  };
+  wrapTitle();
+  if(ttl) new MutationObserver(wrapTitle).observe(ttl, { childList: true, characterData: true, subtree: true });
   el.innerHTML = `<div class="cmp-land cmp-land2">${grp(h.left.n)}<div class="cmp-lsym">${cmpSym(h.symbol || "<")}</div>${grp(h.right.n)}</div>`;
   const slot = el.querySelector(".cmp-lsym"), sym = slot.querySelector(".cmp-sym");
-  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
+  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); wrapTitle(); if(ttl) ttl.classList.add("cmp-tgo");
+    try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
   if(document.body.classList.contains("loaded")) go();
   else new MutationObserver((m, o)=>{ if(document.body.classList.contains("loaded")){ o.disconnect(); go(); } })
          .observe(document.body, { attributes: true, attributeFilter: ["class"] });
