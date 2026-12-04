@@ -324,15 +324,52 @@ const HAND_TIP = { x: 34.2, y: 15.8 };    /* the shell's nudge hand: fingertip i
    Done = 90% of the path covered. A stroke that leaves the path, or a finger lifted before the end, is a wrong attempt:
    soft sound, the ink fades, and the hand shows the tracing again - over and over until the child tries again
    (SME: "on an incorrect response or inactivity, continuously show the hand tracing animation"). */
+/* user 2026-12-04: the sign to trace is a hollow outline, like a kids' tracing worksheet - a wide channel in the sign's
+   shape with a dotted border and a white inside. Wherever the finger goes the inside is coloured in, as if scratching
+   the paint off (the ink is a mask over the violet fill, so the colour stays inside the outline). */
+const TR_W = 20;                                   /* the channel's width, in the sign's 100-unit box (~46 px) */
+let cmpTraceN = 0;
+/* the outline of the polyline A-V-B thickened to TR_W: round ends, round outer corner, sharp inner corner */
+function cmpTraceOutline(P){
+  const h = TR_W / 2, [A, V, B] = P;
+  const unit = (p, q)=>{ const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+  const d1 = unit(A, V), d2 = unit(V, B), n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];
+  const si = (n1[0] * d2[0] + n1[1] * d2[1]) > 0 ? 1 : -1, so = -si;          // inner side: the offset leans into the next arm
+  const off = (p, n, k)=> [p[0] + n[0] * h * k, p[1] + n[1] * h * k];
+  const ang = v => Math.atan2(v[1], v[0]), TAU = Math.PI * 2, norm = x => ((x % TAU) + TAU) % TAU;
+  const arc = (c, from, to, via)=>{ const a0 = ang(from), dl = norm(ang(to) - a0), dv = norm(ang(via) - a0);
+    const sweep = dv < dl ? dl : dl - TAU, pts = [];
+    for(let i = 1; i <= 12; i++){ const t = a0 + sweep * i / 12; pts.push([c[0] + Math.cos(t) * h, c[1] + Math.sin(t) * h]); }
+    return pts; };
+  const scale = (n, k)=> [n[0] * k, n[1] * k];
+  /* inner corner: where the two inner offset lines cross */
+  const p1 = off(A, n1, si), p2 = off(B, n2, si);
+  const den = d1[0] * d2[1] - d1[1] * d2[0];
+  const t = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den;
+  const I = [p1[0] + d1[0] * t, p1[1] + d1[1] * t];
+  const pts = [off(A, n1, so), off(V, n1, so),
+    ...arc(V, scale(n1, so), scale(n2, so), [scale(n1, so)[0] + scale(n2, so)[0], scale(n1, so)[1] + scale(n2, so)[1]]),
+    off(B, n2, so),
+    ...arc(B, scale(n2, so), scale(n2, si), d2),
+    I, off(A, n1, si),
+    ...arc(A, scale(n1, si), scale(n1, so), [-d1[0], -d1[1]])];
+  return "M" + pts.map(p => p[0].toFixed(2) + " " + p[1].toFixed(2)).join(" L") + " Z";
+}
 function cmpTraceSVG(sym){
-  const P = CMP_SIGN[sym], pts = P.map(p => p.join(",")).join(" ");
+  const P = CMP_SIGN[sym], pts = P.map(p => p.join(",")).join(" "), o = cmpTraceOutline(P), id = "tr" + (++cmpTraceN);
   return `<svg class="cmp-sym cmp-trace" viewBox="0 0 100 100" data-s="${sym}" aria-label="${sym === ">" ? "से बड़ा" : "से छोटा"}">
+    <defs>
+      <clipPath id="${id}c"><path d="${o}"/></clipPath>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B6BFF"/><stop offset="1" stop-color="#5B3CC4"/></linearGradient>
+      <mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path class="tr-ink" d=""/></mask>
+    </defs>
     <polyline class="cmp-mouth" points="${sym === ">" ? "12,28 48,50 12,72" : "88,28 52,50 88,72"}"/>   <!-- kept inside the gap: never over a card -->
-    <polyline class="tr-guide" points="${pts}"/>
-    <polyline class="tr-demo" points="${pts}" pathLength="100"/>
-    <path class="tr-ink" d=""/>
+    <path class="tr-bed" d="${o}"/>
+    <g clip-path="url(#${id}c)"><polyline class="tr-demo" points="${pts}" pathLength="100"/></g>
+    <path class="tr-paint" d="${o}" fill="url(#${id}g)" mask="url(#${id}m)"/>
+    <path class="tr-outline" d="${o}"/>
     <polyline class="cmp-stroke tr-done" points="${pts}" pathLength="100"/>
-    <circle class="tr-start" cx="${P[0][0]}" cy="${P[0][1]}" r="5.5"/></svg>`;
+    <circle class="tr-start" cx="${P[0][0]}" cy="${P[0][1]}" r="5"/></svg>`;
 }
 function cmpTracer(T, slot, sym, on){
   const svg = slot.querySelector(".cmp-trace"), ink = svg.querySelector(".tr-ink"), line = svg.querySelector(".tr-demo");
@@ -446,9 +483,10 @@ function cmpTracePhase(T, slide, root, sym){
    ===================================================================================== */
 Object.assign(SlideModules, {
 
-  /* T01 — Aaru (34) and Pari (26) with their block trays. On each child's line the blocks sort themselves into a
-     दहाई / इकाई table and the number builds on its tab above: the tens digit on «तीन दहाई», the ones digit on
-     «चार इकाई». No "3 दहाई 4 इकाई" labels. Runs on into T02 (no Next). */
+  /* T01 — Aaru (34) and Pari (26) with their block trays. Each child's face sits in the centre of the card's top edge,
+     where the number goes (user 2026-12-04). On each child's line the blocks sort themselves into a दहाई / इकाई table;
+     on «पास» the face pops away and the number's tab takes its place, then the number builds on it: the tens digit on
+     «तीन दहाई», the ones digit on «चार इकाई». No "3 दहाई 4 इकाई" labels. Runs on into T02 (no Next; no faces there). */
   CMP_TRAYS_INTRO: {
     mount(host, slide){
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
@@ -457,11 +495,14 @@ Object.assign(SlideModules, {
       host.appendChild(root);
       const [cl, cr] = cmpAll(root, ".cmp-pvc");
       cmpAll(root, ".cmp-pvc-tab .cmp-dg").forEach(e => e.classList.add("cmp-hid"));
-      [cl, cr].forEach(c => c.classList.add("cmp-hidden"));
+      [cl, cr].forEach(c => c.classList.add("cmp-hidden", "has-face", "tab-wait"));
+      /* the face leaves first, then the (still empty) tab pops in where it was - never both at once */
+      const faceToNumber = c =>{ c.classList.remove("has-face"); T.after(cmpMs(280), ()=> c.classList.remove("tab-wait")); };
       const toTable = c => cmpFlip(cmpAll(c, ".cmp-rod, .cmp-cube"), ()=> c.classList.remove("m-tray"), 800);
       const digit = (c, k)=>{ const e = c.querySelector(".cmp-pvc-tab .cmp-dg." + k); e.classList.remove("cmp-hid"); cmpRe(e, "cmp-dg-pop"); };
-      /* "आरू के पास तीन दहाई और चार इकाई, यानी चौंतीस ब्लॉक्स हैं।" — words 3, 6, 9 */
-      const kidCues = c => [ { at: { w: 3 }, fn(){ digit(c, "t"); cmpFlash(cmpAll(c, ".cmp-rod")); } },
+      /* "आरू के पास तीन दहाई और चार इकाई, यानी चौंतीस ब्लॉक्स हैं।" — face → number on word 2, digits on 3 and 6, the number on 9 */
+      const kidCues = c => [ { at: { w: 2 }, fn(){ faceToNumber(c); } },
+                             { at: { w: 3 }, fn(){ digit(c, "t"); cmpFlash(cmpAll(c, ".cmp-rod")); } },
                              { at: { w: 6 }, fn(){ digit(c, "o"); cmpFlash(cmpAll(c, ".cmp-cube")); } },
                              { at: { w: 9 }, fn(){ cmpFlash(c.querySelector(".cmp-pvc-tab .cmp-num")); } } ];
       setSwMood("talk");
@@ -487,7 +528,7 @@ Object.assign(SlideModules, {
     mount(host, slide){
       const T = cmpSession(), d = slide.data, S = slide.audio.steps;
       cmpTutFrame(host, T); state.ownsAudio = true; cmpNavOff();
-      const root = cmpEl(cmpPVScene(d, { faces: true }));
+      const root = cmpEl(cmpPVScene(d));          // the faces gave way to the numbers in T01
       host.appendChild(root);
       const [cl, cr] = cmpAll(root, ".cmp-pvc");
       const big = d.left.n > d.right.n ? cl : cr, small = big === cl ? cr : cl;
@@ -932,7 +973,7 @@ Object.assign(SlideModules, {
       setSwMood("talk"); holdTurn(true);
       T.after(200, ()=> bins.forEach((b, i)=> T.after(i * 200, ()=> b.classList.remove("cmp-pre"))));
       cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); }, [
-        { at: 0.12, fn(){ chips.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === chips.length - 1); })); } },
+        { at: "देखिए", fn(){ chips.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === chips.length - 1); })); } },
         { at: d.cue_small, fn(){ cmpRe(root.querySelector(".cmp-bin.small"), "cmp-bin-say"); } },
         { at: d.cue_big, fn(){ cmpRe(root.querySelector(".cmp-bin.big"), "cmp-bin-say"); } }
       ]);

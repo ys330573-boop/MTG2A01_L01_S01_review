@@ -1,5 +1,56 @@
 # CHANGES — MTG2A01_L01_S01 «बड़ी, छोटी या बराबर»
 
+## Tracing sign: a kids' worksheet outline, coloured in by the finger (2026-12-04)
+
+**Ask (user):** make the sign the child traces (T02 `>`, T04 `<`) look like a hollow outline for kids, and have the
+colour inside appear where the finger scratches.
+
+- **The sign:** a wide hollow channel in the sign's shape, about 46 px wide.
+  - Dotted violet border, white inside.
+  - Round ends and a rounded outer corner.
+  - The pulsing start dot sits at the start of the stroke.
+- **While tracing:** wherever the finger goes, the inside is coloured violet, like scratching the paint off.
+  - The colour is revealed through the ink, so it never spills outside the outline.
+- **The hand demo** colours the channel light lavender as it traces.
+- **A wrong (short or off-path) stroke:** its colour fades away, then the hand demonstrates again. Same rules as before.
+- **Done:** the outline and dots go, and the child's fully coloured sign stays. It glows for the praise and the reading.
+- QA: **109 pass / 0 fail**. Tracing was also driven on T02 and T04 (half, wrong, full) with screenshots.
+
+## VO manifest (2026-12-04)
+
+**Ask (user):** a VO manifest in the same format as `HI02H02_L01_S01_bindu/VO_MANIFEST.csv`.
+
+- **The files:**
+  - `VO_MANIFEST.csv`: same 11 columns, UTF-8 with BOM.
+  - `VO_MANIFEST.json`: same wrapper as the reference.
+  - `1_SPEC/VO_RECORDING_LIST.md`: the same rows as a table.
+- **When they are written:** `1_SPEC/make_vo_manifest.py` writes all three on every build.
+- **Excel workbook (user):** also **`VO_Manifest_MTG2A01_L01_S01.xlsx`**, in the format of
+  `VO_Manifest_HI03H11_L01_S01.xlsx`.
+  - Sheet «Recording list», one row per clip (67), in the order each clip is first heard.
+  - Columns: S.No · Audio ID · Hindi script (spoken exactly) · Plays on · Duration (s).
+  - «Plays on» reads «Start screen», «Transition 1 (before page 1)» or «Page 2 (T02), Page 4 (T04)».
+  - Same fonts, header colour, banded rows, borders, widths, frozen header and filter as the reference.
+- **Content:**
+  - one row per time a line plays: 77 rows for 67 clips, 426.7 s;
+  - durations read from the clips;
+  - every highlight cue with the word it fires on and its time, computed from the recording's word timings;
+  - drafted lines noted.
+
+## T01: the children's faces give way to the numbers (2026-12-04)
+
+**Ask (user):** put each child's profile in the centre, and when the VO teaches the number, remove the profile and put
+the number in its place.
+
+- **T01, Aaru and Pari:** each child's face now sits in the centre of the card's top edge, where the number goes.
+- **The swap, on each child's line («आरू/परी के पास तीन/दो दहाई…»):**
+  1. On «पास», the face pops away.
+  2. 0.28 s later, the empty number tab pops in at the same place, so the face and the tab never show together.
+  3. The digits then build as before: tens on «तीन» / «दो», ones on «चार» / «छह».
+- **Pari keeps her face** while Aaru's line plays.
+- **T02 onwards:** no faces, only the numbers.
+- QA: **109 pass / 0 fail**.
+
 ## Game split into its own folder (2026-12-04)
 
 **Ask (user):** move the game into a separate folder, so a second developer can work on it without clashing with the

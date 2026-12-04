@@ -757,3 +757,25 @@ body.cmp-seamless .slide-in,body.cmp-seamless #slideHost{animation:none !importa
 /* the page itself never scrolls (a tap / focus on a card could scroll the hidden-overflow body 235 px sideways, moving the
    whole screen off-centre - the same fix the game got in round 3.20, now on every screen) */
 html,body{overflow:clip;}
+
+/* user 2026-12-04: T01 - each child's face sits in the centre of the card's top edge (where the number's tab goes); when
+   the VO starts on the number («…के पास») the face pops away and then the tab pops in at the same place - never both */
+.cmp-pvc-face{left:50%;top:0;translate:-50% -50%;width:96px;height:96px;border-width:5px;transition:opacity .25s ease,scale .3s cubic-bezier(.5,0,.75,0);}
+.cmp-pvc:not(.has-face) .cmp-pvc-face{opacity:0;scale:.3;}
+.cmp-pvc.tab-wait .cmp-pvc-tab{opacity:0;scale:.4;}
+
+/* user 2026-12-04: the tracing sign is a kids' worksheet outline - a hollow channel with a dotted violet border and a
+   white inside; the finger colours the inside in (violet gradient, revealed through the ink mask) */
+.cmp-trace .tr-guide{display:none;}
+.cmp-trace .tr-bed{fill:#FFFFFF;fill-opacity:.92;stroke:none;transition:opacity .3s;}
+.cmp-trace .tr-outline{fill:none;stroke:#7B5CE0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 4.6;transition:opacity .3s;}
+.cmp-trace .tr-ink{fill:none;stroke:#fff;stroke-width:24;stroke-linecap:round;stroke-linejoin:round;}
+.cmp-trace .tr-paint{transition:opacity .3s;}
+.cmp-trace.fade .tr-paint{opacity:0;}
+.cmp-trace .tr-demo{stroke:#D9CCFA;stroke-width:24;}
+.cmp-trace .tr-done{display:none;}
+.cmp-trace .tr-start{fill:#5B3CC4;}
+.cmp-trace.done .tr-outline,.cmp-trace.done .tr-bed{opacity:0;}
+.cmp-trace.done .tr-paint{opacity:1;}
+.cmp-trace.done .tr-ink{opacity:1;}          /* the ink is the paint's mask now: it stays */
+.cmp-trace.done .tr-start{animation:none;opacity:0;}     /* its pulse animation would otherwise keep it showing */

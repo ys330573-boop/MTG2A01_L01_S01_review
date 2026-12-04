@@ -434,9 +434,13 @@ have = card["assets"]["audio"]
 print(f"card {SKILL}: {len(slides)} slides {phase_counts} · {len(AUDIO_TEXT)} VO lines "
       f"({len(have)} recorded, {len(card['assets']['vo_words'])} with word timings"
       f"{'; missing: ' + ', '.join(sorted(set(AUDIO_TEXT) - set(have))) if len(have) < len(AUDIO_TEXT) else ''}) · pruned {pruned or 'none'}")
+import subprocess
+# the VO manifest (VO_MANIFEST.json + 1_SPEC/VO_RECORDING_LIST.md): every line, where / when it plays, its clip
+r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "1_SPEC", "make_vo_manifest.py")])
+if r.returncode:
+    sys.exit(r.returncode)
 gi = next((k for k, s in enumerate(slides) if s["type"] == "SPACE_RACE"), None)
 if gi is not None:
     print(f"the Space Race is slide {gi}: open 3_CURRENT_BUILD/index.html?slide={gi} to go straight to it")
-import subprocess
 r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "4_ENGINE", "inject_cmp.py")])
 sys.exit(r.returncode)
