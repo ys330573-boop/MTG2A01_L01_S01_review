@@ -2374,7 +2374,7 @@ body.vo-lock .dev-nav{z-index:150001;}
 
 /* ==== CMP STYLES BEGIN ==== (generated from 4_ENGINE/cmp_styles.css - do not hand-edit) */
 /* MTG2A01_L01_S01 - styles for 4_ENGINE/cmp_modules.js (round 3). Appended to the REFERENCE SHELL's stylesheet
-   by inject_cmp.py. Only this lesson's screens are styled here (every selector .cmp- / .sr-); the chrome around
+   by inject_cmp.py. Only this lesson's screens are styled here (every selector .cmp-; the game's .sr- styles are in 6_GAME_SPACE_RACE/game.css); the chrome around
    them - header, Swiftie, speakers, Next pill, tutorial frame, landing, transitions, end screen - is the shell's. */
 
 /* ---------- landing picture (card.landing_hero.kind "cmp_story") ---------- */
@@ -2651,107 +2651,7 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
 .cmp-cmp-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
 .cmp-cmp-card{font-size:150px;font-weight:800;line-height:1;color:#0D2A6B;}
 .cmp-cmp-vs{font-size:90px;font-weight:800;color:#C9D6EA;}
-
-/* =====================================================================================
-   SPACE_RACE
-   ===================================================================================== */
-.stage.cmp-game{background:#0B1240;}
-.stage.cmp-game .header-row,.stage.cmp-game .sw-buddy,.stage.cmp-game .mascot-wrap{display:none;}
-.stage.cmp-game .slide-stage{padding:0;}
-.stage.cmp-game .slide-host{gap:0;}
-.stage.cmp-game .nav-btn{z-index:40;}
-.sr-root{position:relative;flex:1;overflow:hidden;color:#fff;user-select:none;}
-.sr-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#2A2F8F 0%,rgba(42,47,143,0) 55%),radial-gradient(ellipse at 80% 85%,#3A1F7A 0%,rgba(58,31,122,0) 50%),linear-gradient(#0A1140,#16196A);}
-.sr-stars{position:absolute;inset:-20px 0;background-repeat:repeat;}
-.sr-stars.s1{background-image:radial-gradient(1.6px 1.6px at 20px 30px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 120px 160px,#cfe0ff 98%,transparent),radial-gradient(1.4px 1.4px at 200px 80px,#fff 98%,transparent),radial-gradient(1px 1px at 260px 220px,#fff 98%,transparent);background-size:300px 260px;background-position:0 var(--y1,0);opacity:.7;}
-.sr-stars.s2{background-image:radial-gradient(2.4px 2.4px at 60px 40px,#FFF6B0 98%,transparent),radial-gradient(2px 2px at 340px 260px,#fff 98%,transparent),radial-gradient(2.2px 2.2px at 520px 120px,#cfe0ff 98%,transparent);background-size:600px 420px;background-position:0 var(--y2,0);}
-.sr-deco{position:absolute;inset:0;}
-.sr-d{position:absolute;top:0;display:block;}
-.sr-d.planet{width:120px;height:120px;border-radius:50%;}
-.sr-d.p1{background:radial-gradient(circle at 35% 35%,#FF7AB8,#C2185B 70%);box-shadow:inset -14px -10px 0 rgba(0,0,0,.18);}
-.sr-d.p2{width:150px;height:150px;background:radial-gradient(circle at 35% 35%,#FF6B5A,#C62828 70%);box-shadow:inset -16px -12px 0 rgba(0,0,0,.2);}
-.sr-d.p3{width:90px;height:90px;background:radial-gradient(circle at 35% 35%,#7EE0FF,#2F7BEA 70%);box-shadow:inset -10px -8px 0 rgba(0,0,0,.2);}
-.sr-d.p3::after{content:"";position:absolute;left:-26px;right:-26px;top:38px;height:14px;border-radius:50%;border:4px solid #FFD23F;transform:rotate(-14deg);}
-.sr-d.mini{width:34px;height:28px;border-radius:46% 54% 50% 50%;background:#7C8299;border:3px solid #3A3F57;}
-.sr-top{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;z-index:12;}
-.sr-progress{display:flex;gap:12px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);}
-.sr-step{width:46px;height:16px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .4s,box-shadow .4s;}
-.sr-step.done{background:#FFD23F;box-shadow:0 0 12px rgba(255,210,63,.8);}
-.sr-sound{position:absolute;right:28px;top:-4px;width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.7);background:#2E3592;font-size:30px;cursor:pointer;}
-.sr-sound .off{display:none;}
-.sr-sound.muted .on{display:none;}
-.sr-sound.muted .off{display:inline;}
-/* blocker */
-.sr-blocker{position:absolute;left:50%;top:96px;display:flex;align-items:center;z-index:6;transform:translate(-50%,-460px);}
-.sr-blocker.in{transform:translate(-50%,0);transition:transform 2.2s cubic-bezier(.2,.7,.3,1);}
-.sr-blocker.shake{animation:srShake .5s ease;}
-@keyframes srShake{0%,100%{transform:translate(-50%,0);}25%{transform:translate(calc(-50% - 14px),0);}50%{transform:translate(calc(-50% + 12px),0);}75%{transform:translate(calc(-50% - 6px),0);}}
-.sr-rock{position:relative;width:216px;height:216px;margin:0 -10px;display:flex;align-items:center;justify-content:center;}
-.sr-rock-svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s,opacity .5s;}
-.sr-rock-svg .sr-crack{opacity:0;stroke-dasharray:200;stroke-dashoffset:200;}
-.sr-blocker.crack .sr-crack{opacity:1;animation:srCrack .45s ease forwards;}
-@keyframes srCrack{to{stroke-dashoffset:0;}}
-.sr-rnum{position:relative;font-size:96px;font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:6px #1D2133;paint-order:stroke fill;transition:opacity .4s;}
-.sr-slot{position:relative;width:112px;height:112px;border-radius:22px;background:#1F2440;border:6px solid #fff;box-shadow:inset 0 0 14px rgba(0,0,0,.5);}
-.sr-fly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .3s;}
-.sr-fly .cmp-sym{width:84px;height:84px;}
-.sr-fly .cmp-stroke{stroke:#fff;}
-.sr-fly.good .cmp-stroke{stroke:#3DFF7A;filter:drop-shadow(0 0 8px #3DFF7A);}
-.sr-fly.bad .cmp-stroke{stroke:#FF5A5A;}
-.sr-fly.bad{animation:cmpWiggle .55s ease;}
-.sr-fly.out{opacity:0;}
-.sr-blocker.break .sr-rock-svg{transform:scale(1.3);opacity:0;}
-.sr-blocker.break .sr-rnum,.sr-blocker.break .sr-slot{opacity:0;transition:opacity .3s;}
-.sr-bit{position:absolute;left:50%;top:50%;width:26px;height:22px;margin:-11px 0 0 -13px;border-radius:40% 60% 50% 45%;background:#8C93A8;border:3px solid #2E3348;animation:srBit 1.3s ease-out forwards;}
-@keyframes srBit{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0;}}
-/* ships */
-.sr-lanes{position:absolute;left:0;right:0;bottom:172px;height:216px;display:flex;justify-content:center;gap:110px;z-index:8;opacity:0;transition:opacity .5s;}
-.sr-root.racing .sr-lanes{opacity:1;}
-.sr-ship{width:124px;height:216px;position:relative;animation:srBob 1.6s ease-in-out infinite;transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;}
-.sr-ship:nth-child(2){animation-delay:.3s;}
-.sr-ship:nth-child(3){animation-delay:.6s;}
-.sr-ship-svg{width:100%;height:100%;overflow:visible;}
-.sr-ship.me .sr-ship-svg{filter:drop-shadow(0 0 0 #FFD23F) drop-shadow(0 0 4px #FFD23F) drop-shadow(0 0 10px rgba(255,210,63,.8));}
-.sr-ship.me::after{content:"";position:absolute;left:50%;bottom:-14px;width:96px;height:20px;margin-left:-48px;border-radius:50%;border:4px solid #FFD23F;opacity:.85;}
-.sr-flame{transform-origin:60px 168px;animation:srFlame .18s ease-in-out infinite alternate;}
-@keyframes srFlame{from{transform:scaleY(.8);}to{transform:scaleY(1.15);}}
-@keyframes srBob{50%{translate:0 -8px;}}
-.sr-ship.dock{opacity:0;}
-.sr-ship:nth-child(1).dock{transform:translate(234px,-372px) scale(.25);}
-.sr-ship:nth-child(2).dock{transform:translate(0,-372px) scale(.25);}
-.sr-ship:nth-child(3).dock{transform:translate(-234px,-372px) scale(.25);}
-/* control panel */
-.sr-panel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:48px;padding:12px 40px;border-radius:999px;background:rgba(255,255,255,.10);border:3px solid rgba(255,255,255,.2);z-index:10;opacity:0;transition:opacity .5s;}
-.sr-root.racing .sr-panel{opacity:1;}
-.sr-root.arriving .sr-panel{opacity:0;pointer-events:none;}
-.sr-btn{width:128px;height:128px;border-radius:50%;background:#fff;border:7px solid #8B5BD6;box-shadow:0 6px 0 #5E3BA6;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;transition:opacity .3s,transform .15s;}
-.sr-btn .cmp-sym{width:72px;height:72px;}
-.sr-btn .cmp-stroke{stroke:#1B1F5E;}
-.sr-btn.live{opacity:1;}
-.sr-btn.live:active{transform:translateY(4px);box-shadow:0 2px 0 #5E3BA6;}
-/* character selection */
-.sr-select{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(8,12,48,.35);transition:opacity .45s;}
-.sr-select.gone{opacity:0;pointer-events:none;}
-.sr-title{font-size:52px;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25);}
-.sr-cards{display:flex;gap:36px;}
-.sr-card{width:220px;height:300px;border-radius:28px;background:#1B2470;border:5px solid #8E8BE8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;}
-.sr-card .sr-ship-svg{width:140px;height:246px;}
-.sr-card:hover{transform:translateY(-6px);}
-.sr-card.on{border-color:#FFD23F;box-shadow:0 0 0 6px rgba(255,210,63,.35),0 0 30px rgba(255,210,63,.6);transform:translateY(-6px) scale(1.04);}
-.sr-go{font-family:var(--font-hi);font-weight:800;font-size:34px;padding:10px 54px;border-radius:999px;border:5px solid #fff;background:#9AA0B8;color:#E6E8F0;cursor:not-allowed;}
-.sr-go.on{background:#FCB717;color:var(--navy);cursor:pointer;animation:cmpBtnPulse2 1.4s ease-in-out infinite;}
 @keyframes cmpBtnPulse2{50%{transform:scale(1.07);}}
-/* finish */
-.sr-station{position:absolute;left:50%;top:-300px;width:460px;transform:translateX(-50%);z-index:5;transition:top 1.8s cubic-bezier(.2,.7,.3,1);}
-.sr-station.in{top:40px;}
-.sr-station-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 22px rgba(160,180,255,.5));}
-.sr-finish{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:120px;gap:22px;opacity:0;pointer-events:none;transition:opacity .6s;}
-.sr-finish.show{opacity:1;pointer-events:auto;}
-.sr-msg{font-size:54px;font-weight:800;color:#FFD23F;text-shadow:0 4px 0 #6A3B00,0 0 24px rgba(255,210,63,.6);text-align:center;}
-.sr-again{font-family:var(--font-hi);font-weight:800;font-size:30px;padding:8px 40px;border-radius:999px;border:4px solid #fff;background:#8B5BD6;color:#fff;cursor:pointer;box-shadow:0 6px 0 #5E3BA6;}
-.sr-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
-.sr-star{position:absolute;top:-40px;width:30px;height:30px;transform:scale(var(--s,1));background:#FFD23F;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:srFall 2.8s linear infinite;}
-@keyframes srFall{to{top:110%;transform:scale(var(--s,1)) rotate(360deg);}}
 
 /* the tutorial boards' blocks, compact (the guided / pop-up boards keep their own sizes below) */
 .cmp-board.v-tut .cmp-rod i{width:24px;height:15px;}
@@ -3059,146 +2959,16 @@ button.cmp-tcard,button.cmp-opt,button.cmp-stmt,button.cmp-symbtn,button.cmp-chi
    (its top edge sat on it) with room above and below */
 .cmp-houses-img{inset:18px 0 18px 0;}
 
-/* ==== round 3.20: Space Race — the Mothership Drop art (assets/sr) + race positions ==== */
-/* racer pods: blink sheet (4 frames: open / half / closed / half, 2.75 s open) + engine-flame sheet (6 frames, 12 fps) */
-.sr-pod{--pw:100px;position:relative;display:block;width:var(--pw);height:calc(var(--pw) * 1.5);}
-.sr-pbody,.sr-pflame{position:absolute;display:block;background-repeat:no-repeat;pointer-events:none;}
-.sr-pbody{inset:0;background-size:400% 100%;animation:srBlink 3.25s step-end infinite;}
-.sr-pflame{left:32.5%;top:82%;width:35%;height:40%;background-size:600% 100%;animation:srFlameSp .5s step-end infinite;transform-origin:50% 0;}
-@keyframes srBlink{0%{background-position:0 0}84.6%{background-position:33.333% 0}88.5%{background-position:66.667% 0}92.3%{background-position:100% 0}96.2%{background-position:0 0}}
-@keyframes srFlameSp{0%{background-position:0 0}16.67%{background-position:20% 0}33.33%{background-position:40% 0}50%{background-position:60% 0}66.67%{background-position:80% 0}83.33%{background-position:100% 0}}
-.sr-card .sr-pod{--pw:150px;}
-.sr-card{align-items:flex-start;padding-top:22px;}
-/* the race row: smaller pods so they have room to move up and down between the asteroids and the buttons */
-.sr-lanes{bottom:184px;height:172px;gap:142px;}
-.sr-ship{width:92px;height:172px;top:var(--lead,0px);transition:top 1.1s cubic-bezier(.4,0,.2,1),transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;}
-.sr-ship .sr-pod{--pw:92px;}
-.sr-ship.me .sr-pbody{filter:drop-shadow(0 0 3px #FFD23F) drop-shadow(0 0 9px rgba(255,210,63,.75));}
-.sr-ship.me::after{bottom:auto;top:124px;width:82px;margin-left:-41px;}
-.sr-ship.boost .sr-pflame{animation:srFlameSp .5s step-end infinite,srBoost .9s ease;}
-@keyframes srBoost{30%{scale:1.15 1.6;}}
-@media (prefers-reduced-motion:reduce){ .sr-pbody,.sr-pflame{animation:none;} }
-/* the race sky in the intro's palette, with the new star tiles; far nebula clouds + the blue planet drift by */
-.sr-sky{background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.45),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
-.sr-stars.s1{background-image:url("assets/sr/l1_stars_far.webp");background-size:640px 640px;opacity:.9;}
-.sr-stars.s2{background-image:url("assets/sr/l2_stars_warm.webp");background-size:900px 450px;opacity:.8;}
-.sr-d.pb{width:130px;height:130px;background:url("assets/sr/l3_planet_blue.webp") center/contain no-repeat;}
-.sr-d.neb{width:560px;height:280px;margin-left:-280px;background:center/contain no-repeat;opacity:.75;}
-.sr-d.nebp{background-image:url("assets/sr/l2_nebula_purple.webp");}
-.sr-d.nebt{background-image:url("assets/sr/l2_nebula_teal.webp");}
-.sr-d.nebm{background-image:url("assets/sr/l2_nebula_magenta.webp");}
-/* foreground dust: above the pods, below the buttons; scrolls faster than everything else */
-.sr-dust{position:absolute;inset:-20px 0;z-index:9;pointer-events:none;background:url("assets/sr/l5_dust.webp") repeat;background-size:900px 900px;background-position:0 var(--y3,0);opacity:.45;}
-/* the picker waits for the intro */
-.sr-select.wait{opacity:0;pointer-events:none;}
-.sr-select{background:rgba(8,12,48,.55);}
-/* the intro (built by srIntro) */
-.sr-intro{position:absolute;inset:0;z-index:16;overflow:hidden;background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.4),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
-.sr-iworld{position:absolute;inset:0;}
-.sr-il{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
-.sr-ip,.sr-ig,.sr-isp,.sr-ilane,.sr-istart{position:absolute;left:0;top:0;pointer-events:none;}
-.sr-intro img{max-width:none !important;}
-.sr-ig{transform-origin:0 0;}
-.sr-ipod{transform-origin:50% 85%;}
-.sr-iship{width:800px;height:240px;}
-.sr-ibeam{transform-origin:50% 0;}
-.sr-isp{overflow:hidden;}
-.sr-isp img{position:absolute;left:0;top:0;height:100%;will-change:transform;}
-.sr-itile{position:absolute;background-repeat:repeat;width:5000px;height:6500px;left:-2500px;top:-2500px;}
-.sr-ilane{width:5px;height:500px;background:repeating-linear-gradient(to bottom,rgba(238,242,251,.4) 0 30px,transparent 30px 66px);}
-.sr-istart{left:-650px;top:2090px;width:1300px;height:5px;background:rgba(238,242,251,.53);}
-/* GO! as the race starts */
-.sr-gopop{position:absolute;left:0;right:0;top:210px;z-index:19;text-align:center;pointer-events:none;font-family:var(--font-hi);font-weight:800;font-size:150px;line-height:1;
-  color:#FFF1B8;text-shadow:0 6px 0 #1A2145,0 0 50px rgba(255,176,32,.45);animation:srGo 1.1s ease forwards;}
-@keyframes srGo{0%{opacity:0;scale:1.8}30%{opacity:1;scale:1}75%{opacity:1;scale:1}100%{opacity:0;scale:1}}
-
-/* hidden overflow that can never be scrolled (a focused / clicked button used to scroll the race box and the page,
-   which pushed the whole race off-centre) */
-body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
-
-/* ---- round 3.20: the mothership is the finish station (user: "नई वाली में जाते हुए दिखे") ----
-   600 × 180 (the art's 1600 × 480 registration canvas, scaled), parts stacked exactly; the lights are a 4-frame sheet
-   (8 fps); at "beam" the tractor beam + its shimmer (4 frames, 10 fps) reach down to the pods; "gulp" = a pod went in */
-.sr-station{width:600px;top:-300px;}
-.sr-station.in{top:60px;}               /* the dome stays ~19 px below the progress bar */
-.sr-ms{position:relative;width:600px;height:180px;}
-.sr-ms > img,.sr-mslights{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;}
-.sr-mslights{background-size:400% 100%;background-repeat:no-repeat;animation:srLights .5s step-end infinite;}
-@keyframes srLights{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
-.sr-msbeam,.sr-msshim{position:absolute;left:50%;top:118px;width:320px;height:440px;margin-left:-160px;background-repeat:no-repeat;
-  opacity:0;transform:scaleY(.6);transform-origin:50% 0;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;}
-.sr-msbeam{background-size:100% 100%;}
-.sr-msshim{background-size:400% 100%;animation:srShim .4s step-end infinite;}
-@keyframes srShim{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
-.sr-station.beam .sr-msbeam{opacity:.85;transform:none;}
-.sr-station.beam .sr-msshim{opacity:.9;transform:none;}
-.sr-station.gulp .sr-ms{animation:srGulp .6s ease;}
-@keyframes srGulp{40%{scale:1.05;filter:brightness(1.25) drop-shadow(0 0 18px rgba(63,224,197,.8));}}
-.sr-station-svg{display:none;}
-@media (prefers-reduced-motion:reduce){ .sr-mslights,.sr-msshim{animation:none;} }
-
 /* ==== round 3.21: QA self-review checklist ==== */
 /* G01-G03: the answer cards pop in one by one (with the repo's bloop) before the question */
 .cmp-tap.cmp-entering .cmp-tcard{transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),transform .2s,box-shadow .3s;}
 .cmp-tap.cmp-entering .cmp-tcard:not(.cmp-opt-in){opacity:0;translate:0 26px;}
-/* the race picker: the three racers pop in one by one */
-.sr-select .sr-card{transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),transform .2s,border-color .2s,box-shadow .2s;}
-.sr-select .sr-card:not(.cmp-opt-in){opacity:0;translate:0 30px;}
-/* wrong is never red: the race's wrong symbol takes the shell's amber (--wrong #F5A524) */
-.sr-fly.bad .cmp-stroke{stroke:#F5A524;}
 /* the title screen's Play button while the speaker replays the greeting: greyed, untappable, not pulsing */
 #sgBtn.cmp-play-hold{filter:grayscale(1) opacity(.55);pointer-events:none;animation:none !important;}
-
-/* round 3.22 (user): the race's < > buttons are hidden until the asteroid stops in front of the ship, then pop in one
-   by one (cmpOptsIn adds .cmp-opt-in with the bloop); the other one vanishes when the right one is tapped */
-.sr-root.racing .sr-panel{opacity:0;transition:opacity .3s;}
-.sr-root.racing .sr-panel.on{opacity:1;}
-.sr-root.arriving .sr-panel.on{opacity:0;}
-.sr-btn{opacity:0;scale:.5;translate:0 26px;pointer-events:none;
-  transition:opacity .3s ease,scale .45s cubic-bezier(.34,1.6,.6,1),translate .45s cubic-bezier(.22,1,.36,1),transform .15s;}
-.sr-btn.cmp-opt-in{opacity:1;scale:1;translate:0 0;pointer-events:auto;}
 
 /* round 3.22 (user): the shell's dev label («engine ready · slides=N» / signals check) is hidden even with ?dev=1 / ?nav=1;
    the slide-jump panel those switches open still works */
 .dev-banner,.dev-banner.show{display:none !important;}
-
-/* round 3.22 (user): the racer picker comes FIRST, as a 3D carousel on a plain dark screen (GSAP turns the ring; each
-   card's transform / opacity / brightness is set per frame from its angle). The intro plays after «शुरू करें». */
-.sr-select{background:radial-gradient(ellipse at 50% 42%,#221D5C 0%,#120F3A 45%,#07081C 100%);gap:14px;justify-content:flex-start;padding-top:70px;}
-.sr-select .sr-title{font-size:50px;}
-.sr-carousel{position:relative;width:1100px;height:380px;perspective:1100px;touch-action:none;user-select:none;cursor:grab;}
-.sr-ring{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;}
-.sr-ring .sr-card{pointer-events:auto;}
-.sr-select .sr-card{position:absolute;left:50%;top:50%;translate:none !important;transition:border-color .25s,box-shadow .25s !important;will-change:transform,opacity;backface-visibility:hidden;}
-.sr-select .sr-card:hover{transform:none;}
-.sr-select .sr-card.on{border-color:#FFD23F;box-shadow:0 0 0 6px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.55);}
-.sr-arrow{position:absolute;top:145px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12);border:4px solid rgba(255,255,255,.55);cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center;transition:background .2s;}
-.sr-arrow:active{background:rgba(255,255,255,.28);}
-.sr-arrow.l{left:40px;}
-.sr-arrow.r{right:40px;}
-.sr-arrow svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;}
-.sr-name{font-family:var(--font-hi);font-size:44px;font-weight:800;color:#FFD23F;min-height:56px;text-shadow:0 3px 0 rgba(0,0,0,.3);}
-.sr-name.pop{animation:srNamePop .35s cubic-bezier(.34,1.6,.6,1);}
-@keyframes srNamePop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
-
-/* round 3.22 (user): no progress strip, no speaker button in the race (the steps still fill, hidden, for the log) */
-.sr-top{display:none !important;}
-/* round 3.22 (user: "glitching"): the star / dust layers are one tile taller than the screen and slide on the GPU
-   (the race loop sets translate3d, wrapping by one tile) instead of repainting background-position every frame */
-.sr-stars.s1{inset:-660px 0 -20px 0;background-position:0 0;will-change:transform;}
-.sr-stars.s2{inset:-470px 0 -20px 0;background-position:0 0;will-change:transform;}
-.sr-dust{inset:-920px 0 -20px 0;background-position:0 0;will-change:transform;}
-.sr-d{will-change:transform;}
-/* the racers' lead: eased every frame by the loop (style.translate), no more `top` transition restarting each 0.5 s */
-.sr-ship{top:0 !important;transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;will-change:transform;}
-/* round 3.22 (user): the margins around the game (wide / tall screens) are the game's own dark sky, not the beige */
-html:has(body.cmp-game){background:#06081E;}
-body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
-/* (the shell fills the bands beside the stage with a mirror of the stage's own background: the game's sky gradient) */
-.stage.cmp-game{background:linear-gradient(#120B3A,#06081E);}
-/* the sky / dust / intro / picker fade out over their last 80px left and right, onto the stage's own gradient (which the
-   bands mirror), so a cloud or the moon never ends in a hard line at the stage's edge on a wide screen */
-.sr-sky,.sr-dust,.sr-intro,.sr-select{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);}
 
 /* =====================================================================================
    ROUND 4 — SME review (2026-12). Later rules win over the rounds above.
@@ -3342,6 +3112,263 @@ body.cmp-seamless .slide-in,body.cmp-seamless #slideHost{animation:none !importa
 .cmp-dragghost{position:absolute;z-index:40;display:flex;align-items:center;justify-content:center;border-radius:28px;background:#fff;border:3px solid #9C86E8;
   box-shadow:0 18px 28px rgba(12,46,92,.22);font-size:76px;font-weight:800;color:#0E2A6B;pointer-events:none;opacity:0;line-height:1;}
 
+/* ---- the title picture: 25 < 32 with their blocks ---- */
+#sgHero .cmp-land2{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:186px;}
+.cmp-lgrp{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.cmp-lnum{font-size:64px;font-weight:800;line-height:1;color:#0E2A6B;font-family:var(--font-hi);}
+.cmp-land2 .cmp-lgrp{opacity:0;transform:translateY(24px) scale(.85);transition:opacity .4s,transform .55s cubic-bezier(.34,1.5,.6,1);}
+.cmp-land2.go .cmp-lgrp{opacity:1;transform:none;transition-delay:.45s;}
+.cmp-land2.go .cmp-lgrp:last-child{transition-delay:.65s;}
+.cmp-lsym{width:92px;height:92px;margin:0 4px 46px;opacity:0;scale:.5;transition:opacity .4s,scale .5s cubic-bezier(.34,1.5,.6,1);}
+.cmp-lsym.on{opacity:1;scale:1;}
+.cmp-lsym .cmp-sym{width:92px;height:92px;}
+.cmp-land2 .cmp-tray-wrap{opacity:1;transform:none;}
+.cmp-land2 .cmp-tray{width:auto;min-height:0;padding:9px 13px;gap:10px;border-width:4px;border-radius:20px;}
+.cmp-land2 .cmp-tray-rods{gap:6px;}
+.cmp-land2 .cmp-tray .cmp-rod{width:14px;}
+.cmp-land2 .cmp-tray-loose{height:calc(var(--k,1) * 17px - 3px);gap:3px;}
+.cmp-land2 .cmp-tray-loose .cmp-cube{width:15px;height:14px;}
+
+/* the page itself never scrolls (a tap / focus on a card could scroll the hidden-overflow body 235 px sideways, moving the
+   whole screen off-centre - the same fix the game got in round 3.20, now on every screen) */
+html,body{overflow:clip;}
+
+/* ==== GAME STYLES (generated from 6_GAME_SPACE_RACE/game.css - do not hand-edit) ==== */
+/* 6_GAME_SPACE_RACE/game.css - the Space Race's styles (every selector .sr-* / cmp-game).
+   Owned by the game developer. inject_cmp.py appends it right after 4_ENGINE/cmp_styles.css, so the shared
+   .cmp-* classes (e.g. .cmp-sym / .cmp-stroke for the < > signs, cmpBtnPulse2, cmpWiggle) can be used here.
+   Comments above each rule are kept from the round they were written in (see CHANGES.md). */
+
+/* =====================================================================================
+   SPACE_RACE
+   ===================================================================================== */
+.stage.cmp-game{background:#0B1240;}
+.stage.cmp-game .header-row,.stage.cmp-game .sw-buddy,.stage.cmp-game .mascot-wrap{display:none;}
+.stage.cmp-game .slide-stage{padding:0;}
+.stage.cmp-game .slide-host{gap:0;}
+.stage.cmp-game .nav-btn{z-index:40;}
+.sr-root{position:relative;flex:1;overflow:hidden;color:#fff;user-select:none;}
+.sr-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#2A2F8F 0%,rgba(42,47,143,0) 55%),radial-gradient(ellipse at 80% 85%,#3A1F7A 0%,rgba(58,31,122,0) 50%),linear-gradient(#0A1140,#16196A);}
+.sr-stars{position:absolute;inset:-20px 0;background-repeat:repeat;}
+.sr-stars.s1{background-image:radial-gradient(1.6px 1.6px at 20px 30px,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 120px 160px,#cfe0ff 98%,transparent),radial-gradient(1.4px 1.4px at 200px 80px,#fff 98%,transparent),radial-gradient(1px 1px at 260px 220px,#fff 98%,transparent);background-size:300px 260px;background-position:0 var(--y1,0);opacity:.7;}
+.sr-stars.s2{background-image:radial-gradient(2.4px 2.4px at 60px 40px,#FFF6B0 98%,transparent),radial-gradient(2px 2px at 340px 260px,#fff 98%,transparent),radial-gradient(2.2px 2.2px at 520px 120px,#cfe0ff 98%,transparent);background-size:600px 420px;background-position:0 var(--y2,0);}
+.sr-deco{position:absolute;inset:0;}
+.sr-d{position:absolute;top:0;display:block;}
+.sr-d.planet{width:120px;height:120px;border-radius:50%;}
+.sr-d.p1{background:radial-gradient(circle at 35% 35%,#FF7AB8,#C2185B 70%);box-shadow:inset -14px -10px 0 rgba(0,0,0,.18);}
+.sr-d.p2{width:150px;height:150px;background:radial-gradient(circle at 35% 35%,#FF6B5A,#C62828 70%);box-shadow:inset -16px -12px 0 rgba(0,0,0,.2);}
+.sr-d.p3{width:90px;height:90px;background:radial-gradient(circle at 35% 35%,#7EE0FF,#2F7BEA 70%);box-shadow:inset -10px -8px 0 rgba(0,0,0,.2);}
+.sr-d.p3::after{content:"";position:absolute;left:-26px;right:-26px;top:38px;height:14px;border-radius:50%;border:4px solid #FFD23F;transform:rotate(-14deg);}
+.sr-d.mini{width:34px;height:28px;border-radius:46% 54% 50% 50%;background:#7C8299;border:3px solid #3A3F57;}
+.sr-top{position:absolute;top:18px;left:0;right:0;display:flex;justify-content:center;z-index:12;}
+.sr-progress{display:flex;gap:12px;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);}
+.sr-step{width:46px;height:16px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .4s,box-shadow .4s;}
+.sr-step.done{background:#FFD23F;box-shadow:0 0 12px rgba(255,210,63,.8);}
+.sr-sound{position:absolute;right:28px;top:-4px;width:64px;height:64px;border-radius:50%;border:4px solid rgba(255,255,255,.7);background:#2E3592;font-size:30px;cursor:pointer;}
+.sr-sound .off{display:none;}
+.sr-sound.muted .on{display:none;}
+.sr-sound.muted .off{display:inline;}
+/* blocker */
+.sr-blocker{position:absolute;left:50%;top:96px;display:flex;align-items:center;z-index:6;transform:translate(-50%,-460px);}
+.sr-blocker.in{transform:translate(-50%,0);transition:transform 2.2s cubic-bezier(.2,.7,.3,1);}
+.sr-blocker.shake{animation:srShake .5s ease;}
+@keyframes srShake{0%,100%{transform:translate(-50%,0);}25%{transform:translate(calc(-50% - 14px),0);}50%{transform:translate(calc(-50% + 12px),0);}75%{transform:translate(calc(-50% - 6px),0);}}
+.sr-rock{position:relative;width:216px;height:216px;margin:0 -10px;display:flex;align-items:center;justify-content:center;}
+.sr-rock-svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s,opacity .5s;}
+.sr-rock-svg .sr-crack{opacity:0;stroke-dasharray:200;stroke-dashoffset:200;}
+.sr-blocker.crack .sr-crack{opacity:1;animation:srCrack .45s ease forwards;}
+@keyframes srCrack{to{stroke-dashoffset:0;}}
+.sr-rnum{position:relative;font-size:96px;font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:6px #1D2133;paint-order:stroke fill;transition:opacity .4s;}
+.sr-slot{position:relative;width:112px;height:112px;border-radius:22px;background:#1F2440;border:6px solid #fff;box-shadow:inset 0 0 14px rgba(0,0,0,.5);}
+.sr-fly{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.3,.7,.3,1),opacity .3s;}
+.sr-fly .cmp-sym{width:84px;height:84px;}
+.sr-fly .cmp-stroke{stroke:#fff;}
+.sr-fly.good .cmp-stroke{stroke:#3DFF7A;filter:drop-shadow(0 0 8px #3DFF7A);}
+.sr-fly.bad .cmp-stroke{stroke:#FF5A5A;}
+.sr-fly.bad{animation:cmpWiggle .55s ease;}
+.sr-fly.out{opacity:0;}
+.sr-blocker.break .sr-rock-svg{transform:scale(1.3);opacity:0;}
+.sr-blocker.break .sr-rnum,.sr-blocker.break .sr-slot{opacity:0;transition:opacity .3s;}
+.sr-bit{position:absolute;left:50%;top:50%;width:26px;height:22px;margin:-11px 0 0 -13px;border-radius:40% 60% 50% 45%;background:#8C93A8;border:3px solid #2E3348;animation:srBit 1.3s ease-out forwards;}
+@keyframes srBit{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0;}}
+/* ships */
+.sr-lanes{position:absolute;left:0;right:0;bottom:172px;height:216px;display:flex;justify-content:center;gap:110px;z-index:8;opacity:0;transition:opacity .5s;}
+.sr-root.racing .sr-lanes{opacity:1;}
+.sr-ship{width:124px;height:216px;position:relative;animation:srBob 1.6s ease-in-out infinite;transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;}
+.sr-ship:nth-child(2){animation-delay:.3s;}
+.sr-ship:nth-child(3){animation-delay:.6s;}
+.sr-ship-svg{width:100%;height:100%;overflow:visible;}
+.sr-ship.me .sr-ship-svg{filter:drop-shadow(0 0 0 #FFD23F) drop-shadow(0 0 4px #FFD23F) drop-shadow(0 0 10px rgba(255,210,63,.8));}
+.sr-ship.me::after{content:"";position:absolute;left:50%;bottom:-14px;width:96px;height:20px;margin-left:-48px;border-radius:50%;border:4px solid #FFD23F;opacity:.85;}
+.sr-flame{transform-origin:60px 168px;animation:srFlame .18s ease-in-out infinite alternate;}
+@keyframes srFlame{from{transform:scaleY(.8);}to{transform:scaleY(1.15);}}
+@keyframes srBob{50%{translate:0 -8px;}}
+.sr-ship.dock{opacity:0;}
+.sr-ship:nth-child(1).dock{transform:translate(234px,-372px) scale(.25);}
+.sr-ship:nth-child(2).dock{transform:translate(0,-372px) scale(.25);}
+.sr-ship:nth-child(3).dock{transform:translate(-234px,-372px) scale(.25);}
+/* control panel */
+.sr-panel{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:48px;padding:12px 40px;border-radius:999px;background:rgba(255,255,255,.10);border:3px solid rgba(255,255,255,.2);z-index:10;opacity:0;transition:opacity .5s;}
+.sr-root.racing .sr-panel{opacity:1;}
+.sr-root.arriving .sr-panel{opacity:0;pointer-events:none;}
+.sr-btn{width:128px;height:128px;border-radius:50%;background:#fff;border:7px solid #8B5BD6;box-shadow:0 6px 0 #5E3BA6;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.55;transition:opacity .3s,transform .15s;}
+.sr-btn .cmp-sym{width:72px;height:72px;}
+.sr-btn .cmp-stroke{stroke:#1B1F5E;}
+.sr-btn.live{opacity:1;}
+.sr-btn.live:active{transform:translateY(4px);box-shadow:0 2px 0 #5E3BA6;}
+/* character selection */
+.sr-select{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:rgba(8,12,48,.35);transition:opacity .45s;}
+.sr-select.gone{opacity:0;pointer-events:none;}
+.sr-title{font-size:52px;font-weight:800;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.25);}
+.sr-cards{display:flex;gap:36px;}
+.sr-card{width:220px;height:300px;border-radius:28px;background:#1B2470;border:5px solid #8E8BE8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.sr-card .sr-ship-svg{width:140px;height:246px;}
+.sr-card:hover{transform:translateY(-6px);}
+.sr-card.on{border-color:#FFD23F;box-shadow:0 0 0 6px rgba(255,210,63,.35),0 0 30px rgba(255,210,63,.6);transform:translateY(-6px) scale(1.04);}
+.sr-go{font-family:var(--font-hi);font-weight:800;font-size:34px;padding:10px 54px;border-radius:999px;border:5px solid #fff;background:#9AA0B8;color:#E6E8F0;cursor:not-allowed;}
+.sr-go.on{background:#FCB717;color:var(--navy);cursor:pointer;animation:cmpBtnPulse2 1.4s ease-in-out infinite;}
+/* finish */
+.sr-station{position:absolute;left:50%;top:-300px;width:460px;transform:translateX(-50%);z-index:5;transition:top 1.8s cubic-bezier(.2,.7,.3,1);}
+.sr-station.in{top:40px;}
+.sr-station-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 0 22px rgba(160,180,255,.5));}
+.sr-finish{position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:120px;gap:22px;opacity:0;pointer-events:none;transition:opacity .6s;}
+.sr-finish.show{opacity:1;pointer-events:auto;}
+.sr-msg{font-size:54px;font-weight:800;color:#FFD23F;text-shadow:0 4px 0 #6A3B00,0 0 24px rgba(255,210,63,.6);text-align:center;}
+.sr-again{font-family:var(--font-hi);font-weight:800;font-size:30px;padding:8px 40px;border-radius:999px;border:4px solid #fff;background:#8B5BD6;color:#fff;cursor:pointer;box-shadow:0 6px 0 #5E3BA6;}
+.sr-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.sr-star{position:absolute;top:-40px;width:30px;height:30px;transform:scale(var(--s,1));background:#FFD23F;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:srFall 2.8s linear infinite;}
+@keyframes srFall{to{top:110%;transform:scale(var(--s,1)) rotate(360deg);}}
+
+/* ==== round 3.20: Space Race — the Mothership Drop art (assets/sr) + race positions ==== */
+/* racer pods: blink sheet (4 frames: open / half / closed / half, 2.75 s open) + engine-flame sheet (6 frames, 12 fps) */
+.sr-pod{--pw:100px;position:relative;display:block;width:var(--pw);height:calc(var(--pw) * 1.5);}
+.sr-pbody,.sr-pflame{position:absolute;display:block;background-repeat:no-repeat;pointer-events:none;}
+.sr-pbody{inset:0;background-size:400% 100%;animation:srBlink 3.25s step-end infinite;}
+.sr-pflame{left:32.5%;top:82%;width:35%;height:40%;background-size:600% 100%;animation:srFlameSp .5s step-end infinite;transform-origin:50% 0;}
+@keyframes srBlink{0%{background-position:0 0}84.6%{background-position:33.333% 0}88.5%{background-position:66.667% 0}92.3%{background-position:100% 0}96.2%{background-position:0 0}}
+@keyframes srFlameSp{0%{background-position:0 0}16.67%{background-position:20% 0}33.33%{background-position:40% 0}50%{background-position:60% 0}66.67%{background-position:80% 0}83.33%{background-position:100% 0}}
+.sr-card .sr-pod{--pw:150px;}
+.sr-card{align-items:flex-start;padding-top:22px;}
+/* the race row: smaller pods so they have room to move up and down between the asteroids and the buttons */
+.sr-lanes{bottom:184px;height:172px;gap:142px;}
+.sr-ship{width:92px;height:172px;top:var(--lead,0px);transition:top 1.1s cubic-bezier(.4,0,.2,1),transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;}
+.sr-ship .sr-pod{--pw:92px;}
+.sr-ship.me .sr-pbody{filter:drop-shadow(0 0 3px #FFD23F) drop-shadow(0 0 9px rgba(255,210,63,.75));}
+.sr-ship.me::after{bottom:auto;top:124px;width:82px;margin-left:-41px;}
+.sr-ship.boost .sr-pflame{animation:srFlameSp .5s step-end infinite,srBoost .9s ease;}
+@keyframes srBoost{30%{scale:1.15 1.6;}}
+@media (prefers-reduced-motion:reduce){ .sr-pbody,.sr-pflame{animation:none;} }
+/* the race sky in the intro's palette, with the new star tiles; far nebula clouds + the blue planet drift by */
+.sr-sky{background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.45),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
+.sr-stars.s1{background-image:url("assets/sr/l1_stars_far.webp");background-size:640px 640px;opacity:.9;}
+.sr-stars.s2{background-image:url("assets/sr/l2_stars_warm.webp");background-size:900px 450px;opacity:.8;}
+.sr-d.pb{width:130px;height:130px;background:url("assets/sr/l3_planet_blue.webp") center/contain no-repeat;}
+.sr-d.neb{width:560px;height:280px;margin-left:-280px;background:center/contain no-repeat;opacity:.75;}
+.sr-d.nebp{background-image:url("assets/sr/l2_nebula_purple.webp");}
+.sr-d.nebt{background-image:url("assets/sr/l2_nebula_teal.webp");}
+.sr-d.nebm{background-image:url("assets/sr/l2_nebula_magenta.webp");}
+/* foreground dust: above the pods, below the buttons; scrolls faster than everything else */
+.sr-dust{position:absolute;inset:-20px 0;z-index:9;pointer-events:none;background:url("assets/sr/l5_dust.webp") repeat;background-size:900px 900px;background-position:0 var(--y3,0);opacity:.45;}
+/* the picker waits for the intro */
+.sr-select.wait{opacity:0;pointer-events:none;}
+.sr-select{background:rgba(8,12,48,.55);}
+/* the intro (built by srIntro) */
+.sr-intro{position:absolute;inset:0;z-index:16;overflow:hidden;background:radial-gradient(ellipse at 35% 15%,rgba(41,19,87,.4),rgba(41,19,87,0) 65%),linear-gradient(#120B3A,#06081E);}
+.sr-iworld{position:absolute;inset:0;}
+.sr-il{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
+.sr-ip,.sr-ig,.sr-isp,.sr-ilane,.sr-istart{position:absolute;left:0;top:0;pointer-events:none;}
+.sr-intro img{max-width:none !important;}
+.sr-ig{transform-origin:0 0;}
+.sr-ipod{transform-origin:50% 85%;}
+.sr-iship{width:800px;height:240px;}
+.sr-ibeam{transform-origin:50% 0;}
+.sr-isp{overflow:hidden;}
+.sr-isp img{position:absolute;left:0;top:0;height:100%;will-change:transform;}
+.sr-itile{position:absolute;background-repeat:repeat;width:5000px;height:6500px;left:-2500px;top:-2500px;}
+.sr-ilane{width:5px;height:500px;background:repeating-linear-gradient(to bottom,rgba(238,242,251,.4) 0 30px,transparent 30px 66px);}
+.sr-istart{left:-650px;top:2090px;width:1300px;height:5px;background:rgba(238,242,251,.53);}
+/* GO! as the race starts */
+.sr-gopop{position:absolute;left:0;right:0;top:210px;z-index:19;text-align:center;pointer-events:none;font-family:var(--font-hi);font-weight:800;font-size:150px;line-height:1;
+  color:#FFF1B8;text-shadow:0 6px 0 #1A2145,0 0 50px rgba(255,176,32,.45);animation:srGo 1.1s ease forwards;}
+@keyframes srGo{0%{opacity:0;scale:1.8}30%{opacity:1;scale:1}75%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+
+/* hidden overflow that can never be scrolled (a focused / clicked button used to scroll the race box and the page,
+   which pushed the whole race off-centre) */
+body.cmp-game,.sr-root,.sr-intro{overflow:clip;}
+
+/* ---- round 3.20: the mothership is the finish station (user: "नई वाली में जाते हुए दिखे") ----
+   600 × 180 (the art's 1600 × 480 registration canvas, scaled), parts stacked exactly; the lights are a 4-frame sheet
+   (8 fps); at "beam" the tractor beam + its shimmer (4 frames, 10 fps) reach down to the pods; "gulp" = a pod went in */
+.sr-station{width:600px;top:-300px;}
+.sr-station.in{top:60px;}               /* the dome stays ~19 px below the progress bar */
+.sr-ms{position:relative;width:600px;height:180px;}
+.sr-ms > img,.sr-mslights{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;}
+.sr-mslights{background-size:400% 100%;background-repeat:no-repeat;animation:srLights .5s step-end infinite;}
+@keyframes srLights{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-msbeam,.sr-msshim{position:absolute;left:50%;top:118px;width:320px;height:440px;margin-left:-160px;background-repeat:no-repeat;
+  opacity:0;transform:scaleY(.6);transform-origin:50% 0;transition:opacity .45s ease,transform .6s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.sr-msbeam{background-size:100% 100%;}
+.sr-msshim{background-size:400% 100%;animation:srShim .4s step-end infinite;}
+@keyframes srShim{0%{background-position:0 0}25%{background-position:33.333% 0}50%{background-position:66.667% 0}75%{background-position:100% 0}}
+.sr-station.beam .sr-msbeam{opacity:.85;transform:none;}
+.sr-station.beam .sr-msshim{opacity:.9;transform:none;}
+.sr-station.gulp .sr-ms{animation:srGulp .6s ease;}
+@keyframes srGulp{40%{scale:1.05;filter:brightness(1.25) drop-shadow(0 0 18px rgba(63,224,197,.8));}}
+.sr-station-svg{display:none;}
+@media (prefers-reduced-motion:reduce){ .sr-mslights,.sr-msshim{animation:none;} }
+/* the race picker: the three racers pop in one by one */
+.sr-select .sr-card{transition:opacity .4s ease,translate .5s cubic-bezier(.22,1,.36,1),transform .2s,border-color .2s,box-shadow .2s;}
+.sr-select .sr-card:not(.cmp-opt-in){opacity:0;translate:0 30px;}
+/* wrong is never red: the race's wrong symbol takes the shell's amber (--wrong #F5A524) */
+.sr-fly.bad .cmp-stroke{stroke:#F5A524;}
+
+/* round 3.22 (user): the race's < > buttons are hidden until the asteroid stops in front of the ship, then pop in one
+   by one (cmpOptsIn adds .cmp-opt-in with the bloop); the other one vanishes when the right one is tapped */
+.sr-root.racing .sr-panel{opacity:0;transition:opacity .3s;}
+.sr-root.racing .sr-panel.on{opacity:1;}
+.sr-root.arriving .sr-panel.on{opacity:0;}
+.sr-btn{opacity:0;scale:.5;translate:0 26px;pointer-events:none;
+  transition:opacity .3s ease,scale .45s cubic-bezier(.34,1.6,.6,1),translate .45s cubic-bezier(.22,1,.36,1),transform .15s;}
+.sr-btn.cmp-opt-in{opacity:1;scale:1;translate:0 0;pointer-events:auto;}
+
+/* round 3.22 (user): the racer picker comes FIRST, as a 3D carousel on a plain dark screen (GSAP turns the ring; each
+   card's transform / opacity / brightness is set per frame from its angle). The intro plays after «शुरू करें». */
+.sr-select{background:radial-gradient(ellipse at 50% 42%,#221D5C 0%,#120F3A 45%,#07081C 100%);gap:14px;justify-content:flex-start;padding-top:70px;}
+.sr-select .sr-title{font-size:50px;}
+.sr-carousel{position:relative;width:1100px;height:380px;perspective:1100px;touch-action:none;user-select:none;cursor:grab;}
+.sr-ring{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none;}
+.sr-ring .sr-card{pointer-events:auto;}
+.sr-select .sr-card{position:absolute;left:50%;top:50%;translate:none !important;transition:border-color .25s,box-shadow .25s !important;will-change:transform,opacity;backface-visibility:hidden;}
+.sr-select .sr-card:hover{transform:none;}
+.sr-select .sr-card.on{border-color:#FFD23F;box-shadow:0 0 0 6px rgba(255,210,63,.3),0 0 40px rgba(255,210,63,.55);}
+.sr-arrow{position:absolute;top:145px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.12);border:4px solid rgba(255,255,255,.55);cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.sr-arrow:active{background:rgba(255,255,255,.28);}
+.sr-arrow.l{left:40px;}
+.sr-arrow.r{right:40px;}
+.sr-arrow svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;}
+.sr-name{font-family:var(--font-hi);font-size:44px;font-weight:800;color:#FFD23F;min-height:56px;text-shadow:0 3px 0 rgba(0,0,0,.3);}
+.sr-name.pop{animation:srNamePop .35s cubic-bezier(.34,1.6,.6,1);}
+@keyframes srNamePop{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+/* round 3.22 (user): no progress strip, no speaker button in the race (the steps still fill, hidden, for the log) */
+.sr-top{display:none !important;}
+/* round 3.22 (user: "glitching"): the star / dust layers are one tile taller than the screen and slide on the GPU
+   (the race loop sets translate3d, wrapping by one tile) instead of repainting background-position every frame */
+.sr-stars.s1{inset:-660px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-stars.s2{inset:-470px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-dust{inset:-920px 0 -20px 0;background-position:0 0;will-change:transform;}
+.sr-d{will-change:transform;}
+/* the racers' lead: eased every frame by the loop (style.translate), no more `top` transition restarting each 0.5 s */
+.sr-ship{top:0 !important;transition:transform 1.4s cubic-bezier(.4,0,.2,1),opacity 1.4s;will-change:transform;}
+/* round 3.22 (user): the margins around the game (wide / tall screens) are the game's own dark sky, not the beige */
+html:has(body.cmp-game){background:#06081E;}
+body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
+/* (the shell fills the bands beside the stage with a mirror of the stage's own background: the game's sky gradient) */
+.stage.cmp-game{background:linear-gradient(#120B3A,#06081E);}
+/* the sky / dust / intro / picker fade out over their last 80px left and right, onto the stage's own gradient (which the
+   bands mirror), so a cloud or the moon never ends in a hard line at the stage's edge on a wide screen */
+.sr-sky,.sr-dust,.sr-intro,.sr-select{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 80px,#000 calc(100% - 80px),transparent 100%);}
+
 /* ---- the race (SME round 4): picker without heading / names, a Play button; bigger racers; shaded asteroids with a
    greyed "?" box; the < > as math signs on raised cards with a clear press ---- */
 .sr-select{padding-top:120px;gap:34px;}
@@ -3367,27 +3394,6 @@ body.cmp-seamless .slide-in,body.cmp-seamless #slideHost{animation:none !importa
 .sr-btn .cmp-sym{width:86px;height:86px;}
 .sr-btn .cmp-stroke{stroke:#2A2F7A;stroke-width:11;}
 .sr-btn.live:active{transform:translateY(6px);box-shadow:0 2px 0 #7F87C2,0 6px 12px rgba(0,0,0,.3);}
-
-/* ---- the title picture: 25 < 32 with their blocks ---- */
-#sgHero .cmp-land2{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:186px;}
-.cmp-lgrp{display:flex;flex-direction:column;align-items:center;gap:4px;}
-.cmp-lnum{font-size:64px;font-weight:800;line-height:1;color:#0E2A6B;font-family:var(--font-hi);}
-.cmp-land2 .cmp-lgrp{opacity:0;transform:translateY(24px) scale(.85);transition:opacity .4s,transform .55s cubic-bezier(.34,1.5,.6,1);}
-.cmp-land2.go .cmp-lgrp{opacity:1;transform:none;transition-delay:.45s;}
-.cmp-land2.go .cmp-lgrp:last-child{transition-delay:.65s;}
-.cmp-lsym{width:92px;height:92px;margin:0 4px 46px;opacity:0;scale:.5;transition:opacity .4s,scale .5s cubic-bezier(.34,1.5,.6,1);}
-.cmp-lsym.on{opacity:1;scale:1;}
-.cmp-lsym .cmp-sym{width:92px;height:92px;}
-.cmp-land2 .cmp-tray-wrap{opacity:1;transform:none;}
-.cmp-land2 .cmp-tray{width:auto;min-height:0;padding:9px 13px;gap:10px;border-width:4px;border-radius:20px;}
-.cmp-land2 .cmp-tray-rods{gap:6px;}
-.cmp-land2 .cmp-tray .cmp-rod{width:14px;}
-.cmp-land2 .cmp-tray-loose{height:calc(var(--k,1) * 17px - 3px);gap:3px;}
-.cmp-land2 .cmp-tray-loose .cmp-cube{width:15px;height:14px;}
-
-/* the page itself never scrolls (a tap / focus on a card could scroll the hidden-overflow body 235 px sideways, moving the
-   whole screen off-centre - the same fix the game got in round 3.20, now on every screen) */
-html,body{overflow:clip;}
 
 /* ==== CMP STYLES END ==== */
 </style>
@@ -13100,6 +13106,77 @@ function cmpHandDrag(T, root, from, to){
   return { stop };
 }
 
+/* (the Space Race - slide type SPACE_RACE - lives in 6_GAME_SPACE_RACE/game.js; inject_cmp.py adds it
+    right after this file) */
+
+/* ---------------- slide-change cleanup (wraps the engine's mountSlide; behaviour otherwise unchanged) ---------------- */
+const _cmpMountSlide = mountSlide;
+mountSlide = function(idx){
+  CMP.tok++; CMP.timers.forEach(clearTimeout); CMP.timers = []; cmpIdleStop(); if(typeof srMusicStop === "function") srMusicStop();
+  const st = $("stage"); st.classList.remove("cmp-wide", "cmp-game", "cmp-dimmed", "cmp-sortpage"); document.body.classList.remove("cmp-game");
+  if(BGM.el) BGM.el.muted = false;
+  document.querySelectorAll(".cmp-overlay").forEach(o => o.remove());
+  return _cmpMountSlide(idx);
+};
+
+/* ---------------- the landing picture (card.landing_hero.kind "cmp_story") ----------------
+   The shell draws the landing (sky, card, title, waving Swiftee, speaker, play button). This fills its picture slot
+   (SME round 4): 25 and 32 in a large font, each with its blocks below; the < between them appears as the greeting
+   says «सही चिह्न लगाना» (its recorded word timing), and flashes there again when the greeting is replayed. */
+(function cmpLanding(){
+  const h = CARD.landing_hero, el = document.getElementById("sgHero");
+  if(!h || h.kind !== "cmp_story" || !el) return;
+  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lnum">${n}</div>${cmpTray(n)}</div>`;
+  el.innerHTML = `<div class="cmp-land cmp-land2">${grp(h.left.n)}<div class="cmp-lsym">${cmpSym(h.symbol || "<")}</div>${grp(h.right.n)}</div>`;
+  const slot = el.querySelector(".cmp-lsym"), sym = slot.querySelector(".cmp-sym");
+  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
+  if(document.body.classList.contains("loaded")) go();
+  else new MutationObserver((m, o)=>{ if(document.body.classList.contains("loaded")){ o.disconnect(); go(); } })
+         .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  let tm = 0;
+  const isGreeting = ()=> /vo_landing\./.test(voEl.getAttribute("data-asset") || voEl.currentSrc || "");   /* the shell plays a blob: copy; data-asset names the file */
+  voEl.addEventListener("playing", ()=>{
+    if(!isGreeting()) return;
+    clearTimeout(tm);
+    const rate = voEl.playbackRate || 1;
+    const dur = isFinite(voEl.duration) && voEl.duration > 0 ? voEl.duration * 1000 / rate : cmpLineMs("vo_landing");
+    const ms = cmpCueMs("vo_landing", h.symbol_cue || "चिह्न", dur) - voEl.currentTime * 1000 / rate;
+    tm = setTimeout(()=>{
+      if(!isGreeting() || voEl.paused || !slot.isConnected) return;
+      if(!slot.classList.contains("on")){ slot.classList.add("on"); sym.classList.add("cmp-draw"); setTimeout(()=> cmpFlash(sym), 700); }
+      else cmpFlash(sym);
+    }, Math.max(0, ms));
+  });
+})();
+
+
+/* ---------------- round 3.21: the title screen's speaker holds the Play button ----------------
+   QA checklist: "When the speaker button is clicked, the play button should be immediately disabled" (and "the Play button
+   pulsates immediately after the VO is complete"). A speaker tap that replays the greeting greys Play out and makes it
+   untappable at once; the moment the greeting ends, Play is live again and pulses. (The shell's own landing code is
+   untouched: this listens beside it.) */
+(function(){
+  const vo = document.getElementById("sgVo"), btn = document.getElementById("sgBtn");
+  if(!vo || !btn) return;
+  let held = false;
+  const release = ()=>{ if(!held) return; held = false;
+    btn.classList.remove("cmp-play-hold"); btn.setAttribute("aria-disabled", "false");
+    btn.classList.remove("idle-pulse"); void btn.offsetWidth; btn.classList.add("idle-pulse"); };
+  vo.addEventListener("click", ()=> setTimeout(()=>{
+    if(btn.classList.contains("sg-waiting") || !isPlaying) return;     // Play not out yet (first greeting), or nothing replayed
+    held = true; btn.classList.add("cmp-play-hold"); btn.setAttribute("aria-disabled", "true"); btn.classList.remove("idle-pulse");
+    const done = ()=>{ ["ended", "error", "pause"].forEach(t => voEl.removeEventListener(t, done)); release(); };
+    ["ended", "error", "pause"].forEach(t => voEl.addEventListener(t, done));
+  }, 0));
+  btn.addEventListener("click", e =>{ if(held){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
+
+/* ==== GAME MODULE (generated from 6_GAME_SPACE_RACE/game.js - do not hand-edit) ==== */
+/* 6_GAME_SPACE_RACE/game.js - the Space Race (slide type SPACE_RACE).
+   Owned by the game developer. inject_cmp.py pastes it right after 4_ENGINE/cmp_modules.js, inside the same
+   <script>, so every shared helper (cmpSay, cmpEl, cmpSym, cmpOptsIn, CMP, T.after, ...) is available here.
+   See 6_GAME_SPACE_RACE/README.md. */
+
 /* =====================================================================================
    SPACE_RACE — deck slides 20-22: pick a creature, fly up, clear 5 asteroid blockers by
    choosing < or >, reach the space station. Wrong = error sound only (no hint/VO/hand, ever).
@@ -13496,68 +13573,6 @@ SlideModules.SPACE_RACE = {
     state.replayAudio = ()=>{ if(!picked) cmpSay(T, A.choose); };
   }
 };
-
-/* ---------------- slide-change cleanup (wraps the engine's mountSlide; behaviour otherwise unchanged) ---------------- */
-const _cmpMountSlide = mountSlide;
-mountSlide = function(idx){
-  CMP.tok++; CMP.timers.forEach(clearTimeout); CMP.timers = []; cmpIdleStop(); srMusicStop();
-  const st = $("stage"); st.classList.remove("cmp-wide", "cmp-game", "cmp-dimmed", "cmp-sortpage"); document.body.classList.remove("cmp-game");
-  if(BGM.el) BGM.el.muted = false;
-  document.querySelectorAll(".cmp-overlay").forEach(o => o.remove());
-  return _cmpMountSlide(idx);
-};
-
-/* ---------------- the landing picture (card.landing_hero.kind "cmp_story") ----------------
-   The shell draws the landing (sky, card, title, waving Swiftee, speaker, play button). This fills its picture slot
-   (SME round 4): 25 and 32 in a large font, each with its blocks below; the < between them appears as the greeting
-   says «सही चिह्न लगाना» (its recorded word timing), and flashes there again when the greeting is replayed. */
-(function cmpLanding(){
-  const h = CARD.landing_hero, el = document.getElementById("sgHero");
-  if(!h || h.kind !== "cmp_story" || !el) return;
-  const grp = n => `<div class="cmp-lgrp"><div class="cmp-lnum">${n}</div>${cmpTray(n)}</div>`;
-  el.innerHTML = `<div class="cmp-land cmp-land2">${grp(h.left.n)}<div class="cmp-lsym">${cmpSym(h.symbol || "<")}</div>${grp(h.right.n)}</div>`;
-  const slot = el.querySelector(".cmp-lsym"), sym = slot.querySelector(".cmp-sym");
-  const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
-  if(document.body.classList.contains("loaded")) go();
-  else new MutationObserver((m, o)=>{ if(document.body.classList.contains("loaded")){ o.disconnect(); go(); } })
-         .observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  let tm = 0;
-  const isGreeting = ()=> /vo_landing\./.test(voEl.getAttribute("data-asset") || voEl.currentSrc || "");   /* the shell plays a blob: copy; data-asset names the file */
-  voEl.addEventListener("playing", ()=>{
-    if(!isGreeting()) return;
-    clearTimeout(tm);
-    const rate = voEl.playbackRate || 1;
-    const dur = isFinite(voEl.duration) && voEl.duration > 0 ? voEl.duration * 1000 / rate : cmpLineMs("vo_landing");
-    const ms = cmpCueMs("vo_landing", h.symbol_cue || "चिह्न", dur) - voEl.currentTime * 1000 / rate;
-    tm = setTimeout(()=>{
-      if(!isGreeting() || voEl.paused || !slot.isConnected) return;
-      if(!slot.classList.contains("on")){ slot.classList.add("on"); sym.classList.add("cmp-draw"); setTimeout(()=> cmpFlash(sym), 700); }
-      else cmpFlash(sym);
-    }, Math.max(0, ms));
-  });
-})();
-
-
-/* ---------------- round 3.21: the title screen's speaker holds the Play button ----------------
-   QA checklist: "When the speaker button is clicked, the play button should be immediately disabled" (and "the Play button
-   pulsates immediately after the VO is complete"). A speaker tap that replays the greeting greys Play out and makes it
-   untappable at once; the moment the greeting ends, Play is live again and pulses. (The shell's own landing code is
-   untouched: this listens beside it.) */
-(function(){
-  const vo = document.getElementById("sgVo"), btn = document.getElementById("sgBtn");
-  if(!vo || !btn) return;
-  let held = false;
-  const release = ()=>{ if(!held) return; held = false;
-    btn.classList.remove("cmp-play-hold"); btn.setAttribute("aria-disabled", "false");
-    btn.classList.remove("idle-pulse"); void btn.offsetWidth; btn.classList.add("idle-pulse"); };
-  vo.addEventListener("click", ()=> setTimeout(()=>{
-    if(btn.classList.contains("sg-waiting") || !isPlaying) return;     // Play not out yet (first greeting), or nothing replayed
-    held = true; btn.classList.add("cmp-play-hold"); btn.setAttribute("aria-disabled", "true"); btn.classList.remove("idle-pulse");
-    const done = ()=>{ ["ended", "error", "pause"].forEach(t => voEl.removeEventListener(t, done)); release(); };
-    ["ended", "error", "pause"].forEach(t => voEl.addEventListener(t, done));
-  }, 0));
-  btn.addEventListener("click", e =>{ if(held){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-})();
 
 /* ==== CMP MODULES END ==== */
 

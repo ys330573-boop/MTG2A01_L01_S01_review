@@ -246,21 +246,13 @@ def sort_slide(sid, pivot, items):
 
 slides.append(sort_slide("P04", 50, [49, 38, 72, 27, 61, 55]))
 
-# the race: fresh numbers only - none of them appears anywhere earlier in the lesson, none repeats
-slides.append({
-    "id": "GAME", "phase": "practice", "eis": "symbolic", "type": "SPACE_RACE",
-    "prompt_hi": "अपना साथी चुनिए।",
-    "audio": {
-        "choose": vo("vo_game_choose", "अपना साथी चुनिए।"),
-        "start": vo("vo_game_start", "आपको अपने साथी को अंतरिक्ष स्टेशन तक पहुँचाना है! सही चिह्न चुनकर रास्ता खोलिए।"),
-        "finish": vo("vo_game_finish", "शाबाश! आपने अपने साथी को अंतरिक्ष स्टेशन तक पहुँचा दिया!"),
-    },
-    "data": {
-        "blockers": [[92, 48], [36, 63], [75, 57], [24, 21], [83, 86]],
-        "creatures": [{"id": "dino", "name": "डिनो"}, {"id": "alien", "name": "एलियन"}, {"id": "dragon", "name": "ड्रैगन"}],
-        "signal_name": "space_race_completed",
-    },
-})
+# the race lives in its own folder (6_GAME_SPACE_RACE - the game developer's): its slide, numbers and VO lines
+import importlib.util as _ilu
+sys.dont_write_bytecode = True                     # no __pycache__ inside the game folder
+_gs = _ilu.spec_from_file_location("game_spec", os.path.join(ROOT, "6_GAME_SPACE_RACE", "game_spec.py"))
+_gm = _ilu.module_from_spec(_gs)
+_gs.loader.exec_module(_gm)
+slides.append(_gm.game_slide(vo))
 
 slides.append({
     "id": "CEL", "phase": "practice", "eis": "symbolic", "type": "CELEBRATION",
@@ -426,8 +418,10 @@ for f in sorted(os.listdir(audio_dir)):
     if i in AUDIO_TEXT and ext in (".ogg", ".mp3", ".wav"):
         card["assets"]["audio"][i] = f"assets/voiceover/{f}"
 # when each word starts in each recorded clip (1_SPEC/gen_vo_edge.py) - only for clips whose text is still current
-times_path = os.path.join(ROOT, "1_SPEC", "vo_word_times.json")
-times = json.load(open(times_path, encoding="utf-8")) if os.path.exists(times_path) else {}
+times = {}
+for times_path in (os.path.join(ROOT, "1_SPEC", "vo_word_times.json"), os.path.join(ROOT, "6_GAME_SPACE_RACE", "vo_word_times.json")):
+    if os.path.exists(times_path):
+        times.update(json.load(open(times_path, encoding="utf-8")))
 card["assets"]["vo_words"] = {i: {"ms": t["ms"], "w": [[w[0], w[1]] for w in t["words"]]}
                               for i, t in sorted(times.items())
                               if i in card["assets"]["audio"] and t.get("text") == AUDIO_TEXT.get(i)}
@@ -440,6 +434,9 @@ have = card["assets"]["audio"]
 print(f"card {SKILL}: {len(slides)} slides {phase_counts} · {len(AUDIO_TEXT)} VO lines "
       f"({len(have)} recorded, {len(card['assets']['vo_words'])} with word timings"
       f"{'; missing: ' + ', '.join(sorted(set(AUDIO_TEXT) - set(have))) if len(have) < len(AUDIO_TEXT) else ''}) · pruned {pruned or 'none'}")
+gi = next((k for k, s in enumerate(slides) if s["type"] == "SPACE_RACE"), None)
+if gi is not None:
+    print(f"the Space Race is slide {gi}: open 3_CURRENT_BUILD/index.html?slide={gi} to go straight to it")
 import subprocess
 r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "4_ENGINE", "inject_cmp.py")])
 sys.exit(r.returncode)

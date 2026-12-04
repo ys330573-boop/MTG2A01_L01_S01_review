@@ -4,6 +4,9 @@
   + 3_CURRENT_BUILD/card.json       (from 1_SPEC/build_skill_MTG2A01_L01_S01.py)
   + 4_ENGINE/cmp_styles.css         (appended to the shell's stylesheet, between fences)
   + 4_ENGINE/cmp_modules.js         (injected just before the shell's boot(), between fences)
+  + 6_GAME_SPACE_RACE/game.css      (the Space Race - the game developer's folder: appended right after cmp_styles.css)
+  + 6_GAME_SPACE_RACE/game.js       (                                              pasted right after cmp_modules.js)
+  + 6_GAME_SPACE_RACE/assets/sr/    (copied to 3_CURRENT_BUILD/assets/sr/ on every build - edit the game folder's copy)
   ->  3_CURRENT_BUILD/index.html    (one file, as the reference ships)
 
 Plus four small, asserted patches to the shell (each fails the build if its anchor moves):
@@ -18,12 +21,13 @@ Run from the handoff root:  python -I 4_ENGINE/inject_cmp.py   (the builder runs
 """
 import sys as _sys
 _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 BUILD = os.path.join(ROOT, "3_CURRENT_BUILD")
 BASE = os.path.join(HERE, "_baseline", "index.html")
+GAME = os.path.join(ROOT, "6_GAME_SPACE_RACE")
 BASE_SHA = "039ee0fa5a073241b23a0b037a1cf84fedbf4579e21ce148a3023c6de15d5e76"
 MY_TYPES = {"CMP_TAP_BIGGER": "mcq", "CMP_SYMBOL_FILL": "mcq", "CMP_REF_PICK": "mcq",
             "CMP_TRUE_STATEMENT": "mcq", "CMP_SORT": "drag_sort", "SPACE_RACE": "game"}
@@ -50,7 +54,9 @@ html = read(BASE)
 card_txt = read(os.path.join(BUILD, "card.json")).strip()
 card = json.loads(card_txt)
 js_src, css_src = read(os.path.join(HERE, "cmp_modules.js")), read(os.path.join(HERE, "cmp_styles.css"))
-for name, text in (("cmp_modules.js", js_src), ("cmp_styles.css", css_src), ("card.json", card_txt)):
+game_js, game_css = read(os.path.join(GAME, "game.js")), read(os.path.join(GAME, "game.css"))
+for name, text in (("cmp_modules.js", js_src), ("cmp_styles.css", css_src), ("game.js", game_js), ("game.css", game_css),
+                   ("card.json", card_txt)):
     for i, line in enumerate(text.splitlines(), 1):
         if re.search(r"</\s*(script|style)\b", line, re.I):
             die(f"{name}:{i} contains a closing </script>/</style> tag")
@@ -75,7 +81,8 @@ if len(m) < 2:
     die("expected the shell's two <style> blocks")
 end = html.index("</style>", m[1].end())
 html = html[:end] + ("\n/* ==== CMP STYLES BEGIN ==== (generated from 4_ENGINE/cmp_styles.css - do not hand-edit) */\n"
-                     + css_src + "\n/* ==== CMP STYLES END ==== */\n") + html[end:]
+                     + css_src + "\n/* ==== GAME STYLES (generated from 6_GAME_SPACE_RACE/game.css - do not hand-edit) ==== */\n"
+                     + game_css + "\n/* ==== CMP STYLES END ==== */\n") + html[end:]
 
 # P1 xAPI lists
 qf = 'var QUESTION_FORMAT = { PV_MERGE_MCQ:"mcq", MENTAL_MCQ:"mcq", PV_NUMPAD:"numeric_input" };'
@@ -90,6 +97,14 @@ html = once(html, "play(landSrc, ()=>{ if(voEl.ended){ _greetingHeard = true; re
 #    at 18 s the shell forced Play on while the greeting was still speaking (a tap then was swallowed by the VO lock)
 html = once(html, "_startWatchT = setTimeout(()=> releaseStart(true), 18000);",
             "_startWatchT = setTimeout(()=> releaseStart(true), 26000);", "P6 landing watchdog")
+# the game's art: 6_GAME_SPACE_RACE/assets/sr is the source; the served copy is replaced on every build
+src_art, dst_art = os.path.join(GAME, "assets", "sr"), os.path.join(BUILD, "assets", "sr")
+if not os.path.isdir(src_art):
+    die("6_GAME_SPACE_RACE/assets/sr is missing")
+if os.path.isdir(dst_art):
+    shutil.rmtree(dst_art)
+shutil.copytree(src_art, dst_art)
+
 # P3 ASSET_SIZES
 sizes = {}
 for dp, _, fs in os.walk(os.path.join(BUILD, "assets")):
@@ -114,7 +129,8 @@ anchor = "\nboot();\n"
 if html.count(anchor) != 1:
     die("could not find the single boot() call")
 html = html.replace(anchor, "\n/* ==== CMP MODULES BEGIN ==== (generated from 4_ENGINE/cmp_modules.js - do not hand-edit) */\n"
-                    + js_src + "\n/* ==== CMP MODULES END ==== */\n" + anchor)
+                    + js_src + "\n/* ==== GAME MODULE (generated from 6_GAME_SPACE_RACE/game.js - do not hand-edit) ==== */\n"
+                    + game_js + "\n/* ==== CMP MODULES END ==== */\n" + anchor)
 
 out = os.path.join(BUILD, "index.html")
 open(out, "w", encoding="utf-8", newline="\n").write(html)

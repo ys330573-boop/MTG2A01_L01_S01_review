@@ -6,7 +6,7 @@
 For every line in 3_CURRENT_BUILD/card.json (assets.audio_text) that has no clip yet:
   - synthesises it (edge-tts sends the line's TEXT to Microsoft's speech service - nothing else),
   - converts it to Ogg/Opus mono (the reference shell's format) -> 3_CURRENT_BUILD/assets/voiceover/<id>.ogg,
-  - stores when each word starts -> 1_SPEC/vo_word_times.json. The builder copies those timings into the card
+  - stores when each word starts -> 1_SPEC/vo_word_times.json (the game's vo_game_* lines: 6_GAME_SPACE_RACE/vo_word_times.json). The builder copies those timings into the card
     (assets.vo_words) and the screens fire every PPT trigger on its WORD ("reveal 34" on «चौंतीस»).
 The three phase-transition lines (vo_pt_*) are the reference build's own lip-synced recordings: never replaced.
 --force re-records lines that already have a clip (except vo_pt_*). Needs ffmpeg on PATH (or FFMPEG=<path>).
@@ -19,6 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARD = os.path.join(ROOT, "3_CURRENT_BUILD", "card.json")
 VO_DIR = os.path.join(ROOT, "3_CURRENT_BUILD", "assets", "voiceover")
 TIMES = os.path.join(ROOT, "1_SPEC", "vo_word_times.json")
+GAME_TIMES = os.path.join(ROOT, "6_GAME_SPACE_RACE", "vo_word_times.json")   # the game's lines (vo_game_*) - kept apart
+is_game = lambda i: i.startswith("vo_game_")
 args = sys.argv[1:]
 FORCE = "--force" in args
 VOICE = args[args.index("--voice") + 1] if "--voice" in args else "hi-IN-SwaraNeural"
@@ -31,7 +33,10 @@ FFPROBE = os.path.join(os.path.dirname(FFMPEG), "ffprobe" + (".exe" if FFMPEG.lo
 import edge_tts
 
 text = json.load(open(CARD, encoding="utf-8"))["assets"]["audio_text"]
-times = json.load(open(TIMES, encoding="utf-8")) if os.path.exists(TIMES) else {}
+times = {}
+for _p in (TIMES, GAME_TIMES):
+    if os.path.exists(_p):
+        times.update(json.load(open(_p, encoding="utf-8")))
 os.makedirs(VO_DIR, exist_ok=True)
 
 
@@ -86,8 +91,11 @@ async def one(i, sem):
 async def main():
     sem = asyncio.Semaphore(4)
     res = await asyncio.gather(*(one(i, sem) for i in todo))
-    json.dump(dict(sorted(times.items())), open(TIMES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"recorded {sum(res)}/{len(todo)} · timings in 1_SPEC/vo_word_times.json")
+    lesson = {k: v for k, v in sorted(times.items()) if not is_game(k)}
+    game = {k: v for k, v in sorted(times.items()) if is_game(k)}
+    json.dump(lesson, open(TIMES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(game, open(GAME_TIMES, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"recorded {sum(res)}/{len(todo)} · timings in 1_SPEC/vo_word_times.json (game: 6_GAME_SPACE_RACE/vo_word_times.json)")
     if not all(res):
         sys.exit(1)
 

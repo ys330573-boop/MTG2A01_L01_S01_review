@@ -46,6 +46,7 @@ MTG2A01_L01_S01_DEV_HANDOFF/
 ├── 3_CURRENT_BUILD/              THE GAME  ->  index.html · card.json · assets/   (Go Live serves this)
 ├── 4_ENGINE/                     pinned reference shell + this lesson's modules + injector
 ├── 5_CURRENT_BUILD_SCREENSHOTS/  round1/ · round2/ · round3/
+├── 6_GAME_SPACE_RACE/           the Space Race (game.js · game.css · game_spec.py · assets/sr) - the game developer's folder
 ├── .vscode/settings.json         Go Live -> the game
 ├── ASSETS.md                     art brief: every asset + sprite sheet to make (for the illustrator)
 ├── CHANGES.md · README.md · MTG2A01_L01_S01_review.pptx · vercel.json
@@ -58,6 +59,7 @@ MTG2A01_L01_S01_DEV_HANDOFF/
 | `2_MOCKUPS/` | the SME's mock-ups |
 | `3_CURRENT_BUILD/` | **the lesson** — `index.html` (one file, as the reference ships), `card.json`, `assets/` |
 | `4_ENGINE/` | `_baseline/index.html` (the reference, untouched) · `cmp_modules.js` · `cmp_styles.css` · `inject_cmp.py` · `_baseline_round2/` |
+| `6_GAME_SPACE_RACE/` | **the game, kept apart** so it can be built in parallel: its code, styles, data, VO timings and art. The builder pulls it into the one `index.html`; see its own README |
 | `5_CURRENT_BUILD_SCREENSHOTS/` | round 1, round 2 and round 3 captures (the QA driver writes `round3/`) |
 
 ## Running it

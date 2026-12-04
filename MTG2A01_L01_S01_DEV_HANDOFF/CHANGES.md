@@ -1,5 +1,31 @@
 # CHANGES — MTG2A01_L01_S01 «बड़ी, छोटी या बराबर»
 
+## Game split into its own folder (2026-12-04)
+
+**Ask (user):** move the game into a separate folder, so a second developer can work on it without clashing with the
+rest of the lesson; combine later.
+
+- **New `6_GAME_SPACE_RACE/`:** the game now lives here. The rest of the lesson is in `1_SPEC/` and `4_ENGINE/`.
+
+  | file | moved from |
+  |---|---|
+  | `game.js` | the SPACE_RACE block of `4_ENGINE/cmp_modules.js` |
+  | `game.css` | every `.sr-*` / `cmp-game` rule of `4_ENGINE/cmp_styles.css`, split rule by rule; no rule mixed the two |
+  | `game_spec.py` | the GAME slide and its three VO lines, from the builder |
+  | `assets/sr/` | the game art |
+  | `vo_word_times.json` | the `vo_game_*` word timings |
+
+  The folder also has a README for the game developer.
+- **It is already combined:**
+  - `inject_cmp.py` adds `game.css` and `game.js` right after the shared files, and copies `assets/sr/` into the build.
+  - The builder takes the game slide from `game_spec.py`.
+  - `gen_vo_edge.py` writes `vo_game_*` timings to the game folder.
+  - Nothing has to be pasted back later.
+- **Nothing changed for the child:**
+  - `card.json` is byte-identical.
+  - Game screenshots before and after the split match; only the randomly placed background planets differ.
+  - QA: **109 pass / 0 fail**, no console errors.
+
 ## Round 4 — SME review (2026-12-04)
 
 **Ask (user):** apply every SME suggestion (title, T01–T05, G01–G06, P01–P05, game). The user will send any VO
