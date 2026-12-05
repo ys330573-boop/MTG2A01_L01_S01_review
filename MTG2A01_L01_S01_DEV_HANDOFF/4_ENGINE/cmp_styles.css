@@ -880,3 +880,57 @@ body:not(.cmp-game) .cmp-sym .cmp-stroke{stroke:#6A45D8;stroke-width:16;stroke-l
 #sgTitle.cmp-tgo .cmp-tw{animation:cmpTitleDrop .7s cubic-bezier(.34,1.6,.6,1) both;animation-delay:calc(var(--i) * .14s);}
 @keyframes cmpTitleDrop{from{transform:translateY(-120px);opacity:0;}60%{opacity:1;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion:reduce){ #sgTitle .cmp-tw{opacity:1;animation:none !important;} }
+
+/* ---- cover page, user 2026-12-05 («the title looks cut at the top; zoom the numbers a little; use sign 08 Sticker»):
+   - the title's words are painted by a gradient clipped to each word's box, and that box was one line tall (line-height 1):
+     the marks above the line («ं», «ों», «ी») stuck out of it and were not painted. Each word's box now reaches .3em above and
+     .14em below the line (padding), with the same negative margin so nothing moves;
+   - the title + cards block starts 6 px higher (top 20), the cards are 1.1x (zoom, fixed height dropped, 22 px clear of
+     the title for the tabs that ride on the card tops), the numbers on the tabs 36 -> 44 px (1.34x with the zoom);
+     Play sits 12 px lower - measured: title / tabs / cards / sign / Play never touch;
+   - the < is variation 08 «Sticker»: solid neon blue #1E90FF on a white rim (a second line under it, drawn in with it)
+     and a soft shadow - it replaces the violet sign's white glow on this screen only */
+#sgTitle .cmp-tw{padding:.3em .06em .14em;margin:-.3em -.06em -.14em;}
+.sg-card .sg-content.has-hero:has(.cmp-land){top:20px;gap:12px;}
+#sgHero .cmp-land2{zoom:1.1;height:auto;margin-top:22px;}
+.cmp-lpv-tab .cmp-lnum{font-size:44px;}
+.sg-btn.sg-btn--art.sg-btn--play{bottom:16px;}
+#sgHero .cmp-lsym .cmp-sym{filter:drop-shadow(0 3px 4px rgba(11,61,140,.35));}
+#sgHero .cmp-lsym .cmp-stroke{stroke:#1E90FF;stroke-width:15;}
+#sgHero .cmp-lsym .cmp-rim{fill:none;stroke:#FFFFFF;stroke-width:26;stroke-linecap:round;stroke-linejoin:round;}
+#sgHero .cmp-lsym .cmp-sym.cmp-draw .cmp-rim{stroke-dasharray:100;animation:cmpDraw 1s ease both;}
+
+/* ---- user 2026-12-05: every < / > of the lesson is variation 07 «3D solid» - solid neon blue #1E90FF on a darker blue
+   base #0A5BC4 (a second line under it, 4 units lower: it scales with the sign and leaves the highlight filters alone).
+   Not on the cover (its «Sticker» sign, above) and not in the game (body.cmp-game keeps its own signs). The tracing sign
+   follows: its dotted outline, start dot and scratch colour (cmpTraceSVG's gradient) are blue now, and the finished
+   sign gets the same base. */
+body:not(.cmp-game) .cmp-sym .cmp-stroke{stroke:#1E90FF;stroke-width:16;}
+.cmp-sym .cmp-base{fill:none;stroke:#0A5BC4;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;}
+body.cmp-game .cmp-sym .cmp-base,#sgHero .cmp-sym .cmp-base{display:none;}
+.cmp-sym.cmp-draw .cmp-base{stroke-dasharray:100;animation:cmpDraw 1s ease both;}
+.cmp-symintro .cmp-sym.cmp-draw .cmp-base{animation:cmpDraw 1s cubic-bezier(.45,0,.2,1) .25s both;}
+.cmp-trace .tr-base{opacity:0;transition:opacity .35s ease;}
+.cmp-trace.done .tr-base{opacity:1;}
+.cmp-trace .tr-outline{stroke:#2F86E8;}
+.cmp-trace .tr-demo{stroke:#CFE6FF;}
+.cmp-trace .tr-start{fill:#1E90FF;}
+
+/* ---- P04, user 2026-12-05: the right box («50 से बड़ी») has a LIGHT BLUE outline (was green #45AE5C), a pale blue tint,
+   and a blue label pill a shade deeper than the outline so its white text stays readable. The left (violet) box is as it was. */
+.cmp-bin.big{background:#F1F8FE;border-color:#6EC1F7;color:#1D6FB8;}
+.cmp-bin.big .cmp-bin-lbl{background:#3D9FE6;box-shadow:0 4px 0 #2A84C9;}
+
+/* ---- user 2026-12-05: no ✓ tick badge on a right answer, anywhere (the green box already marks it) */
+.cmp-tick{display:none !important;}
+
+/* ---- P04, user 2026-12-05: the cards wait in a TRAY under the boxes - three at a time. A soft panel sized for three
+   cards; a card's place folds away (width -> 0) once no card is left to take it, so the cards left stay centred; after
+   the last card the tray fades down and away (then the confetti). */
+.cmp-chiptray{display:flex;justify-content:center;align-items:center;width:540px;height:184px;padding:0 18px;box-sizing:border-box;
+  border-radius:36px;background:#F3F7FD;border:3px solid #D5E2F4;box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 6px 0 #E2EAF6;
+  transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1);}
+.cmp-chiptray.gone{opacity:0;transform:translateY(46px) scale(.92);pointer-events:none;}
+.cmp-chiptray .cmp-chips{gap:0;justify-content:center;}
+.cmp-chiptray .cmp-chip-slot{margin:0 12px;transition:width .4s cubic-bezier(.4,0,.2,1),margin .4s cubic-bezier(.4,0,.2,1),opacity .25s;}
+.cmp-chiptray .cmp-chip-slot.cmp-slot-out{width:0;margin:0;opacity:0;}

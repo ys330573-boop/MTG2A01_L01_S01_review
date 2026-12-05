@@ -10,9 +10,9 @@ lesson, so nothing needs copying back later.
 
 | file | what it is |
 |---|---|
-| `game.js` | the game's code: the picker carousel, intro, race, asteroids, `<` `>` buttons, docking and music |
+| `game.js` | the game's code: intro, race, asteroids, `<` `>` buttons, docking and music. No racer picker since 2026-12-05: the child flies Swiftee's UFO (`assets/sr/sp_ufo_swiftee.webp`) in the middle lane |
 | `game.css` | the game's styles (every selector is `.sr-*` or `cmp-game`) |
-| `game_spec.py` | the game's data: the five asteroid number pairs, the three racers and the three VO lines |
+| `game_spec.py` | the game's data: the five asteroid number pairs, the player (`swiftee`), the other racers (the first two race) and the two VO lines |
 | `assets/sr/` | the game's art (WebP). The build copies this folder to `3_CURRENT_BUILD/assets/sr/`, so always edit **this** copy |
 | `vo_word_times.json` | word timings for the game's VO lines, written by `1_SPEC/gen_vo_edge.py`; don't hand-edit |
 

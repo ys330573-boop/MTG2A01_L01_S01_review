@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google" content="notranslate">   <!-- user 2026-11-05 ("ye translation ka pop up kisi bhi file me nahi aana chahiye"), as MTG2A03 / MTG2A04 (QA 2026-10-22): no browser translate popup -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">   <!-- [responsive] the page fills the whole screen (notch, home bar); app.js fits the stage inside the safe area -->
-<title>SwiftPAL · MTG2A01_L01_S01 · बड़ी, छोटी या बराबर</title>
+<title>SwiftPAL · MTG2A01_L01_S01 · संख्याओं की तुलना</title>
 <link rel="icon" href="data:,">   <!-- [QA 15] no favicon request: the browser's automatic /favicon.ico 404 was the last console error -->
 <!-- [QA 02] No blank white flash before the loader. style.css is a separate
      request, so without this the very first paint is unstyled. This inline rule
@@ -3256,6 +3256,60 @@ body:not(.cmp-game) .cmp-sym .cmp-stroke{stroke:#6A45D8;stroke-width:16;stroke-l
 @keyframes cmpTitleDrop{from{transform:translateY(-120px);opacity:0;}60%{opacity:1;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion:reduce){ #sgTitle .cmp-tw{opacity:1;animation:none !important;} }
 
+/* ---- cover page, user 2026-12-05 («the title looks cut at the top; zoom the numbers a little; use sign 08 Sticker»):
+   - the title's words are painted by a gradient clipped to each word's box, and that box was one line tall (line-height 1):
+     the marks above the line («ं», «ों», «ी») stuck out of it and were not painted. Each word's box now reaches .3em above and
+     .14em below the line (padding), with the same negative margin so nothing moves;
+   - the title + cards block starts 6 px higher (top 20), the cards are 1.1x (zoom, fixed height dropped, 22 px clear of
+     the title for the tabs that ride on the card tops), the numbers on the tabs 36 -> 44 px (1.34x with the zoom);
+     Play sits 12 px lower - measured: title / tabs / cards / sign / Play never touch;
+   - the < is variation 08 «Sticker»: solid neon blue #1E90FF on a white rim (a second line under it, drawn in with it)
+     and a soft shadow - it replaces the violet sign's white glow on this screen only */
+#sgTitle .cmp-tw{padding:.3em .06em .14em;margin:-.3em -.06em -.14em;}
+.sg-card .sg-content.has-hero:has(.cmp-land){top:20px;gap:12px;}
+#sgHero .cmp-land2{zoom:1.1;height:auto;margin-top:22px;}
+.cmp-lpv-tab .cmp-lnum{font-size:44px;}
+.sg-btn.sg-btn--art.sg-btn--play{bottom:16px;}
+#sgHero .cmp-lsym .cmp-sym{filter:drop-shadow(0 3px 4px rgba(11,61,140,.35));}
+#sgHero .cmp-lsym .cmp-stroke{stroke:#1E90FF;stroke-width:15;}
+#sgHero .cmp-lsym .cmp-rim{fill:none;stroke:#FFFFFF;stroke-width:26;stroke-linecap:round;stroke-linejoin:round;}
+#sgHero .cmp-lsym .cmp-sym.cmp-draw .cmp-rim{stroke-dasharray:100;animation:cmpDraw 1s ease both;}
+
+/* ---- user 2026-12-05: every < / > of the lesson is variation 07 «3D solid» - solid neon blue #1E90FF on a darker blue
+   base #0A5BC4 (a second line under it, 4 units lower: it scales with the sign and leaves the highlight filters alone).
+   Not on the cover (its «Sticker» sign, above) and not in the game (body.cmp-game keeps its own signs). The tracing sign
+   follows: its dotted outline, start dot and scratch colour (cmpTraceSVG's gradient) are blue now, and the finished
+   sign gets the same base. */
+body:not(.cmp-game) .cmp-sym .cmp-stroke{stroke:#1E90FF;stroke-width:16;}
+.cmp-sym .cmp-base{fill:none;stroke:#0A5BC4;stroke-width:16;stroke-linecap:round;stroke-linejoin:round;}
+body.cmp-game .cmp-sym .cmp-base,#sgHero .cmp-sym .cmp-base{display:none;}
+.cmp-sym.cmp-draw .cmp-base{stroke-dasharray:100;animation:cmpDraw 1s ease both;}
+.cmp-symintro .cmp-sym.cmp-draw .cmp-base{animation:cmpDraw 1s cubic-bezier(.45,0,.2,1) .25s both;}
+.cmp-trace .tr-base{opacity:0;transition:opacity .35s ease;}
+.cmp-trace.done .tr-base{opacity:1;}
+.cmp-trace .tr-outline{stroke:#2F86E8;}
+.cmp-trace .tr-demo{stroke:#CFE6FF;}
+.cmp-trace .tr-start{fill:#1E90FF;}
+
+/* ---- P04, user 2026-12-05: the right box («50 से बड़ी») has a LIGHT BLUE outline (was green #45AE5C), a pale blue tint,
+   and a blue label pill a shade deeper than the outline so its white text stays readable. The left (violet) box is as it was. */
+.cmp-bin.big{background:#F1F8FE;border-color:#6EC1F7;color:#1D6FB8;}
+.cmp-bin.big .cmp-bin-lbl{background:#3D9FE6;box-shadow:0 4px 0 #2A84C9;}
+
+/* ---- user 2026-12-05: no ✓ tick badge on a right answer, anywhere (the green box already marks it) */
+.cmp-tick{display:none !important;}
+
+/* ---- P04, user 2026-12-05: the cards wait in a TRAY under the boxes - three at a time. A soft panel sized for three
+   cards; a card's place folds away (width -> 0) once no card is left to take it, so the cards left stay centred; after
+   the last card the tray fades down and away (then the confetti). */
+.cmp-chiptray{display:flex;justify-content:center;align-items:center;width:540px;height:184px;padding:0 18px;box-sizing:border-box;
+  border-radius:36px;background:#F3F7FD;border:3px solid #D5E2F4;box-shadow:inset 0 3px 0 rgba(255,255,255,.9),0 6px 0 #E2EAF6;
+  transition:opacity .45s ease,transform .45s cubic-bezier(.4,0,.2,1);}
+.cmp-chiptray.gone{opacity:0;transform:translateY(46px) scale(.92);pointer-events:none;}
+.cmp-chiptray .cmp-chips{gap:0;justify-content:center;}
+.cmp-chiptray .cmp-chip-slot{margin:0 12px;transition:width .4s cubic-bezier(.4,0,.2,1),margin .4s cubic-bezier(.4,0,.2,1),opacity .25s;}
+.cmp-chiptray .cmp-chip-slot.cmp-slot-out{width:0;margin:0;opacity:0;}
+
 /* ==== GAME STYLES (generated from 6_GAME_SPACE_RACE/game.css - do not hand-edit) ==== */
 /* 6_GAME_SPACE_RACE/game.css - the Space Race's styles (every selector .sr-* / cmp-game).
    Owned by the game developer. inject_cmp.py appends it right after 4_ENGINE/cmp_styles.css, so the shared
@@ -3518,6 +3572,50 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
 .sr-btn .cmp-stroke{stroke:#2A2F7A;stroke-width:11;}
 .sr-btn.live:active{transform:translateY(6px);box-shadow:0 2px 0 #7F87C2,0 6px 12px rgba(0,0,0,.3);}
 
+/* user 2026-12-05: the child's racer is Swiftee's UFO (one wide still image) - no picker any more. In the lanes it gets
+   a slot about twice a pod's width; its glow ring sits where a pod's body ends (164 px down the 186 px pod), the engine
+   flame hangs from it, and the «me» glow + ring are widened to match. (.sr-select / .sr-card / .sr-arrow / .sr-go
+   rules above belonged to the old picker and are no longer used.) */
+.sr-ship.ufo{width:236px;}
+.sr-ship .sr-pod.sr-ufo{--pw:236px;height:186px;}
+.sr-ufo .sr-ubody{position:absolute;left:0;bottom:22px;width:100%;height:auto;display:block;pointer-events:none;user-select:none;}
+.sr-ufo .sr-pflame{left:calc(50% - 21px);top:154px;width:42px;height:72px;}
+.sr-ship.me .sr-ubody{filter:drop-shadow(0 0 3px #FFD23F) drop-shadow(0 0 9px rgba(255,210,63,.75));}
+.sr-ship.me::after{display:none;}      /* user 2026-12-05: no gold ring under the child's racer (the glow marks it) */
+
+/* user 2026-12-05 «glitching in between» (screenshot: a drifting planet cut by a hard vertical line):
+   1. the edge fade was a CSS mask on the moving sky and on the moving dust layer (1690 px tall). A masked layer with
+      moving content is re-rendered every frame and doubles its GPU memory; on a weak GPU Chromium drops tiles and draws
+      straight-edged gaps (half a planet missing, flicker). The masks are gone; one STILL overlay shades the side edges
+      instead (above the sky and dust, below the asteroids' buttons; the racers and asteroids never reach the edges).
+   2. the racers' bob (CSS animation on `translate`) and their race lead (set on `translate` every frame by game.js)
+      fought over the same property: the animation won, so the lead never showed and the ship jumped whenever the
+      animation restarted. The bob now moves the pod inside the ship; the ship itself carries only the lead. */
+.sr-sky,.sr-dust,.sr-intro{-webkit-mask-image:none;mask-image:none;}
+.sr-root::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
+  background:linear-gradient(90deg,#07081F 0,rgba(7,8,31,0) 90px,rgba(7,8,31,0) calc(100% - 90px),#07081F 100%);}
+.sr-ship{animation:none;}
+.sr-ship .sr-pod{animation:srBob 1.6s ease-in-out infinite;}
+.sr-ship:nth-child(2) .sr-pod{animation-delay:.3s;}
+.sr-ship:nth-child(3) .sr-pod{animation-delay:.6s;}
+/* user 2026-12-05: a wrong sign only wiggles (with the error sound and the asteroid's shake) - it no longer turns orange */
+.sr-fly.bad .cmp-stroke{stroke:#fff;}
+
+/* user 2026-12-05: the race takes over where the pods land - the lanes show at once (no fade) on the landed pods' spots */
+.sr-root.lift .sr-lanes{transition:none;}
+
+/* user 2026-12-05: the < > buttons in a light neon sky blue - a pale sky face, a bright sky rim, a sky base, a crisp sky-blue
+   sign, and a soft sky glow that keeps breathing (an opacity animation on a halo layer: cheap, no repaint per frame) */
+.sr-btn{position:relative;background:linear-gradient(#FFFFFF 0%,#EAF8FF 55%,#D3F1FF 100%);border:4px solid #7FD8FF;
+  box-shadow:0 8px 0 #36A6DD,0 12px 22px rgba(20,90,160,.35),inset 0 2px 0 rgba(255,255,255,.95);}
+.sr-btn::before{content:"";position:absolute;inset:-4px;border-radius:34px;pointer-events:none;z-index:-1;
+  box-shadow:0 0 16px 5px rgba(94,212,255,.8),0 0 38px 10px rgba(94,212,255,.38);opacity:.45;animation:srBtnGlow 1.8s ease-in-out infinite alternate;}
+@keyframes srBtnGlow{to{opacity:1;}}
+.sr-btn .cmp-stroke{stroke:#1A9BEA;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;}
+.sr-btn .cmp-sym{filter:drop-shadow(0 0 3px rgba(80,200,255,.55));}
+.sr-btn.live:active{box-shadow:0 2px 0 #36A6DD,0 6px 12px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.95);}
+@media (prefers-reduced-motion:reduce){ .sr-btn::before{animation:none;opacity:.8;} }
+
 /* ==== CMP STYLES END ==== */
 </style>
 <!-- [loading] the landing's own files start downloading with the page, alongside style.css - not only once app.js has
@@ -3619,7 +3717,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       <img class="sg-mascot" data-src="assets/gif/new_landing_swiftee_anim.webp" alt="Swiftee"
            onerror="this.style.display='none'">
       <div class="sg-content">
-        <div class="sg-title" id="sgTitle">बड़ी, छोटी या बराबर</div>
+        <div class="sg-title" id="sgTitle">संख्याओं की तुलना</div>
 
         <!-- r4/#2: concept strip is now DATA-DRIVEN — the engine fills #sgHero from
              CARD.landing_hero (kind:"concept_strip"). Each tile is a visual example of the
@@ -3692,7 +3790,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
     "symbol_cue": "सही चिह्न"
   },
   "title": {
-    "hi": "बड़ी, छोटी या बराबर",
+    "hi": "संख्याओं की तुलना",
     "en": "Comparing groups and numbers (1-99) using < and >"
   },
   "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
@@ -3845,7 +3943,6 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_g06_wa2": "assets/voiceover/vo_g06_wa2.ogg",
       "vo_g_big_prompt": "assets/voiceover/vo_g_big_prompt.ogg",
       "vo_g_small_prompt": "assets/voiceover/vo_g_small_prompt.ogg",
-      "vo_game_choose": "assets/voiceover/vo_game_choose.ogg",
       "vo_game_finish": "assets/voiceover/vo_game_finish.ogg",
       "vo_game_start": "assets/voiceover/vo_game_start.ogg",
       "vo_landing": "assets/voiceover/vo_landing.ogg",
@@ -3907,17 +4004,16 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_g03_wa1": "दोनों संख्याओं में दहाइयाँ बराबर हैं। अब इकाइयाँ देखिए। किसमें ज़्यादा इकाइयाँ हैं?",
       "vo_g03_wa2": "चौंसठ में चार इकाइयाँ हैं और इकसठ में एक इकाई है। इसलिए चौंसठ, इकसठ से बड़ी है।",
       "vo_g04_correct": "शाबाश! इकतीस, तेरह से बड़ी संख्या है।",
-      "vo_g04_wa2": "इकतीस, तेरह से बड़ी है। इसलिए चिह्न का मुँह इकतीस की ओर खुलेगा।",
+      "vo_g04_wa2": "इकतीस, तेरह से बड़ी है। इसलिए चिह्न का खुला हुआ मुँह इकतीस की ओर होगा।",
       "vo_g05_correct": "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
-      "vo_g05_wa2": "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का मुँह छिहत्तर की ओर खुलेगा।",
+      "vo_g05_wa2": "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का खुला हुआ मुँह छिहत्तर की ओर होगा।",
       "vo_g06_correct": "शाबाश! उनतीस, इकतालीस से छोटी संख्या है।",
-      "vo_g06_wa2": "उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का मुँह इकतालीस की ओर खुलेगा।",
+      "vo_g06_wa2": "उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का खुला हुआ मुँह इकतालीस की ओर होगा।",
       "vo_g_big_prompt": "इनमें से बड़ी संख्या पर टैप कीजिए।",
       "vo_g_small_prompt": "इनमें से छोटी संख्या पर टैप कीजिए।",
-      "vo_game_choose": "अपना साथी चुनिए।",
       "vo_game_finish": "शाबाश! आपने अपने साथी को अंतरिक्ष स्टेशन तक पहुँचा दिया!",
       "vo_game_start": "आपको अपने साथी को अंतरिक्ष स्टेशन तक पहुँचाना है! सही चिह्न चुनकर रास्ता खोलिए।",
-      "vo_landing": "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है, कौन-सी छोटी है या दोनों बराबर हैं। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे। चलिए शुरू करें!",
+      "vo_landing": "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है और कौन-सी छोटी। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे।",
       "vo_p01_correct": "शाबाश! उनतालीस, इकतालीस से छोटी है।",
       "vo_p01_prompt": "कौन-सी संख्या इकतालीस से छोटी है? उस पर टैप कीजिए।",
       "vo_p01_wa2": "इकतालीस में चार दहाइयाँ हैं। ध्यान से देखिए, किस संख्या में चार से कम दहाइयाँ हैं?",
@@ -3928,7 +4024,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_p02_wa3": "इक्यावन में पाँच दहाइयाँ हैं। इसलिए उनचास, इक्यावन से छोटी है।",
       "vo_p03_correct": "शाबाश! पैंतालीस, चौवन से छोटी संख्या है।",
       "vo_p03_prompt": "पैंतालीस और चौवन की तुलना कीजिए। किस कार्ड में सही चिह्न लगा है? उस पर टैप कीजिए।",
-      "vo_p03_wa2": "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का मुँह चौवन की ओर खुलेगा।",
+      "vo_p03_wa2": "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का खुला हुआ मुँह चौवन की ओर होगा।",
       "vo_p04_prompt": "हर संख्या को देखिए। क्या वह पचास से छोटी है या बड़ी? उसे खींचकर सही डिब्बे में रखिए।",
       "vo_p04_wa2": "ध्यान से देखिए। यह संख्या पचास से छोटी है या बड़ी?",
       "vo_pt_guided": "बहुत बढ़िया! चलिए, साथ में करें!",
@@ -3943,7 +4039,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_sort_all_done": "शाबाश! आपने सभी संख्याएँ सही जगह रख दीं।",
       "vo_sort_correct": "शाबाश! सही जगह रखा।",
       "vo_sym_prompt": "दोनों संख्याओं की तुलना कीजिए और सही चिह्न चुनिए।",
-      "vo_sym_wa1": "चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।",
+      "vo_sym_wa1": "चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।",
       "vo_t01_1": "आरू और परी ब्लॉक्स से खेल रहे हैं।",
       "vo_t01_2": "आइए देखते हैं, किसके पास ज़्यादा ब्लॉक्स हैं!",
       "vo_t01_3": "एक बंडल में दस ब्लॉक्स हैं, यानी यह एक दहाई है।",
@@ -3960,7 +4056,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "vo_t03_4": "चार इकाइयाँ, आठ इकाइयों से कम हैं।",
       "vo_t03_5": "इसलिए, संख्या चौंतीस, संख्या अड़तीस से छोटी है।",
       "vo_t04_read": "इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या अड़तीस से छोटी है।",
-      "vo_trace_correct": "शाबाश! चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।",
+      "vo_trace_correct": "शाबाश! चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।",
       "vo_trace_prompt": "आइए, अब दोनों संख्याओं के बीच सही तुलना चिह्न लगाते हैं।",
       "vo_try_again": "फिर से कोशिश कीजिए।",
       "vo_well_done": "बहुत बढ़िया, दोस्त! तुमने कमाल कर दिया!"
@@ -3973,2030 +4069,2017 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
     },
     "vo_words": {
       "vo_g01_correct": {
-        "ms": 4926,
+        "ms": 3726,
         "w": [
           [
-            100,
+            240,
             "शाबाश"
           ],
           [
-            2061,
+            1590,
             "बयालीस"
           ],
           [
-            2849,
+            2453,
             "बड़ी"
           ],
           [
-            3161,
+            2775,
             "संख्या"
           ],
           [
-            3664,
+            3237,
             "है"
           ]
         ]
       },
       "vo_g01_wa1": {
-        "ms": 6462,
+        "ms": 4726,
         "w": [
           [
-            100,
+            280,
             "दोनों"
           ],
           [
-            725,
+            783,
             "संख्याओं"
           ],
           [
-            1336,
+            1320,
             "की"
           ],
           [
-            1499,
+            1567,
             "दहाइयाँ"
           ],
           [
-            2016,
+            2129,
             "देखिए"
           ],
           [
-            3691,
+            3050,
             "किसमें"
           ],
           [
-            4221,
+            3475,
             "ज़्यादा"
           ],
           [
-            4642,
+            3816,
             "दहाइयाँ"
           ],
           [
-            5172,
+            4318,
             "हैं"
           ]
         ]
       },
       "vo_g01_wa2": {
-        "ms": 9822,
+        "ms": 8126,
         "w": [
           [
-            100,
+            240,
             "बयालीस"
           ],
           [
-            834,
+            1000,
             "में"
           ],
           [
-            1038,
+            1260,
             "चार"
           ],
           [
-            1445,
+            1644,
             "दहाइयाँ"
           ],
           [
-            1989,
+            2185,
             "हैं"
           ],
           [
-            2478,
+            2760,
             "और"
           ],
           [
-            2790,
+            3000,
             "पैंतीस"
           ],
           [
-            3374,
+            3550,
             "में"
           ],
           [
-            3524,
+            3870,
             "तीन"
           ],
           [
-            3945,
+            4170,
             "दहाइयाँ"
           ],
           [
-            4461,
+            4712,
             "हैं"
           ],
           [
-            5729,
+            5270,
             "इसलिए"
           ],
           [
-            6300,
+            5774,
             "बयालीस"
           ],
           [
-            7373,
+            6510,
             "पैंतीस"
           ],
           [
-            8039,
+            7077,
             "से"
           ],
           [
-            8229,
+            7298,
             "बड़ी"
           ],
           [
-            8610,
+            7619,
             "है"
           ]
         ]
       },
       "vo_g02_correct": {
-        "ms": 4950,
+        "ms": 3606,
         "w": [
           [
-            100,
+            270,
             "शाबाश"
           ],
           [
-            2061,
+            1520,
             "अड़तीस"
           ],
           [
-            2686,
+            2210,
             "छोटी"
           ],
           [
-            3161,
+            2675,
             "संख्या"
           ],
           [
-            3691,
+            3137,
             "है"
           ]
         ]
       },
       "vo_g02_wa1": {
-        "ms": 6510,
+        "ms": 4686,
         "w": [
           [
-            100,
+            250,
             "इस"
           ],
           [
-            412,
+            460,
             "बार"
           ],
           [
-            766,
+            860,
             "छोटी"
           ],
           [
-            1268,
+            1306,
             "संख्या"
           ],
           [
-            1812,
+            1640,
             "चुननी"
           ],
           [
-            2315,
+            2029,
             "है"
           ],
           [
-            3542,
+            2670,
             "किस"
           ],
           [
-            3854,
+            2912,
             "संख्या"
           ],
           [
-            4289,
+            3314,
             "में"
           ],
           [
-            4439,
+            3475,
             "दहाइयाँ"
           ],
           [
-            4955,
+            4030,
             "कम"
           ],
           [
-            5186,
+            4278,
             "हैं"
           ]
         ]
       },
       "vo_g02_wa2": {
-        "ms": 9534,
+        "ms": 7446,
         "w": [
           [
-            100,
+            240,
             "अड़तीस"
           ],
           [
-            725,
+            790,
             "में"
           ],
           [
-            874,
+            1040,
             "तीन"
           ],
           [
-            1296,
+            1364,
             "दहाइयाँ"
           ],
           [
-            1812,
+            1925,
             "हैं"
           ],
           [
-            2260,
+            2340,
             "और"
           ],
           [
-            2586,
+            2587,
             "बावन"
           ],
           [
-            3035,
+            2968,
             "में"
           ],
           [
-            3225,
+            3140,
             "पाँच"
           ],
           [
-            3687,
+            3480,
             "दहाइयाँ"
           ],
           [
-            4203,
+            4051,
             "हैं"
           ],
           [
-            5471,
+            4530,
             "इसलिए"
           ],
           [
-            6110,
+            5290,
             "अड़तीस"
           ],
           [
-            7020,
+            5980,
             "बावन"
           ],
           [
-            7577,
+            6390,
             "से"
           ],
           [
-            7835,
+            6580,
             "छोटी"
           ],
           [
-            8338,
+            7010,
             "है"
           ]
         ]
       },
       "vo_g03_correct": {
-        "ms": 4902,
+        "ms": 3606,
         "w": [
           [
-            100,
+            280,
             "शाबाश"
           ],
           [
-            2061,
+            1560,
             "चौंसठ"
           ],
           [
-            2795,
+            2310,
             "बड़ी"
           ],
           [
-            3121,
+            2675,
             "संख्या"
           ],
           [
-            3637,
+            3097,
             "है"
           ]
         ]
       },
       "vo_g03_wa1": {
-        "ms": 9174,
+        "ms": 6046,
         "w": [
           [
-            100,
+            230,
             "दोनों"
           ],
           [
-            684,
+            722,
             "संख्याओं"
           ],
           [
-            1255,
+            1244,
             "में"
           ],
           [
-            1432,
+            1485,
             "दहाइयाँ"
           ],
           [
-            2029,
+            2027,
             "बराबर"
           ],
           [
-            2491,
+            2468,
             "हैं"
           ],
           [
-            3827,
+            2950,
             "अब"
           ],
           [
-            4099,
+            3160,
             "इकाइयाँ"
           ],
           [
-            4697,
+            3692,
             "देखिए"
           ],
           [
-            6409,
+            4390,
             "किसमें"
           ],
           [
-            6939,
+            4796,
             "ज़्यादा"
           ],
           [
-            7387,
+            5157,
             "इकाइयाँ"
           ],
           [
-            7903,
+            5619,
             "हैं"
           ]
         ]
       },
       "vo_g03_wa2": {
-        "ms": 9222,
+        "ms": 7926,
         "w": [
           [
-            100,
+            240,
             "चौंसठ"
           ],
           [
-            820,
+            780,
             "में"
           ],
           [
-            1024,
+            1160,
             "चार"
           ],
           [
-            1391,
+            1544,
             "इकाइयाँ"
           ],
           [
-            1934,
+            2065,
             "हैं"
           ],
           [
-            2396,
+            2550,
             "और"
           ],
           [
-            2668,
+            2800,
             "इकसठ"
           ],
           [
-            3143,
+            3280,
             "में"
           ],
           [
-            3307,
+            3620,
             "एक"
           ],
           [
-            3592,
+            3840,
             "इकाई"
           ],
           [
-            4108,
+            4291,
             "है"
           ],
           [
-            5322,
+            4810,
             "इसलिए"
           ],
           [
-            5960,
+            5670,
             "चौंसठ"
           ],
           [
-            6871,
+            6500,
             "इकसठ"
           ],
           [
-            7401,
+            6890,
             "से"
           ],
           [
-            7632,
+            7198,
             "बड़ी"
           ],
           [
-            7998,
+            7539,
             "है"
           ]
         ]
       },
       "vo_g04_correct": {
-        "ms": 5982,
+        "ms": 4406,
         "w": [
           [
-            100,
+            280,
             "शाबाश"
           ],
           [
-            2061,
+            1540,
             "इकतीस"
           ],
           [
-            3243,
+            2630,
             "तेरह"
           ],
           [
-            3705,
+            3034,
             "से"
           ],
           [
-            3922,
+            3235,
             "बड़ी"
           ],
           [
-            4248,
+            3516,
             "संख्या"
           ],
           [
-            4738,
+            3958,
             "है"
           ]
         ]
       },
       "vo_g04_wa2": {
-        "ms": 7710,
+        "ms": 6286,
         "w": [
           [
-            100,
+            320,
             "इकतीस"
           ],
           [
-            1228,
+            1300,
             "तेरह"
           ],
           [
-            1690,
+            1725,
             "से"
           ],
           [
-            1893,
+            1906,
             "बड़ी"
           ],
           [
-            2260,
+            2187,
             "है"
           ],
           [
-            3460,
+            2690,
             "इसलिए"
           ],
           [
-            4045,
+            3140,
             "चिह्न"
           ],
           [
-            4425,
+            3470,
             "का"
           ],
           [
-            4615,
+            3630,
+            "खुला"
+          ],
+          [
+            3973,
+            "हुआ"
+          ],
+          [
+            4254,
             "मुँह"
           ],
           [
-            4955,
+            4780,
             "इकतीस"
           ],
           [
-            5526,
+            5390,
             "की"
           ],
           [
-            5757,
+            5598,
             "ओर"
           ],
           [
-            6042,
-            "खुलेगा"
+            5778,
+            "होगा"
           ]
         ]
       },
       "vo_g05_correct": {
-        "ms": 6078,
+        "ms": 4806,
         "w": [
           [
-            100,
+            250,
             "शाबाश"
           ],
           [
-            2061,
+            1520,
             "छिहत्तर"
           ],
           [
-            3066,
+            2610,
             "सड़सठ"
           ],
           [
-            3786,
+            3130,
             "से"
           ],
           [
-            4004,
+            3535,
             "बड़ी"
           ],
           [
-            4330,
+            3836,
             "संख्या"
           ],
           [
-            4819,
+            4278,
             "है"
           ]
         ]
       },
       "vo_g05_wa2": {
-        "ms": 7902,
+        "ms": 6806,
         "w": [
           [
-            100,
+            270,
             "छिहत्तर"
           ],
           [
-            1119,
+            1260,
             "सड़सठ"
           ],
           [
-            1812,
+            1790,
             "से"
           ],
           [
-            2016,
+            2086,
             "बड़ी"
           ],
           [
-            2369,
+            2407,
             "है"
           ],
           [
-            3569,
+            2920,
             "इसलिए"
           ],
           [
-            4180,
+            3730,
             "चिह्न"
           ],
           [
-            4574,
+            4090,
             "का"
           ],
           [
-            4765,
+            4270,
+            "खुला"
+          ],
+          [
+            4634,
+            "हुआ"
+          ],
+          [
+            4874,
             "मुँह"
           ],
           [
-            5104,
+            5270,
             "छिहत्तर"
           ],
           [
-            5689,
+            5810,
             "की"
           ],
           [
-            5947,
+            6038,
             "ओर"
           ],
           [
-            6232,
-            "खुलेगा"
+            6218,
+            "होगा"
           ]
         ]
       },
       "vo_g06_correct": {
-        "ms": 6366,
+        "ms": 5086,
         "w": [
           [
-            100,
+            280,
             "शाबाश"
           ],
           [
-            2061,
+            1630,
             "उनतीस"
           ],
           [
-            3093,
+            2720,
             "इकतालीस"
           ],
           [
-            3841,
+            3494,
             "से"
           ],
           [
-            4085,
+            3710,
             "छोटी"
           ],
           [
-            4602,
+            4197,
             "संख्या"
           ],
           [
-            5132,
+            4638,
             "है"
           ]
         ]
       },
       "vo_g06_wa2": {
-        "ms": 8166,
+        "ms": 6526,
         "w": [
           [
-            100,
+            230,
             "उनतीस"
           ],
           [
-            1105,
+            880,
             "इकतालीस"
           ],
           [
-            1853,
+            1545,
             "से"
           ],
           [
-            2097,
+            1700,
             "छोटी"
           ],
           [
-            2627,
+            2147,
             "है"
           ],
           [
-            3800,
+            2630,
             "इसलिए"
           ],
           [
-            4384,
+            3270,
             "चिह्न"
           ],
           [
-            4778,
+            3610,
             "का"
           ],
           [
-            4968,
+            3810,
+            "खुला"
+          ],
+          [
+            4150,
+            "हुआ"
+          ],
+          [
+            4454,
             "मुँह"
           ],
           [
-            5308,
+            4800,
             "इकतालीस"
           ],
           [
-            5988,
+            5450,
             "की"
           ],
           [
-            6232,
+            5677,
             "ओर"
           ],
           [
-            6517,
-            "खुलेगा"
+            5878,
+            "होगा"
           ]
         ]
       },
       "vo_g_big_prompt": {
-        "ms": 3894,
+        "ms": 3086,
         "w": [
           [
-            100,
+            280,
             "इनमें"
           ],
           [
-            576,
+            705,
             "से"
           ],
           [
-            807,
+            1027,
             "बड़ी"
           ],
           [
-            1173,
+            1389,
             "संख्या"
           ],
           [
-            1717,
+            1770,
             "पर"
           ],
           [
-            1948,
+            1930,
             "टैप"
           ],
           [
-            2301,
+            2180,
             "कीजिए"
           ]
         ]
       },
       "vo_g_small_prompt": {
-        "ms": 4086,
+        "ms": 3606,
         "w": [
           [
-            100,
+            240,
             "इनमें"
           ],
           [
-            562,
+            724,
             "से"
           ],
           [
-            820,
+            1210,
             "छोटी"
           ],
           [
-            1323,
+            1790,
             "संख्या"
           ],
           [
-            1893,
+            2230,
             "पर"
           ],
           [
-            2124,
+            2510,
             "टैप"
           ],
           [
-            2491,
+            2770,
             "कीजिए"
           ]
         ]
       },
-      "vo_game_choose": {
-        "ms": 2718,
-        "w": [
-          [
-            100,
-            "अपना"
-          ],
-          [
-            630,
-            "साथी"
-          ],
-          [
-            1146,
-            "चुनिए"
-          ]
-        ]
-      },
       "vo_game_finish": {
-        "ms": 7086,
+        "ms": 5126,
         "w": [
           [
-            100,
+            270,
             "शाबाश"
           ],
           [
-            2061,
+            1620,
             "आपने"
           ],
           [
-            2672,
+            2068,
             "अपने"
           ],
           [
-            3066,
+            2369,
             "साथी"
           ],
           [
-            3610,
+            2720,
             "को"
           ],
           [
-            3909,
+            2940,
             "अंतरिक्ष"
           ],
           [
-            4534,
+            3340,
             "स्टेशन"
           ],
           [
-            5077,
+            3890,
             "तक"
           ],
           [
-            5295,
+            4090,
             "पहुँचा"
           ],
           [
-            5716,
+            4598,
             "दिया"
           ]
         ]
       },
       "vo_game_start": {
-        "ms": 8694,
+        "ms": 6406,
         "w": [
           [
-            100,
+            280,
             "आपको"
           ],
           [
-            739,
+            702,
             "अपने"
           ],
           [
-            1119,
+            1063,
             "साथी"
           ],
           [
-            1662,
+            1440,
             "को"
           ],
           [
-            1961,
+            1800,
             "अंतरिक्ष"
           ],
           [
-            2573,
+            2347,
             "स्टेशन"
           ],
           [
-            3116,
+            2760,
             "तक"
           ],
           [
-            3334,
+            2920,
             "पहुँचाना"
           ],
           [
-            3904,
+            3451,
             "है"
           ],
           [
-            5132,
+            3980,
             "सही"
           ],
           [
-            5675,
+            4370,
             "चिह्न"
           ],
           [
-            6055,
+            4700,
             "चुनकर"
           ],
           [
-            6517,
+            5250,
             "रास्ता"
           ],
           [
-            7047,
+            5690,
             "खोलिए"
           ]
         ]
       },
       "vo_landing": {
-        "ms": 20550,
+        "ms": 11566,
         "w": [
           [
-            100,
+            250,
             "नमस्ते"
           ],
           [
-            1241,
+            882,
             "दोस्त"
           ],
           [
-            2876,
+            1640,
             "मैं"
           ],
           [
-            3202,
+            1943,
             "हूँ"
           ],
           [
-            3664,
+            2104,
             "स्विफ्टी"
           ],
           [
-            5376,
+            3220,
             "आज"
           ],
           [
-            5784,
+            3430,
             "हम"
           ],
           [
-            6055,
+            3686,
             "जानेंगे"
           ],
           [
-            6680,
+            4200,
             "कि"
           ],
           [
-            6898,
+            4420,
             "कौन-सी"
           ],
           [
-            7441,
+            4989,
             "संख्या"
           ],
           [
-            7971,
+            5469,
             "बड़ी"
           ],
           [
-            8338,
+            5770,
             "है"
           ],
           [
-            8909,
+            6220,
+            "और"
+          ],
+          [
+            6430,
             "कौन-सी"
           ],
           [
-            9493,
+            6850,
             "छोटी"
           ],
           [
-            9982,
-            "है"
-          ],
-          [
-            10227,
-            "या"
-          ],
-          [
-            10458,
-            "दोनों"
-          ],
-          [
-            10906,
-            "बराबर"
-          ],
-          [
-            11354,
-            "हैं"
-          ],
-          [
-            12699,
+            7710,
             "साथ"
           ],
           [
-            13311,
+            8060,
             "ही"
           ],
           [
-            13909,
+            8450,
             "हम"
           ],
           [
-            14221,
+            8720,
             "इनके"
           ],
           [
-            14574,
+            9096,
             "लिए"
           ],
           [
-            14873,
+            9396,
             "सही"
           ],
           [
-            15281,
+            9830,
             "चिह्न"
           ],
           [
-            15607,
+            10198,
             "लगाना"
           ],
           [
-            16110,
+            10578,
             "भी"
           ],
           [
-            16300,
+            10739,
             "सीखेंगे"
-          ],
-          [
-            18066,
-            "चलिए"
-          ],
-          [
-            18718,
-            "शुरू"
-          ],
-          [
-            19072,
-            "करें"
           ]
         ]
       },
       "vo_p01_correct": {
-        "ms": 6006,
+        "ms": 4446,
         "w": [
           [
-            100,
+            220,
             "शाबाश"
           ],
           [
-            2061,
+            1570,
             "उनतालीस"
           ],
           [
-            3257,
+            2600,
             "इकतालीस"
           ],
           [
-            4004,
+            3270,
             "से"
           ],
           [
-            4248,
+            3490,
             "छोटी"
           ],
           [
-            4792,
+            3958,
             "है"
           ]
         ]
       },
       "vo_p01_prompt": {
-        "ms": 6486,
+        "ms": 4486,
         "w": [
           [
-            100,
+            240,
             "कौन-सी"
           ],
           [
-            698,
+            783,
             "संख्या"
           ],
           [
-            1241,
+            1420,
             "इकतालीस"
           ],
           [
-            1921,
+            2109,
             "से"
           ],
           [
-            2138,
+            2230,
             "छोटी"
           ],
           [
-            2641,
+            2652,
             "है"
           ],
           [
-            3854,
+            3120,
             "उस"
           ],
           [
-            4208,
+            3290,
             "पर"
           ],
           [
-            4452,
+            3480,
             "टैप"
           ],
           [
-            4833,
+            3730,
             "कीजिए"
           ]
         ]
       },
       "vo_p01_wa2": {
-        "ms": 8574,
+        "ms": 6926,
         "w": [
           [
-            100,
+            330,
             "इकतालीस"
           ],
           [
-            888,
+            1080,
             "में"
           ],
           [
-            1092,
+            1420,
             "चार"
           ],
           [
-            1513,
+            1785,
             "दहाइयाँ"
           ],
           [
-            2057,
+            2307,
             "हैं"
           ],
           [
-            3311,
+            2900,
             "ध्यान"
           ],
           [
-            3841,
+            3240,
             "से"
           ],
           [
-            4045,
+            3410,
             "देखिए"
           ],
           [
-            4941,
+            4130,
             "किस"
           ],
           [
-            5213,
+            4373,
             "संख्या"
           ],
           [
-            5661,
+            4854,
             "में"
           ],
           [
-            5892,
+            5070,
             "चार"
           ],
           [
-            6286,
+            5476,
             "से"
           ],
           [
-            6517,
+            5690,
             "कम"
           ],
           [
-            6789,
+            5957,
             "दहाइयाँ"
           ],
           [
-            7305,
+            6479,
             "हैं"
           ]
         ]
       },
       "vo_p01_wa3": {
-        "ms": 7758,
+        "ms": 6806,
         "w": [
           [
-            100,
+            260,
             "उनतालीस"
           ],
           [
-            888,
+            1020,
             "में"
           ],
           [
-            1065,
+            1540,
             "तीन"
           ],
           [
-            1499,
+            1886,
             "दहाइयाँ"
           ],
           [
-            2016,
+            2487,
             "हैं"
           ],
           [
-            3270,
+            3180,
             "इसलिए"
           ],
           [
-            3922,
+            4120,
             "उनतालीस"
           ],
           [
-            5064,
+            5130,
             "इकतालीस"
           ],
           [
-            5784,
+            5770,
             "से"
           ],
           [
-            6028,
+            5950,
             "छोटी"
           ],
           [
-            6558,
+            6350,
             "है"
           ]
         ]
       },
       "vo_p02_correct": {
-        "ms": 5862,
+        "ms": 4886,
         "w": [
           [
-            100,
+            260,
             "शाबाश"
           ],
           [
-            2061,
+            1760,
             "उनचास"
           ],
           [
-            3189,
+            2930,
             "इक्यावन"
           ],
           [
-            3868,
+            3635,
             "से"
           ],
           [
-            4112,
+            3870,
             "छोटी"
           ],
           [
-            4656,
+            4438,
             "है"
           ]
         ]
       },
       "vo_p02_prompt": {
-        "ms": 7374,
+        "ms": 5526,
         "w": [
           [
-            100,
+            270,
             "संख्या"
           ],
           [
-            874,
+            1170,
             "उनचास"
           ],
           [
-            1989,
+            2220,
             "किस"
           ],
           [
-            2274,
+            2489,
             "संख्या"
           ],
           [
-            2749,
+            2951,
             "से"
           ],
           [
-            2994,
+            3070,
             "छोटी"
           ],
           [
-            3510,
+            3493,
             "है"
           ],
           [
-            4724,
+            4040,
             "उस"
           ],
           [
-            5077,
+            4270,
             "पर"
           ],
           [
-            5322,
+            4530,
             "टैप"
           ],
           [
-            5702,
+            4810,
             "कीजिए"
           ]
         ]
       },
       "vo_p02_wa2": {
-        "ms": 8766,
+        "ms": 7086,
         "w": [
           [
-            100,
+            250,
             "उनचास"
           ],
           [
-            766,
+            880,
             "में"
           ],
           [
-            983,
+            1460,
             "चार"
           ],
           [
-            1391,
+            1845,
             "दहाइयाँ"
           ],
           [
-            1934,
+            2347,
             "हैं"
           ],
           [
-            3202,
+            2940,
             "ध्यान"
           ],
           [
-            3732,
+            3329,
             "से"
           ],
           [
-            3936,
+            3470,
             "देखिए"
           ],
           [
-            4860,
+            4310,
             "किस"
           ],
           [
-            5132,
+            4553,
             "संख्या"
           ],
           [
-            5580,
+            4974,
             "में"
           ],
           [
-            5838,
+            5250,
             "चार"
           ],
           [
-            6246,
+            5656,
             "से"
           ],
           [
-            6531,
+            5836,
             "ज़्यादा"
           ],
           [
-            6925,
+            6218,
             "दहाइयाँ"
           ],
           [
-            7482,
+            6699,
             "हैं"
           ]
         ]
       },
       "vo_p02_wa3": {
-        "ms": 7566,
+        "ms": 6566,
         "w": [
           [
-            100,
+            270,
             "इक्यावन"
           ],
           [
-            766,
+            1003,
             "में"
           ],
           [
-            929,
+            1480,
             "पाँच"
           ],
           [
-            1391,
+            1860,
             "दहाइयाँ"
           ],
           [
-            1893,
+            2407,
             "हैं"
           ],
           [
-            3148,
+            2990,
             "इसलिए"
           ],
           [
-            3786,
+            3900,
             "उनचास"
           ],
           [
-            4873,
+            4780,
             "इक्यावन"
           ],
           [
-            5553,
+            5350,
             "से"
           ],
           [
-            5811,
+            5570,
             "छोटी"
           ],
           [
-            6341,
+            6038,
             "है"
           ]
         ]
       },
       "vo_p03_correct": {
-        "ms": 6534,
+        "ms": 4166,
         "w": [
           [
-            100,
+            370,
             "शाबाश"
           ],
           [
-            2061,
+            1500,
             "पैंतालीस"
           ],
           [
-            3460,
+            2410,
             "चौवन"
           ],
           [
-            4004,
+            2814,
             "से"
           ],
           [
-            4262,
+            2910,
             "छोटी"
           ],
           [
-            4765,
+            3276,
             "संख्या"
           ],
           [
-            5267,
+            3678,
             "है"
           ]
         ]
       },
       "vo_p03_prompt": {
-        "ms": 9654,
+        "ms": 6806,
         "w": [
           [
-            100,
+            260,
             "पैंतालीस"
           ],
           [
-            1024,
+            1150,
             "और"
           ],
           [
-            1268,
+            1420,
             "चौवन"
           ],
           [
-            1758,
+            1880,
             "की"
           ],
           [
-            1975,
+            2040,
             "तुलना"
           ],
           [
-            2396,
+            2400,
             "कीजिए"
           ],
           [
-            3990,
+            3390,
             "किस"
           ],
           [
-            4357,
+            3650,
             "कार्ड"
           ],
           [
-            4683,
+            3972,
             "में"
           ],
           [
-            4873,
+            4132,
             "सही"
           ],
           [
-            5199,
+            4410,
             "चिह्न"
           ],
           [
-            5512,
+            4754,
             "लगा"
           ],
           [
-            5784,
+            5035,
             "है"
           ],
           [
-            7007,
+            5440,
             "उस"
           ],
           [
-            7360,
+            5630,
             "पर"
           ],
           [
-            7604,
+            5770,
             "टैप"
           ],
           [
-            7985,
+            6090,
             "कीजिए"
           ]
         ]
       },
       "vo_p03_wa2": {
-        "ms": 9126,
+        "ms": 7526,
         "w": [
           [
-            100,
+            260,
             "पैंतालीस"
           ],
           [
-            1499,
+            1380,
             "चौवन"
           ],
           [
-            2043,
+            1885,
             "से"
           ],
           [
-            2301,
+            2060,
             "छोटी"
           ],
           [
-            2804,
+            2507,
             "संख्या"
           ],
           [
-            3307,
+            2948,
             "है"
           ],
           [
-            4547,
+            3440,
             "इसलिए"
           ],
           [
-            5471,
+            4350,
             "चिह्न"
           ],
           [
-            5933,
+            4710,
             "का"
           ],
           [
-            6123,
+            4910,
+            "खुला"
+          ],
+          [
+            5294,
+            "हुआ"
+          ],
+          [
+            5575,
             "मुँह"
           ],
           [
-            6477,
+            6010,
             "चौवन"
           ],
           [
-            6911,
+            6470,
             "की"
           ],
           [
-            7170,
+            6698,
             "ओर"
           ],
           [
-            7468,
-            "खुलेगा"
+            6850,
+            "होगा"
           ]
         ]
       },
       "vo_p04_prompt": {
-        "ms": 10086,
+        "ms": 7526,
         "w": [
           [
-            100,
+            290,
             "हर"
           ],
           [
-            480,
+            622,
             "संख्या"
           ],
           [
-            1024,
+            1060,
             "को"
           ],
           [
-            1214,
+            1223,
             "देखिए"
           ],
           [
-            2917,
+            2000,
             "क्या"
           ],
           [
-            3284,
+            2246,
             "वह"
           ],
           [
-            3569,
+            2380,
             "पचास"
           ],
           [
-            4099,
+            2888,
             "से"
           ],
           [
-            4303,
+            3040,
             "छोटी"
           ],
           [
-            4792,
+            3529,
             "है"
           ],
           [
-            5023,
+            3860,
             "या"
           ],
           [
-            5240,
+            4111,
             "बड़ी"
           ],
           [
-            6680,
+            4870,
             "उसे"
           ],
           [
-            7102,
+            5200,
             "खींचकर"
           ],
           [
-            7645,
+            6056,
             "सही"
           ],
           [
-            8012,
+            6377,
             "डिब्बे"
           ],
           [
-            8379,
+            6658,
             "में"
           ],
           [
-            8515,
+            6778,
             "रखिए"
           ]
         ]
       },
       "vo_p04_wa2": {
-        "ms": 6702,
+        "ms": 4926,
         "w": [
           [
-            100,
+            270,
             "ध्यान"
           ],
           [
-            630,
+            763,
             "से"
           ],
           [
-            861,
+            904,
             "देखिए"
           ],
           [
-            2550,
+            1780,
             "यह"
           ],
           [
-            3026,
+            2068,
             "संख्या"
           ],
           [
-            3555,
+            2570,
             "पचास"
           ],
           [
-            4085,
+            3093,
             "से"
           ],
           [
-            4289,
+            3270,
             "छोटी"
           ],
           [
-            4778,
+            3775,
             "है"
           ],
           [
-            5036,
+            4140,
             "या"
           ],
           [
-            5240,
+            4398,
             "बड़ी"
           ]
         ]
       },
       "vo_put_27_50": {
-        "ms": 6774,
+        "ms": 4846,
         "w": [
           [
-            100,
+            240,
             "सत्ताईस"
           ],
           [
-            1404,
+            1380,
             "पचास"
           ],
           [
-            1975,
+            1888,
             "से"
           ],
           [
-            2220,
+            2100,
             "छोटी"
           ],
           [
-            2749,
+            2551,
             "है"
           ],
           [
-            3963,
+            3120,
             "इसे"
           ],
           [
-            4452,
+            3480,
             "इस"
           ],
           [
-            4670,
+            3735,
             "डिब्बे"
           ],
           [
-            5050,
+            3997,
             "में"
           ],
           [
-            5186,
+            4117,
             "रखिए"
           ]
         ]
       },
       "vo_put_38_50": {
-        "ms": 6582,
+        "ms": 5086,
         "w": [
           [
-            100,
+            280,
             "अड़तीस"
           ],
           [
-            1228,
+            1360,
             "पचास"
           ],
           [
-            1785,
+            1908,
             "से"
           ],
           [
-            2029,
+            2080,
             "छोटी"
           ],
           [
-            2559,
+            2550,
             "है"
           ],
           [
-            3773,
+            3230,
             "इसे"
           ],
           [
-            4262,
+            3610,
             "इस"
           ],
           [
-            4479,
+            3840,
             "डिब्बे"
           ],
           [
-            4860,
+            4176,
             "में"
           ],
           [
-            4996,
+            4317,
             "रखिए"
           ]
         ]
       },
       "vo_put_49_50": {
-        "ms": 6582,
+        "ms": 4286,
         "w": [
           [
-            100,
+            340,
             "उनचास"
           ],
           [
-            1214,
+            1280,
             "पचास"
           ],
           [
-            1785,
+            1768,
             "से"
           ],
           [
-            2029,
+            1900,
             "छोटी"
           ],
           [
-            2559,
+            2331,
             "है"
           ],
           [
-            3773,
+            2780,
             "इसे"
           ],
           [
-            4262,
+            3054,
             "इस"
           ],
           [
-            4479,
+            3235,
             "डिब्बे"
           ],
           [
-            4860,
+            3496,
             "में"
           ],
           [
-            4996,
+            3570,
             "रखिए"
           ]
         ]
       },
       "vo_put_55_50": {
-        "ms": 6246,
+        "ms": 4406,
         "w": [
           [
-            100,
+            260,
             "पचपन"
           ],
           [
-            1119,
+            1220,
             "पचास"
           ],
           [
-            1690,
+            1808,
             "से"
           ],
           [
-            1880,
+            1920,
             "बड़ी"
           ],
           [
-            2233,
+            2371,
             "है"
           ],
           [
-            3447,
+            2890,
             "इसे"
           ],
           [
-            3936,
+            3174,
             "इस"
           ],
           [
-            4153,
+            3355,
             "डिब्बे"
           ],
           [
-            4534,
+            3637,
             "में"
           ],
           [
-            4670,
+            3757,
             "रखिए"
           ]
         ]
       },
       "vo_put_61_50": {
-        "ms": 6198,
+        "ms": 4726,
         "w": [
           [
-            100,
+            290,
             "इकसठ"
           ],
           [
-            1065,
+            1260,
             "पचास"
           ],
           [
-            1635,
+            1788,
             "से"
           ],
           [
-            1826,
+            1928,
             "बड़ी"
           ],
           [
-            2192,
+            2209,
             "है"
           ],
           [
-            3406,
+            2850,
             "इसे"
           ],
           [
-            3895,
+            3330,
             "इस"
           ],
           [
-            4112,
+            3575,
             "डिब्बे"
           ],
           [
-            4493,
+            3836,
             "में"
           ],
           [
-            4629,
+            3957,
             "रखिए"
           ]
         ]
       },
       "vo_put_72_50": {
-        "ms": 6366,
+        "ms": 4846,
         "w": [
           [
-            100,
+            260,
             "बहत्तर"
           ],
           [
-            1160,
+            1400,
             "पचास"
           ],
           [
-            1771,
+            1928,
             "से"
           ],
           [
-            1961,
+            2069,
             "बड़ी"
           ],
           [
-            2328,
+            2350,
             "है"
           ],
           [
-            3555,
+            2990,
             "इसे"
           ],
           [
-            4045,
+            3390,
             "इस"
           ],
           [
-            4262,
+            3635,
             "डिब्बे"
           ],
           [
-            4642,
+            3916,
             "में"
           ],
           [
-            4778,
+            4037,
             "रखिए"
           ]
         ]
       },
       "vo_sort_all_done": {
-        "ms": 6102,
+        "ms": 4086,
         "w": [
           [
-            100,
+            250,
             "शाबाश"
           ],
           [
-            2061,
+            1410,
             "आपने"
           ],
           [
-            2632,
+            1889,
             "सभी"
           ],
           [
-            3039,
+            2251,
             "संख्याएँ"
           ],
           [
-            3705,
+            2854,
             "सही"
           ],
           [
-            4112,
+            3110,
             "जगह"
           ],
           [
-            4466,
+            3437,
             "रख"
           ],
           [
-            4724,
+            3618,
             "दीं"
           ]
         ]
@@ -6023,855 +6106,863 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
         ]
       },
       "vo_sym_prompt": {
-        "ms": 5286,
+        "ms": 4126,
         "w": [
           [
-            100,
+            260,
             "दोनों"
           ],
           [
-            739,
+            744,
             "संख्याओं"
           ],
           [
-            1391,
+            1220,
             "की"
           ],
           [
-            1554,
+            1420,
             "तुलना"
           ],
           [
-            2002,
+            1800,
             "कीजिए"
           ],
           [
-            2586,
+            2480,
             "और"
           ],
           [
-            2885,
+            2753,
             "सही"
           ],
           [
-            3293,
+            3070,
             "चिह्न"
           ],
           [
-            3660,
+            3390,
             "चुनिए"
           ]
         ]
       },
       "vo_sym_wa1": {
-        "ms": 4830,
+        "ms": 3806,
         "w": [
           [
-            100,
+            240,
             "चिह्न"
           ],
           [
-            616,
+            640,
             "का"
           ],
           [
-            807,
+            840,
+            "खुला"
+          ],
+          [
+            1226,
+            "हुआ"
+          ],
+          [
+            1508,
             "मुँह"
           ],
           [
-            1092,
-            "हमेशा"
-          ],
-          [
-            1676,
+            1920,
             "बड़ी"
           ],
           [
-            2002,
+            2352,
             "संख्या"
           ],
           [
-            2559,
+            2730,
             "की"
           ],
           [
-            2831,
+            2935,
             "ओर"
           ],
           [
-            3103,
-            "खुलता"
+            3096,
+            "होता"
           ],
           [
-            3538,
+            3398,
             "है"
           ]
         ]
       },
       "vo_t01_1": {
-        "ms": 3750,
+        "ms": 3006,
         "w": [
           [
-            100,
+            250,
             "आरू"
           ],
           [
-            589,
+            780,
             "और"
           ],
           [
-            874,
+            1020,
             "परी"
           ],
           [
-            1173,
+            1370,
             "ब्लॉक्स"
           ],
           [
-            1649,
+            1760,
             "से"
           ],
           [
-            1839,
+            2000,
             "खेल"
           ],
           [
-            2192,
+            2336,
             "रहे"
           ],
           [
-            2478,
+            2557,
             "हैं"
           ]
         ]
       },
       "vo_t01_2": {
-        "ms": 4758,
+        "ms": 3326,
         "w": [
           [
-            100,
+            250,
             "आइए"
           ],
           [
-            589,
+            624,
             "देखते"
           ],
           [
-            1092,
+            1066,
             "हैं"
           ],
           [
-            1649,
+            1300,
             "किसके"
           ],
           [
-            2179,
+            1750,
             "पास"
           ],
           [
-            2559,
+            2072,
             "ज़्यादा"
           ],
           [
-            2980,
+            2455,
             "ब्लॉक्स"
           ],
           [
-            3470,
+            2857,
             "हैं"
           ]
         ]
       },
       "vo_t01_3": {
-        "ms": 5262,
+        "ms": 4606,
         "w": [
           [
-            100,
+            440,
             "एक"
           ],
           [
-            426,
+            660,
             "बंडल"
           ],
           [
-            888,
+            1125,
             "में"
           ],
           [
-            1051,
+            1386,
             "दस"
           ],
           [
-            1418,
+            1667,
             "ब्लॉक्स"
           ],
           [
-            1893,
+            2029,
             "हैं"
           ],
           [
-            2532,
+            2390,
             "यानी"
           ],
           [
-            3035,
+            2820,
             "यह"
           ],
           [
-            3320,
+            3120,
             "एक"
           ],
           [
-            3578,
+            3535,
             "दहाई"
           ],
           [
-            4040,
+            4017,
             "है"
           ]
         ]
       },
       "vo_t01_4": {
-        "ms": 6510,
+        "ms": 6286,
         "w": [
           [
-            100,
+            250,
             "आरू"
           ],
           [
-            589,
+            640,
             "के"
           ],
           [
-            793,
+            840,
             "पास"
           ],
           [
-            1228,
+            1280,
             "तीन"
           ],
           [
-            1595,
+            1665,
             "दहाई"
           ],
           [
-            2070,
+            2510,
             "और"
           ],
           [
-            2369,
+            2840,
             "चार"
           ],
           [
-            2777,
+            3260,
             "इकाई"
           ],
           [
-            3565,
+            4040,
             "यानी"
           ],
           [
-            4095,
+            4720,
             "चौंतीस"
           ],
           [
-            4760,
+            5377,
             "ब्लॉक्स"
           ],
           [
-            5209,
+            5778,
             "हैं"
           ]
         ]
       },
       "vo_t01_5": {
-        "ms": 6414,
+        "ms": 5726,
         "w": [
           [
-            100,
+            260,
             "परी"
           ],
           [
-            576,
+            600,
             "के"
           ],
           [
-            779,
+            800,
             "पास"
           ],
           [
-            1146,
+            1505,
             "दो"
           ],
           [
-            1418,
+            1746,
             "दहाई"
           ],
           [
-            1921,
+            2410,
             "और"
           ],
           [
-            2206,
+            2640,
             "छह"
           ],
           [
-            2573,
+            2970,
             "इकाई"
           ],
           [
-            3429,
+            3640,
             "यानी"
           ],
           [
-            3972,
+            4290,
             "छब्बीस"
           ],
           [
-            4584,
+            4860,
             "ब्लॉक्स"
           ],
           [
-            5073,
+            5258,
             "हैं"
           ]
         ]
       },
       "vo_t02_0": {
-        "ms": 4326,
+        "ms": 3206,
         "w": [
           [
-            100,
+            250,
             "आइए"
           ],
           [
-            929,
+            930,
             "दोनों"
           ],
           [
-            1486,
+            1369,
             "संख्याओं"
           ],
           [
-            2097,
+            1840,
             "की"
           ],
           [
-            2247,
+            2010,
             "तुलना"
           ],
           [
-            2668,
+            2370,
             "करते"
           ],
           [
-            3021,
+            2737,
             "हैं"
           ]
         ]
       },
       "vo_t02_1": {
-        "ms": 2910,
+        "ms": 2446,
         "w": [
           [
-            100,
+            260,
             "पहले"
           ],
           [
-            657,
+            930,
             "दहाइयाँ"
           ],
           [
-            1228,
+            1613,
             "देखिए"
           ]
         ]
       },
       "vo_t02_2": {
-        "ms": 4278,
+        "ms": 3526,
         "w": [
           [
-            100,
+            200,
             "तीन"
           ],
           [
-            508,
+            543,
             "दहाइयाँ"
           ],
           [
-            1391,
+            1609,
             "दो"
           ],
           [
-            1730,
+            1851,
             "दहाइयों"
           ],
           [
-            2315,
+            2434,
             "से"
           ],
           [
-            2559,
+            2655,
             "ज़्यादा"
           ],
           [
-            2953,
+            3057,
             "हैं"
           ]
         ]
       },
       "vo_t02_3": {
-        "ms": 5766,
+        "ms": 4646,
         "w": [
           [
-            100,
+            320,
             "इसलिए"
           ],
           [
-            929,
+            1190,
             "संख्या"
           ],
           [
-            1595,
+            1760,
             "चौंतीस"
           ],
           [
-            2763,
+            2630,
             "संख्या"
           ],
           [
-            3415,
+            3170,
             "छब्बीस"
           ],
           [
-            4013,
+            3716,
             "से"
           ],
           [
-            4203,
+            3877,
             "बड़ी"
           ],
           [
-            4557,
+            4158,
             "है"
           ]
         ]
       },
       "vo_t02_read": {
-        "ms": 6606,
+        "ms": 5886,
         "w": [
           [
-            100,
+            270,
             "इसे"
           ],
           [
-            494,
+            602,
             "हम"
           ],
           [
-            834,
+            760,
             "पढ़ेंगे"
           ],
           [
-            1744,
+            1967,
             "संख्या"
           ],
           [
-            2383,
+            2520,
             "चौंतीस"
           ],
           [
-            3510,
+            3540,
             "संख्या"
           ],
           [
-            4203,
+            4110,
             "छब्बीस"
           ],
           [
-            4815,
+            4776,
             "से"
           ],
           [
-            5005,
+            4990,
             "बड़ी"
           ],
           [
-            5385,
+            5438,
             "है"
           ]
         ]
       },
       "vo_t03_1": {
-        "ms": 4950,
+        "ms": 4526,
         "w": [
           [
-            100,
+            250,
             "आइए"
           ],
           [
-            1010,
+            1380,
             "अब"
           ],
           [
-            1282,
+            1640,
             "चौंतीस"
           ],
           [
-            1948,
+            2570,
             "और"
           ],
           [
-            2192,
+            2850,
             "अड़तीस"
           ],
           [
-            2695,
+            3310,
             "की"
           ],
           [
-            2885,
+            3430,
             "तुलना"
           ],
           [
-            3293,
+            3750,
             "करते"
           ],
           [
-            3660,
+            4098,
             "हैं"
           ]
         ]
       },
       "vo_t03_2": {
-        "ms": 4014,
+        "ms": 3166,
         "w": [
           [
-            100,
+            270,
             "दोनों"
           ],
           [
-            671,
+            725,
             "संख्याओं"
           ],
           [
-            1255,
+            1248,
             "में"
           ],
           [
-            1499,
+            1570,
             "तीन-तीन"
           ],
           [
-            2233,
+            2154,
             "दहाइयाँ"
           ],
           [
-            2749,
+            2677,
             "हैं"
           ]
         ]
       },
       "vo_t03_3": {
-        "ms": 4710,
+        "ms": 4286,
         "w": [
           [
-            100,
+            270,
             "दहाइयाँ"
           ],
           [
-            793,
+            985,
             "बराबर"
           ],
           [
-            1296,
+            1467,
             "हैं"
           ],
           [
-            1880,
+            2030,
             "तो"
           ],
           [
-            2124,
+            2251,
             "अब"
           ],
           [
-            2342,
+            2710,
             "इकाइयाँ"
           ],
           [
-            2940,
+            3275,
             "देखते"
           ],
           [
-            3415,
+            3657,
             "हैं"
           ]
         ]
       },
       "vo_t03_4": {
-        "ms": 4254,
+        "ms": 3206,
         "w": [
           [
-            100,
+            260,
             "चार"
           ],
           [
-            616,
+            644,
             "इकाइयाँ"
           ],
           [
-            1499,
+            1670,
             "आठ"
           ],
           [
-            1907,
+            1770,
             "इकाइयों"
           ],
           [
-            2464,
+            2335,
             "से"
           ],
           [
-            2654,
+            2490,
             "कम"
           ],
           [
-            2912,
+            2777,
             "हैं"
           ]
         ]
       },
       "vo_t03_5": {
-        "ms": 6006,
+        "ms": 5006,
         "w": [
           [
-            100,
+            250,
             "इसलिए"
           ],
           [
-            956,
+            1130,
             "संख्या"
           ],
           [
-            1635,
+            1680,
             "चौंतीस"
           ],
           [
-            2790,
+            2540,
             "संख्या"
           ],
           [
-            3483,
+            3180,
             "अड़तीस"
           ],
           [
-            4040,
+            3715,
             "से"
           ],
           [
-            4285,
+            3970,
             "छोटी"
           ],
           [
-            4801,
+            4478,
             "है"
           ]
         ]
       },
       "vo_t04_read": {
-        "ms": 6774,
+        "ms": 6246,
         "w": [
           [
-            100,
+            310,
             "इसे"
           ],
           [
-            494,
+            702,
             "हम"
           ],
           [
-            820,
+            920,
             "पढ़ेंगे"
           ],
           [
-            1744,
+            2070,
             "संख्या"
           ],
           [
-            2423,
+            2760,
             "चौंतीस"
           ],
           [
-            3538,
+            3780,
             "संख्या"
           ],
           [
-            4244,
+            4430,
             "अड़तीस"
           ],
           [
-            4801,
+            5016,
             "से"
           ],
           [
-            5046,
+            5170,
             "छोटी"
           ],
           [
-            5548,
+            5638,
             "है"
           ]
         ]
       },
       "vo_trace_correct": {
-        "ms": 6798,
+        "ms": 5366,
         "w": [
           [
-            100,
+            290,
             "शाबाश"
           ],
           [
-            2061,
+            1600,
             "चिह्न"
           ],
           [
-            2577,
+            1980,
             "का"
           ],
           [
-            2767,
+            2180,
+            "खुला"
+          ],
+          [
+            2570,
+            "हुआ"
+          ],
+          [
+            2871,
             "मुँह"
           ],
           [
-            3053,
-            "हमेशा"
-          ],
-          [
-            3637,
+            3200,
             "बड़ी"
           ],
           [
-            3963,
+            3593,
             "संख्या"
           ],
           [
-            4520,
+            3990,
             "की"
           ],
           [
-            4792,
+            4196,
             "ओर"
           ],
           [
-            5064,
-            "खुलता"
+            4356,
+            "होता"
           ],
           [
-            5498,
+            4637,
             "है"
           ]
         ]
       },
       "vo_trace_prompt": {
-        "ms": 5838,
+        "ms": 4526,
         "w": [
           [
-            100,
+            280,
             "आइए"
           ],
           [
-            983,
+            1040,
             "अब"
           ],
           [
-            1268,
+            1266,
             "दोनों"
           ],
           [
-            1744,
+            1587,
             "संख्याओं"
           ],
           [
-            2383,
+            2060,
             "के"
           ],
           [
-            2546,
+            2250,
             "बीच"
           ],
           [
-            2912,
+            2640,
             "सही"
           ],
           [
-            3252,
+            3030,
             "तुलना"
           ],
           [
-            3687,
+            3370,
             "चिह्न"
           ],
           [
-            4027,
+            3676,
             "लगाते"
           ],
           [
-            4516,
+            4098,
             "हैं"
           ]
         ]
       },
       "vo_try_again": {
-        "ms": 2862,
+        "ms": 1806,
         "w": [
           [
-            100,
+            220,
             "फिर"
           ],
           [
-            494,
+            506,
             "से"
           ],
           [
-            711,
+            640,
             "कोशिश"
           ],
           [
-            1241,
+            1070,
             "कीजिए"
           ]
         ]
       },
       "vo_well_done": {
-        "ms": 5526,
+        "ms": 4046,
         "w": [
           [
-            100,
+            360,
             "बहुत"
           ],
           [
-            630,
+            965,
             "बढ़िया"
           ],
           [
-            1418,
+            1387,
             "दोस्त"
           ],
           [
-            3080,
+            2130,
             "तुमने"
           ],
           [
-            3528,
+            2550,
             "कमाल"
           ],
           [
-            3977,
+            3170,
             "कर"
           ],
           [
-            4167,
+            3417,
             "दिया"
           ]
         ]
@@ -7219,6 +7310,7 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "phase": "practice",
       "eis": "symbolic",
       "type": "CMP_SORT",
+      "gate_before": "practice",
       "prompt_hi": "संख्याओं को सही डिब्बों में रखिए।",
       "audio": {
         "prompt": "vo_p04_prompt",
@@ -7260,9 +7352,8 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
       "phase": "practice",
       "eis": "symbolic",
       "type": "SPACE_RACE",
-      "prompt_hi": "अपना साथी चुनिए।",
+      "prompt_hi": "सही चिह्न चुनकर रास्ता खोलिए।",
       "audio": {
-        "choose": "vo_game_choose",
         "start": "vo_game_start",
         "finish": "vo_game_finish"
       },
@@ -7289,6 +7380,10 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
             86
           ]
         ],
+        "player": {
+          "id": "swiftee",
+          "name": "स्विफ्टी"
+        },
         "creatures": [
           {
             "id": "dino",
@@ -7301,6 +7396,10 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
           {
             "id": "dragon",
             "name": "ड्रैगन"
+          },
+          {
+            "id": "kawaii",
+            "name": "क्यूट डिनो"
           }
         ],
         "signal_name": "space_race_completed"
@@ -10952,6 +11051,8 @@ const ASSET_SIZES = {
   "assets/sr/sp_pod_blink_alien.webp": 16854,
   "assets/sr/sp_pod_blink_dino.webp": 16690,
   "assets/sr/sp_pod_blink_dragon.webp": 16624,
+  "assets/sr/sp_pod_blink_kawaii.webp": 89102,
+  "assets/sr/sp_ufo_swiftee.webp": 54772,
   "assets/start_card.webp": 1024,
   "assets/start_mascot.webp": 18020,
   "assets/startnew_bg_plain.webp": 24446,
@@ -10960,73 +11061,72 @@ const ASSET_SIZES = {
   "assets/sw_head_talking.webp": 37384,
   "assets/sw_head_tryagain.webp": 48836,
   "assets/voiceover/sfx_celebrate.ogg": 8344,
-  "assets/voiceover/vo_g01_correct.ogg": 19831,
-  "assets/voiceover/vo_g01_wa1.ogg": 27722,
-  "assets/voiceover/vo_g01_wa2.ogg": 43736,
-  "assets/voiceover/vo_g02_correct.ogg": 19967,
-  "assets/voiceover/vo_g02_wa1.ogg": 27880,
-  "assets/voiceover/vo_g02_wa2.ogg": 42922,
-  "assets/voiceover/vo_g03_correct.ogg": 19737,
-  "assets/voiceover/vo_g03_wa1.ogg": 38891,
-  "assets/voiceover/vo_g03_wa2.ogg": 41038,
-  "assets/voiceover/vo_g04_correct.ogg": 24914,
-  "assets/voiceover/vo_g04_wa2.ogg": 34886,
-  "assets/voiceover/vo_g05_correct.ogg": 25594,
-  "assets/voiceover/vo_g05_wa2.ogg": 34217,
-  "assets/voiceover/vo_g06_correct.ogg": 26743,
-  "assets/voiceover/vo_g06_wa2.ogg": 35931,
-  "assets/voiceover/vo_g_big_prompt.ogg": 17717,
-  "assets/voiceover/vo_g_small_prompt.ogg": 17547,
-  "assets/voiceover/vo_game_choose.ogg": 10831,
-  "assets/voiceover/vo_game_finish.ogg": 30542,
-  "assets/voiceover/vo_game_start.ogg": 38987,
-  "assets/voiceover/vo_landing.ogg": 90580,
-  "assets/voiceover/vo_p01_correct.ogg": 25009,
-  "assets/voiceover/vo_p01_prompt.ogg": 27185,
-  "assets/voiceover/vo_p01_wa2.ogg": 37722,
-  "assets/voiceover/vo_p01_wa3.ogg": 33704,
-  "assets/voiceover/vo_p02_correct.ogg": 23896,
-  "assets/voiceover/vo_p02_prompt.ogg": 32521,
-  "assets/voiceover/vo_p02_wa2.ogg": 38766,
-  "assets/voiceover/vo_p02_wa3.ogg": 32730,
-  "assets/voiceover/vo_p03_correct.ogg": 26948,
-  "assets/voiceover/vo_p03_prompt.ogg": 42348,
-  "assets/voiceover/vo_p03_wa2.ogg": 39581,
-  "assets/voiceover/vo_p04_prompt.ogg": 43674,
-  "assets/voiceover/vo_p04_wa2.ogg": 28725,
+  "assets/voiceover/vo_g01_correct.ogg": 18105,
+  "assets/voiceover/vo_g01_wa1.ogg": 22823,
+  "assets/voiceover/vo_g01_wa2.ogg": 40029,
+  "assets/voiceover/vo_g02_correct.ogg": 16899,
+  "assets/voiceover/vo_g02_wa1.ogg": 22635,
+  "assets/voiceover/vo_g02_wa2.ogg": 36531,
+  "assets/voiceover/vo_g03_correct.ogg": 17015,
+  "assets/voiceover/vo_g03_wa1.ogg": 29269,
+  "assets/voiceover/vo_g03_wa2.ogg": 37859,
+  "assets/voiceover/vo_g04_correct.ogg": 20871,
+  "assets/voiceover/vo_g04_wa2.ogg": 29963,
+  "assets/voiceover/vo_g05_correct.ogg": 22665,
+  "assets/voiceover/vo_g05_wa2.ogg": 32361,
+  "assets/voiceover/vo_g06_correct.ogg": 23641,
+  "assets/voiceover/vo_g06_wa2.ogg": 31718,
+  "assets/voiceover/vo_g_big_prompt.ogg": 14520,
+  "assets/voiceover/vo_g_small_prompt.ogg": 16810,
+  "assets/voiceover/vo_game_finish.ogg": 25123,
+  "assets/voiceover/vo_game_start.ogg": 31014,
+  "assets/voiceover/vo_landing.ogg": 57451,
+  "assets/voiceover/vo_p01_correct.ogg": 21018,
+  "assets/voiceover/vo_p01_prompt.ogg": 21211,
+  "assets/voiceover/vo_p01_wa2.ogg": 34039,
+  "assets/voiceover/vo_p01_wa3.ogg": 32139,
+  "assets/voiceover/vo_p02_correct.ogg": 23537,
+  "assets/voiceover/vo_p02_prompt.ogg": 26270,
+  "assets/voiceover/vo_p02_wa2.ogg": 34497,
+  "assets/voiceover/vo_p02_wa3.ogg": 30397,
+  "assets/voiceover/vo_p03_correct.ogg": 19679,
+  "assets/voiceover/vo_p03_prompt.ogg": 32793,
+  "assets/voiceover/vo_p03_wa2.ogg": 36016,
+  "assets/voiceover/vo_p04_prompt.ogg": 37097,
+  "assets/voiceover/vo_p04_wa2.ogg": 23745,
   "assets/voiceover/vo_pt_guided.wav": 144044,
   "assets/voiceover/vo_pt_practice.wav": 124844,
   "assets/voiceover/vo_pt_tutorial.wav": 218924,
-  "assets/voiceover/vo_put_27_50.ogg": 29225,
-  "assets/voiceover/vo_put_38_50.ogg": 27688,
-  "assets/voiceover/vo_put_49_50.ogg": 27665,
-  "assets/voiceover/vo_put_55_50.ogg": 26065,
-  "assets/voiceover/vo_put_61_50.ogg": 27194,
-  "assets/voiceover/vo_put_72_50.ogg": 27625,
-  "assets/voiceover/vo_sort_all_done.ogg": 26305,
+  "assets/voiceover/vo_put_27_50.ogg": 22807,
+  "assets/voiceover/vo_put_38_50.ogg": 23684,
+  "assets/voiceover/vo_put_49_50.ogg": 19689,
+  "assets/voiceover/vo_put_55_50.ogg": 21015,
+  "assets/voiceover/vo_put_61_50.ogg": 21652,
+  "assets/voiceover/vo_put_72_50.ogg": 21773,
+  "assets/voiceover/vo_sort_all_done.ogg": 20196,
   "assets/voiceover/vo_sort_correct.ogg": 17058,
-  "assets/voiceover/vo_sym_prompt.ogg": 23747,
-  "assets/voiceover/vo_sym_wa1.ogg": 21717,
-  "assets/voiceover/vo_t01_1.ogg": 16307,
-  "assets/voiceover/vo_t01_2.ogg": 20658,
-  "assets/voiceover/vo_t01_3.ogg": 23916,
-  "assets/voiceover/vo_t01_4.ogg": 29698,
-  "assets/voiceover/vo_t01_5.ogg": 29130,
-  "assets/voiceover/vo_t02_0.ogg": 18816,
-  "assets/voiceover/vo_t02_1.ogg": 12508,
-  "assets/voiceover/vo_t02_2.ogg": 18431,
-  "assets/voiceover/vo_t02_3.ogg": 25601,
-  "assets/voiceover/vo_t02_read.ogg": 29959,
-  "assets/voiceover/vo_t03_1.ogg": 21972,
-  "assets/voiceover/vo_t03_2.ogg": 17537,
-  "assets/voiceover/vo_t03_3.ogg": 20772,
-  "assets/voiceover/vo_t03_4.ogg": 17886,
-  "assets/voiceover/vo_t03_5.ogg": 28199,
-  "assets/voiceover/vo_t04_read.ogg": 30671,
-  "assets/voiceover/vo_trace_correct.ogg": 29412,
-  "assets/voiceover/vo_trace_prompt.ogg": 26558,
-  "assets/voiceover/vo_try_again.ogg": 11502,
-  "assets/voiceover/vo_well_done.ogg": 22082
+  "assets/voiceover/vo_sym_prompt.ogg": 19978,
+  "assets/voiceover/vo_sym_wa1.ogg": 18608,
+  "assets/voiceover/vo_t01_1.ogg": 14130,
+  "assets/voiceover/vo_t01_2.ogg": 16193,
+  "assets/voiceover/vo_t01_3.ogg": 21931,
+  "assets/voiceover/vo_t01_4.ogg": 29394,
+  "assets/voiceover/vo_t01_5.ogg": 27190,
+  "assets/voiceover/vo_t02_0.ogg": 15278,
+  "assets/voiceover/vo_t02_1.ogg": 11460,
+  "assets/voiceover/vo_t02_2.ogg": 17199,
+  "assets/voiceover/vo_t02_3.ogg": 22358,
+  "assets/voiceover/vo_t02_read.ogg": 28303,
+  "assets/voiceover/vo_t03_1.ogg": 21005,
+  "assets/voiceover/vo_t03_2.ogg": 15158,
+  "assets/voiceover/vo_t03_3.ogg": 19417,
+  "assets/voiceover/vo_t03_4.ogg": 15594,
+  "assets/voiceover/vo_t03_5.ogg": 24425,
+  "assets/voiceover/vo_t04_read.ogg": 29518,
+  "assets/voiceover/vo_trace_correct.ogg": 25141,
+  "assets/voiceover/vo_trace_prompt.ogg": 22158,
+  "assets/voiceover/vo_try_again.ogg": 8682,
+  "assets/voiceover/vo_well_done.ogg": 19545
 };
 /* @asset-sizes:end */
 const Assets = (function(){
@@ -12398,6 +12498,7 @@ function cmpIdle(T, ms, fn){
   ms = ms || cmpNudgeMs();
   const I = { t: 0, n: 0 };
   I.arm = (wait)=>{ clearTimeout(I.t); I.t = setTimeout(()=>{ if(!T.alive() || CMP.idle !== I) return;
+    if(document.hidden){ I.arm(); return; }            // another tab / app in front: no nudge (its sound would start in the background - user 2026-12-05)
     if(isPlaying){ I.arm(); return; }                  // a line is sounding (a speaker replay): wait for quiet
     const quiet = ms - (performance.now() - (_voEndAt || 0)); if(quiet > 30){ I.arm(quiet); return; }   // and a full wait after it
     I.n++; fn(I.n); I.arm(); }, wait || ms); };
@@ -12448,12 +12549,14 @@ function cmpClear(root, classes){ classes.split(" ").forEach(c => cmpAll(root, "
 function cmpTick(el){ if(el && !el.querySelector(".cmp-tick")) el.appendChild(cmpEl('<span class="cmp-tick">✓</span>')); }
 /* a right answer: the kit's correct-select beat + the shell's correct SFX + Swiftie's cheer */
 function cmpGood(el, noTick){
-  el.classList.remove("cmp-outline"); el.classList.add("cmp-correct"); if(!noTick) cmpTick(el);
+  el.classList.remove("cmp-outline"); el.classList.add("cmp-correct");   /* no ✓ badge on any screen (user 2026-12-05) - the green box marks it */
   try{ FLNMotion.correctSelect.play(el); }catch(e){}
   sfxCorrect(); setSwMood("happy");
 }
 /* a wrong one: the kit's wrong-select beat (amber shake) + the shell's wrong SFX + Swiftie's try-again head */
-function cmpBad(el){ try{ FLNMotion.wrongSelect.play(el); }catch(e){ cmpWiggle(el); } sfxWrongSoft(); setSwMood("tryagain"); }
+/* a wrong answer: the wiggle + the soft error sound only (user 2026-12-05: no orange border / glow / pulse ring - the
+   shell's FLNMotion.wrongSelect added those, so it is no longer used here) */
+function cmpBad(el){ cmpWiggle(el); sfxWrongSoft(); setSwMood("tryagain"); }
 
 function cmpNavOff(){ const b = $("navBtn"); b.style.display = ""; setNavActive(false); }
 /* the deck's "Enable Next": the shell's Next pill (it appears once any confetti has landed, then pulses) */
@@ -12529,6 +12632,7 @@ function cmpSym(sym, cls){
   const s = sym === ">" ? ">" : "<", pts = CMP_SIGN[s].map(p => p.join(",")).join(" ");
   return `<svg class="cmp-sym ${cls || ""}" viewBox="0 0 100 100" data-s="${s}" aria-label="${s === ">" ? "से बड़ा" : "से छोटा"}">
     <polyline class="cmp-mouth" points="${CMP_MOUTH[s]}"/>
+    <polyline class="cmp-base" points="${pts}" pathLength="100" transform="translate(0 4)"/>
     <polyline class="cmp-stroke" points="${pts}" pathLength="100"/></svg>`;
 }
 function cmpCroc(sym){ return cmpSym(sym, "croc"); }
@@ -12630,7 +12734,7 @@ function cmpTraceSVG(sym){
   return `<svg class="cmp-sym cmp-trace" viewBox="0 0 100 100" data-s="${sym}" aria-label="${sym === ">" ? "से बड़ा" : "से छोटा"}">
     <defs>
       <clipPath id="${id}c"><path d="${o}"/></clipPath>
-      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B6BFF"/><stop offset="1" stop-color="#5B3CC4"/></linearGradient>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5CB8FF"/><stop offset="1" stop-color="#1E90FF"/></linearGradient>
       <mask id="${id}m" maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140"><path class="tr-ink" d=""/></mask>
     </defs>
     <polyline class="cmp-mouth" points="${CMP_MOUTH[sym]}"/>
@@ -12638,6 +12742,7 @@ function cmpTraceSVG(sym){
     <g clip-path="url(#${id}c)"><polyline class="tr-demo" points="${pts}" pathLength="100"/></g>
     <path class="tr-paint" d="${o}" fill="url(#${id}g)" mask="url(#${id}m)"/>
     <path class="tr-outline" d="${o}"/>
+    <polyline class="cmp-base tr-base" points="${pts}" pathLength="100" transform="translate(0 4)"/>
     <polyline class="cmp-stroke tr-done" points="${pts}" pathLength="100"/>
     <circle class="tr-start" cx="${P[0][0]}" cy="${P[0][1]}" r="5"/></svg>`;
 }
@@ -13020,12 +13125,12 @@ Object.assign(SlideModules, {
           T.after(500, ()=> setSwMood("hint"));
           T.after(650, ()=>{ fly.classList.add("back"); btn.classList.remove("cmp-used"); T.after(380, ()=> fly.remove()); });
           if(k === 0){
-            /* WA1 "चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।" */
+            /* WA1 "चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।" */
             T.after(800, ()=> cmpSay(T, A.wa1, ()=>{ cmpClear(root, "cmp-open-on"); setSwMood("point"); arm(); }, [
               { at: 0, fn(){ cmpFlash(tensDg()); } },
               { at: "मुँह", fn(){ cmpMouthOn(btns.map(b => b.querySelector(".cmp-sym"))); } } ]));
           } else {
-            /* WA2 "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का मुँह छिहत्तर की ओर खुलेगा।" */
+            /* WA2 "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का खुला हुआ मुँह छिहत्तर की ओर होगा।" (the big number = the word after «मुँह») */
             T.after(800, ()=> cmpSay(T, A.wa2, ()=>{
               cmpClear(root, "cmp-open-on"); setSwMood("point");
               if(!revealed){ revealed = true; wrongBtn.classList.add("cmp-off");
@@ -13036,7 +13141,7 @@ Object.assign(SlideModules, {
               { at: { w: 0 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.l")); } },
               { at: { w: 1 }, fn(){ cmpFlash(root.querySelector(".cmp-xnum.r")); } },
               { at: "मुँह", fn(){ cmpMouthOn(rightBtn.querySelector(".cmp-sym")); } },
-              { at: { w: 4, after: "इसलिए" }, fn(){ cmpFlash(bigEl); } } ]));
+              { at: { w: 1, after: "मुँह" }, fn(){ cmpFlash(bigEl); } } ]));
           }
         });
       };
@@ -13161,11 +13266,11 @@ Object.assign(SlideModules, {
         }
         const k = wrongs++; cmpWrongSignal(slide); cmpAnswered(slide, false, wrongs, c.dataset.s); cmpBad(c); holdTurn(true);
         active = false; stopNudge();
-        if(k === 0){   // "चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।"
+        if(k === 0){   // "चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।"
           T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa1, ()=>{ cmpClear(root, "cmp-open-on"); setSwMood("point"); arm(); }, [
             { at: 0, fn(){ cmpFlash(cmpAll(root, ".cmp-xnum .cmp-dg.t")); } },
             { at: "मुँह", fn(){ cmpMouthOn(cmpAll(root, ".cmp-sym")); } } ]); });
-        } else {       // "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का मुँह चौवन की ओर खुलेगा।"
+        } else {       // "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का खुला हुआ मुँह चौवन की ओर होगा।"
           T.after(450, ()=>{ setSwMood("hint"); cmpSay(T, A.wa2, ()=>{
               cmpClear(root, "cmp-open-on"); setSwMood("point");
               if(!revealed){ revealed = true; wrong.classList.add("cmp-off");
@@ -13175,7 +13280,7 @@ Object.assign(SlideModules, {
             { at: { w: 0 }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.l")); } },
             { at: { w: 1 }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.r")); } },
             { at: "मुँह", fn(){ cmpMouthOn(right.querySelector(".cmp-sym")); } },
-            { at: { w: 4, after: "इसलिए" }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.r")); } } ]); });
+            { at: { w: 1, after: "मुँह" }, fn(){ cmpFlash(right.querySelector(".cmp-xnum.r")); } } ]); });
         }
       }));
       setSwMood("talk"); holdTurn(true);
@@ -13188,9 +13293,13 @@ Object.assign(SlideModules, {
   /* P04 — drag each number into «50 से छोटी» (left, light purple) or «50 से बड़ी» (right, light green). Wrong
      attempts are tracked PER NUMBER (SME round 4): WA1 «फिर से कोशिश कीजिए»; WA2 «ध्यान से देखिए…» (no pop-up);
      WA3 the number's own line with its card and its box lit, then the hand shows the drag. A drop outside both boxes
-     just returns the card (not an error). */
+     just returns the card (not an error). The cards wait in a tray, three at a time (user 2026-12-05; see refill). */
   CMP_SORT: {
     mount(host, slide){
+      const SORT_VIS = 3, chipHTML = n => `<button class="cmp-chip" data-n="${n}">${cmpNum(n)}</button>`;
+      /* user 2026-12-05: the cards come in a new order on every visit (so the first one may be either side of the pivot) */
+      const items = slide.data.items.slice();
+      for(let i = items.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
       const T = cmpSession(), d = slide.data, A = slide.audio, P = d.pivot;
       cmpPlain(T, slide); state.ownsAudio = true;
       $("stage").classList.add("cmp-sortpage");
@@ -13199,16 +13308,25 @@ Object.assign(SlideModules, {
           <div class="cmp-bin small" data-k="small"><div class="cmp-bin-lbl">${d.labels.small}</div><div class="cmp-bin-in"></div></div>
           <div class="cmp-bin big" data-k="big"><div class="cmp-bin-lbl">${d.labels.big}</div><div class="cmp-bin-in"></div></div>
         </div>
-        <div class="cmp-chips">${d.items.map(n => `<div class="cmp-chip-slot"><button class="cmp-chip" data-n="${n}">${cmpNum(n)}</button></div>`).join("")}</div>
+        <div class="cmp-chiptray"><div class="cmp-chips">${items.slice(0, SORT_VIS).map(n => `<div class="cmp-chip-slot">${chipHTML(n)}</div>`).join("")}</div></div>
       </div>`);
       host.appendChild(root);
-      const bins = cmpAll(root, ".cmp-bin"), chips = cmpAll(root, ".cmp-chip");
+      /* user 2026-12-05: six cards at once is a lot for young children - the tray holds THREE; each card dropped in its
+         right box is replaced (in its own place) by the next waiting card; when none are left waiting, the emptied
+         place folds away so the cards left stay centred; after the last card the tray goes and the confetti comes */
+      const tray = root.querySelector(".cmp-chiptray"), waiting = items.slice(SORT_VIS).map(n => cmpEl(chipHTML(n)));
+      const bins = cmpAll(root, ".cmp-bin"), chips = cmpAll(root, ".cmp-chip").concat(waiting);
       const binFor = n => root.querySelector(n > P ? ".cmp-bin.big" : ".cmp-bin.small");
       const wrongBy = {};
       let active = false, busy = false, placed = 0, firstTryAll = true, forced = null, demo = null;
       bins.forEach(b => b.classList.add("cmp-pre")); chips.forEach(c => c.classList.add("cmp-pre"));
       const demoStop = ()=>{ if(demo){ demo.stop(); demo = null; } };
-      const remaining = ()=> chips.filter(c => !c.classList.contains("placed"));
+      const remaining = ()=> cmpAll(tray, ".cmp-chip");          /* the cards in the tray now */
+      const refill = (slot)=>{
+        if(waiting.length){ const nx = waiting.shift(); nx.classList.remove("cmp-pre"); slot.appendChild(nx); void nx.offsetWidth;
+          T.after(220, ()=>{ nx.classList.add("cmp-showing"); cmpBloop(0, false); }); }
+        else { slot.classList.add("cmp-slot-out"); T.after(420, ()=> slot.remove()); }
+      };
       const arm = ()=>{ active = true; busy = false; holdTurn(false);
         cmpIdle(T, null, ()=>{ if(!active || busy) return;
           if(forced){ if(!demo) demo = cmpHandDrag(T, root, forced, binFor(+forced.dataset.n)); }
@@ -13219,6 +13337,7 @@ Object.assign(SlideModules, {
         if(forced && chip === forced && bin !== want){ chip.style.transform = ""; return; }   // after WA3 only the right box takes it
         if(bin === want){
           busy = true; cmpIdleStop(); stopAudio(); stopNudge(); demoStop(); holdTurn(true);
+          const slot = chip.closest(".cmp-chip-slot");
           chip.style.transform = ""; chip.classList.add("placed"); chip.classList.remove("cmp-pulse");
           bin.querySelector(".cmp-bin-in").appendChild(chip);
           if(chip === forced){ forced = null; cmpClear(root, "cmp-bin-hl"); }
@@ -13227,11 +13346,13 @@ Object.assign(SlideModules, {
           cmpAnswered(slide, true, (wrongBy[n] || 0) + 1, n);
           GameBus.emit(d.signal_name || "gender_sort_correct", { slide_id: slide.id, phase: slide.phase, value: n, first_try: first, attempts: (wrongBy[n] || 0) + 1 });
           placed++;
-          if(placed === d.items.length){
+          if(placed === items.length){
             active = false; recordResult(slide, firstTryAll);
+            T.after(300, ()=> tray.classList.add("gone"));                         /* the tray goes ... */
+            T.after(550, ()=>{ try{ confettiCannon(); }catch(e){} setSwMood("celebrate"); });   /* ... and the confetti comes */
             cmpSay(T, A.correct, ()=>{ bins.forEach(b => cmpRe(b, "cmp-bin-done")); setSwMood("happy");
-              cmpSay(T, A.all_done, ()=> cmpSolved(T, firstTryAll)); });
-          } else cmpSay(T, A.correct, ()=>{ setSwMood("point"); arm(); });
+              cmpSay(T, A.all_done, ()=>{ cmpIdleStop(); setSwMood("celebrate"); cmpNavOn(T, firstTryAll); }); });
+          } else { T.after(260, ()=> refill(slot)); cmpSay(T, A.correct, ()=>{ setSwMood("point"); arm(); }); }
           return;
         }
         const k = (wrongBy[n] = (wrongBy[n] || 0) + 1);
@@ -13270,8 +13391,23 @@ Object.assign(SlideModules, {
       });
       setSwMood("talk"); holdTurn(true);
       T.after(200, ()=> bins.forEach((b, i)=> T.after(i * 200, ()=> b.classList.remove("cmp-pre"))));
-      cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); setSwMood("point"); arm(); }, [
-        { at: "देखिए", fn(){ chips.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === chips.length - 1); })); } },
+      /* user 2026-12-05: when the question ends, the hand nudges the FIRST card in the tray, then hand and card travel
+         together into that card's box (left «छोटी» or right «बड़ी», whichever is right for it) and the card stays there.
+         Nothing can be dragged or tapped meanwhile (Swiftee's turn holds the clear #voLock layer up); then the next card
+         fills the tray and it is the child's turn. The shown card is not scored. */
+      const demoFirst = ()=>{
+        const chip = remaining()[0]; if(!chip){ arm(); return; }
+        const bin = binFor(+chip.dataset.n), slot = chip.closest(".cmp-chip-slot");
+        busy = true; holdTurn(true); root.classList.add("cmp-demo"); setSwMood("point");
+        cmpHandPlace(T, root, chip, bin, ()=>{
+          chip.style.transform = ""; chip.classList.remove("dragging"); chip.classList.add("placed");
+          bin.querySelector(".cmp-bin-in").appendChild(chip); cmpRe(chip, "cmp-snap"); cmpBloop(2, true);
+          placed++; root.classList.remove("cmp-demo");
+          T.after(260, ()=> refill(slot)); T.after(cmpMs(900), arm);
+        });
+      };
+      cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); T.after(cmpMs(350), demoFirst); }, [
+        { at: "देखिए", fn(){ const on = remaining(); on.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === on.length - 1); })); } },
         { at: d.cue_small, fn(){ cmpRe(root.querySelector(".cmp-bin.small"), "cmp-bin-say"); } },
         { at: d.cue_big, fn(){ cmpRe(root.querySelector(".cmp-bin.big"), "cmp-bin-say"); } }
       ]);
@@ -13280,6 +13416,30 @@ Object.assign(SlideModules, {
   }
 });
 
+/* the hand PLACES a card (P04's opening demo, user 2026-12-05): the hand comes up to the card and nudges it twice, presses
+   (the card lifts), carries the real card into the box - hand and card move together - and lets go; then done() */
+function cmpHandPlace(T, root, chip, to, done){
+  if(typeof gsap === "undefined" || matchMedia("(prefers-reduced-motion: reduce)").matches){ done(); return; }
+  const sc = cmpScale(), rr = root.getBoundingClientRect(), rf = chip.getBoundingClientRect(), rt = to.getBoundingClientRect();
+  const hand = cmpEl(CMP_HAND); hand.style.zIndex = 40; root.appendChild(hand);
+  const w = rf.width / sc, h = rf.height / sc, fx = (rf.left - rr.left) / sc, fy = (rf.top - rr.top) / sc;
+  const tx = (rt.left - rr.left) / sc + rt.width / sc / 2 - w / 2, ty = (rt.top - rr.top) / sc + rt.height / sc * .58 - h / 2;
+  const tip = (x, y)=> ({ x: x + w / 2 - HAND_TIP.x, y: y + h * .62 - HAND_TIP.y });
+  const a = tip(fx, fy), b = tip(tx, ty), mv = { x: 0, y: 0, s: 1 };
+  const put = ()=>{ chip.style.transform = `translate(${mv.x.toFixed(1)}px,${mv.y.toFixed(1)}px) scale(${mv.s.toFixed(3)})`; };
+  chip.classList.add("dragging");
+  const tl = gsap.timeline({ onComplete(){ gsap.to(hand, { opacity: 0, duration: .25, onComplete(){ hand.remove(); } }); if(T.alive()) done(); } });
+  tl.set(hand, { x: a.x, y: a.y + 46, opacity: 0, scale: 1 })
+    .to(hand, { y: a.y, opacity: 1, duration: .45, ease: "power2.out" })
+    .to(hand, { scale: .88, duration: .14, repeat: 1, yoyo: true }, "+=.1")            // nudge, nudge
+    .to(mv, { s: 1.05, duration: .14, repeat: 1, yoyo: true, onUpdate: put }, "<")
+    .to(hand, { scale: .88, duration: .14, repeat: 1, yoyo: true }, "+=.12")
+    .to(mv, { s: 1.05, duration: .14, repeat: 1, yoyo: true, onUpdate: put }, "<")
+    .to(hand, { scale: .9, duration: .16 }, "+=.15").to(mv, { s: 1.08, duration: .16, onUpdate: put }, "<")   // press: pick it up
+    .to(mv, { x: tx - fx, y: ty - fy, duration: 1.25, ease: "power2.inOut", onUpdate: put }, "+=.1")
+    .to(hand, { x: b.x, y: b.y, duration: 1.25, ease: "power2.inOut" }, "<")
+    .to(mv, { s: 1, duration: .16, onUpdate: put }).to(hand, { scale: 1, duration: .16 }, "<");             // let go
+}
 /* the hand shows a drag (P04 WA3): a ghost of the card rides under the hand from the card to its box, over and over,
    until the child picks the card up */
 function cmpHandDrag(T, root, from, to){
@@ -13309,7 +13469,18 @@ function cmpHandDrag(T, root, from, to){
 
 /* ---------------- slide-change cleanup (wraps the engine's mountSlide; behaviour otherwise unchanged) ---------------- */
 const _cmpMountSlide = mountSlide;
+/* user 2026-12-05: a screen with `gate_before` (P04) opens with the repo's transition screen - the shell's own phase gate
+   for that phase (Swiftee peeking, her lip-synced line, the headline «अब आपकी बारी!»), even though the phase does not
+   change. Once, and only on the way in from the screen before it (a jump straight to it skips the gate). */
+const _cmpGated = new Set();
 mountSlide = function(idx){
+  const sl = CARD.slides[idx];
+  if(sl && sl.gate_before && !_cmpGated.has(idx) && state.idx === idx - 1 && typeof phaseBlurTransition === "function"){
+    _cmpGated.add(idx);
+    CMP.tok++; CMP.timers.forEach(clearTimeout); CMP.timers = []; cmpIdleStop();
+    phaseBlurTransition(()=> mountSlide(idx), sl.gate_before);
+    return;
+  }
   CMP.tok++; CMP.timers.forEach(clearTimeout); CMP.timers = []; cmpIdleStop(); if(typeof srMusicStop === "function") srMusicStop();
   const st = $("stage"); st.classList.remove("cmp-wide", "cmp-game", "cmp-dimmed", "cmp-sortpage"); document.body.classList.remove("cmp-game");
   if(BGM.el) BGM.el.muted = false;
@@ -13343,6 +13514,8 @@ mountSlide = function(idx){
   if(ttl) new MutationObserver(wrapTitle).observe(ttl, { childList: true, characterData: true, subtree: true });
   el.innerHTML = `<div class="cmp-land cmp-land2">${grp(h.left.n)}<div class="cmp-lsym">${cmpSym(h.symbol || "<")}</div>${grp(h.right.n)}</div>`;
   const slot = el.querySelector(".cmp-lsym"), sym = slot.querySelector(".cmp-sym");
+  /* user 2026-12-05 (sign «08 Sticker»): a white rim under the blue line - the same line, wider, drawn in with it */
+  { const s = sym.querySelector(".cmp-stroke"), rim = s.cloneNode(); rim.setAttribute("class", "cmp-rim"); s.before(rim); }
   const go = ()=>{ const r = el.querySelector(".cmp-land"); if(r) r.classList.add("go"); wrapTitle(); if(ttl) ttl.classList.add("cmp-tgo");
     try{ playSfxFile("sfx_whoosh", 0.5); }catch(e){} };
   if(document.body.classList.contains("loaded")) go();
@@ -13393,7 +13566,7 @@ mountSlide = function(idx){
    See 6_GAME_SPACE_RACE/README.md. */
 
 /* =====================================================================================
-   SPACE_RACE — deck slides 20-22: pick a creature, fly up, clear 5 asteroid blockers by
+   SPACE_RACE — deck slides 20-22: fly Swiftee's UFO up (no picker since 2026-12-05), clear 5 asteroid blockers by
    choosing < or >, reach the space station. Wrong = error sound only (no hint/VO/hand, ever).
    ===================================================================================== */
 /* (round 3.20: the drawn rockets srShipSVG / SR_CREATURES are retired — the race uses the Mothership Drop pods, srPod) */
@@ -13422,7 +13595,7 @@ function srMusicStart(){
   const chords = [[220, 277.2, 329.6], [196, 246.9, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
   let k = 0, stop = false;
   const bar = ()=>{
-    if(stop) return;
+    if(stop || document.hidden) return;          /* another tab / app in the background: no new notes (user 2026-12-05) */
     const t = ac.currentTime, ch = chords[k++ % chords.length];
     ch.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
@@ -13433,7 +13606,11 @@ function srMusicStart(){
       o.connect(g).connect(master); o.start(ts); o.stop(ts + 0.85); });
   };
   bar(); const iv = setInterval(bar, 3600);
-  CMP.music = { master, ac, muted: false, stop(){ stop = true; clearInterval(iv); try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.2); }catch(e){} setTimeout(()=>{ try{ master.disconnect(); }catch(e){} }, 800); } };
+  /* like the lesson's own music, the race music is silent while the page is in the background, and comes back with it */
+  const onVis = ()=>{ const m = CMP.music; if(!m || stop) return;
+    try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(document.hidden || m.muted ? 0 : 0.05, ac.currentTime, 0.15); }catch(e){} };
+  document.addEventListener("visibilitychange", onVis);
+  CMP.music = { master, ac, muted: false, stop(){ stop = true; clearInterval(iv); document.removeEventListener("visibilitychange", onVis); try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.2); }catch(e){} setTimeout(()=>{ try{ master.disconnect(); }catch(e){} }, 800); } };
   return CMP.music;
 }
 function srMusicStop(){ if(CMP.music){ CMP.music.stop(); CMP.music = null; } }
@@ -13452,20 +13629,42 @@ function srApplause(){
    srPod: a creature's racer pod — its blink sheet (open / half / closed / half) and the looping engine-flame sheet,
    both CSS sprites. Sized by --pw on the element (height = 1.5 × width; the flame hangs below the nozzle). */
 const SR_A = n => `assets/sr/${n}.${IMG_EXT}`;
+/* user 2026-12-05: the child flies Swiftee's UFO (data.player; one still image, assets/sr/sp_ufo_swiftee.webp) - a wide
+   racer: in the lanes it gets a wider slot (.sr-ship.ufo) and the engine flame hangs under its glow ring */
+const SR_UFO = { swiftee: "sp_ufo_swiftee" };
 function srPod(id){
+  if(SR_UFO[id]) return `<span class="sr-pod sr-ufo"><i class="sr-pflame" style="background-image:url('${SR_A("sp_flame")}')"></i><img class="sr-ubody" src="${SR_A(SR_UFO[id])}" alt="" draggable="false"></span>`;
   return `<span class="sr-pod"><i class="sr-pflame" style="background-image:url('${SR_A("sp_flame")}')"></i><i class="sr-pbody" style="background-image:url('${SR_A("sp_pod_blink_" + id)}')"></i></span>`;
 }
+/* srPreload: every picture the game shows (intro layers, racers, flames, puffs, drifting planets / clouds, stars, dust),
+   fetched AND decoded before the intro starts (user 2026-12-05: things blinked in on first use). The decoded images are
+   kept (SR_KEEP) so the browser does not drop them. Resolves when all are ready, or after `ms` at the latest. It also
+   starts by itself a few seconds after the lesson loads, so by the game everything is usually ready. */
+const SR_KEEP = [];
+let SR_READY = null;
+function srPreload(ms){
+  if(!SR_READY){
+    const names = ["l1_stars_far", "l2_nebula_purple", "l2_nebula_teal", "l2_nebula_magenta", "l2_stars_warm", "l3_planet_blue",
+      "l4_launch_pad", "l4_moon_surface", "l4_ship_beam", "l4_ship_belly_glow", "l4_ship_hull", "l4_ship_canopy", "l4_ship_lights",
+      "l5_dust", "sp_beam_shimmer", "sp_flame", "sp_land_puff", "sp_ufo_swiftee"];
+    try{ const g = CARD.slides.find(x => x.type === "SPACE_RACE"); (g.data.creatures || []).slice(0, 2).forEach(c => names.push("sp_pod_blink_" + c.id)); }catch(e){}
+    SR_READY = Promise.all(names.map(n => new Promise(res =>{ const i = new Image(); SR_KEEP.push(i); i.decoding = "async";
+      i.onload = ()=>{ (i.decode ? i.decode() : Promise.resolve()).then(res, res); }; i.onerror = res; i.src = SR_A(n); })));
+  }
+  return Promise.race([SR_READY, new Promise(res => setTimeout(res, ms || 3000))]);
+}
+window.addEventListener("load", ()=> setTimeout(()=> srPreload(1), 4000));
 /* srIntro: the opening shot, built from the layered assets and driven by ONE GSAP timeline.
    A camera {x, y, z} moves every layer; a layer of depth d is drawn at scale 1 + (z − 1)·d and shifted by −camera·d,
    so far layers move less than near ones (the parallax). Sprites (ship lights, beam shimmer, flames, blinks, landing
    puffs) step on GSAP's ticker. `done` runs once when the shot ends (or is skipped); leave() fades it away.
    Skips: a tap after the first second; a replay of the race (CMP.srSeen); reduced motion; no GSAP. */
-function srIntro(T, root, ids, done){
+function srIntro(T, root, ids, done, spots){
   const wrap = cmpEl(`<div class="sr-intro" aria-hidden="true"><div class="sr-iworld"></div></div>`);
-  root.insertBefore(wrap, root.querySelector(".sr-select"));
+  root.appendChild(wrap);
   let called = false;
   const finish = ()=>{ if(called) return; called = true; CMP.srSeen = true; done(); };
-  if(typeof gsap === "undefined"){ wrap.remove(); finish(); return { leave(){} }; }
+  if(typeof gsap === "undefined"){ wrap.remove(); finish(); return { leave(){}, lift(){} }; }
   const world = wrap.firstElementChild, W = root.clientWidth || 1333, H = root.clientHeight || 750;
   const cam = { x: 0, y: -60, z: 1.2 }, shake = { x: 0, y: 0 }, layers = [], sprites = [];
   const px = v => v + "px";
@@ -13485,9 +13684,17 @@ function srIntro(T, root, ids, done){
   piece("l2_nebula_magenta", neb, -650, 500, 1800, 600); tile("l2_stars_warm", neb, 1800, .65);
   piece("l3_planet_blue", layer(.55), 420, 0, 220, 220);
   const act = layer(1);
-  piece("l4_moon_surface", act, -2048, 1700, 4096, 1024);
-  [-215, 215].forEach(x => div("sr-ilane", act, { left: px(x), top: "2070px" }));
-  div("sr-istart", act);
+  /* user 2026-12-05: the race starts exactly where the pods land. `spots` are the race lanes' pods (root px, measured
+     in mount); at the shot's last camera (CY, z 1) a world point is root px - (W/2, H/2) + (0, CY), so every pod lands
+     on its own lane's spot and the race takes over without a jump. The moon is drawn at its own 2048 x 512 (it was
+     stretched to 4096 x 1024 - blurry), its crest just under the pads, a little higher on screen than before. */
+  const CY = 1770, wx = sx => sx - W / 2, wy = sy => sy - H / 2 + CY;
+  const S = (spots && spots.length === ids.length) ? spots : ids.map((id, i)=> ({ x: W / 2 + [-298, 0, 298][i] - (SR_UFO[id] ? 118 : 62), y: H - 400, w: SR_UFO[id] ? 236 : 124, h: 186 }));
+  const P = S.map(o => ({ cx: wx(o.x + o.w / 2), top: wy(o.y), w: o.w, h: o.h, base: wy(o.y + o.h * .87) }));   /* base = where the body ends */
+  const padTop = Math.round(P[1].base - 33);
+  piece("l4_moon_surface", act, -1024, padTop + 30 - 168, 2048, 512);
+  [0, 1].forEach(k => div("sr-ilane", act, { left: px((P[k].cx + P[k + 1].cx) / 2), top: px(padTop + 82) }));
+  div("sr-istart", act, { top: px(padTop + 102) });
   const beam = div("sr-ig sr-ibeam", act, { left: "-640px", top: "-100px", width: "1280px", height: "2250px" });
   piece("l4_ship_beam", beam, 0, 0, 1280, 2250); sprite("sp_beam_shimmer", beam, 0, 0, 1280, 2250, 4, 10);
   const ship = div("sr-ig sr-iship", act, { left: "-400px", top: "-270px" });
@@ -13495,12 +13702,19 @@ function srIntro(T, root, ids, done){
   piece("l4_ship_canopy", ship, 0, 0, 800, 240); sprite("l4_ship_lights", ship, 0, 0, 800, 240, 4, 8);
   const drops = [];
   ids.forEach((id, i)=>{
-    const x = [-430, 0, 430][i];
-    piece("l4_launch_pad", act, x - 128, 1988, 256, 80);
-    const g = div("sr-ig sr-ipod", act, { left: px(x - 80), top: "1824px", width: "160px", height: "240px" });
-    const flame = sprite("sp_flame", g, 52, 200, 56, 96, 6, 12);
-    sprite("sp_pod_blink_" + id, g, 0, 0, 160, 240, 4, 8, "blink").off = i * .8;
-    sprite("sp_land_puff", act, x - 150, 1950, 300, 150, 6, 18, "puff").off = 5.3 + i * .18;
+    const o = P[i], k = 124 / 160, pw = Math.round(o.w * (SR_UFO[id] ? .84 : 1.6));
+    piece("l4_launch_pad", act, o.cx - pw / 2, padTop, pw, Math.round(pw * 80 / 256));
+    sprite("sp_land_puff", act, o.cx - 150 * k, padTop - 38 * k, 300 * k, 150 * k, 6, 18, "puff").off = 5.3 + i * .18;
+    const g = div("sr-ig sr-ipod" + (SR_UFO[id] ? " sr-iufo" : ""), act, { left: px(o.cx - o.w / 2), top: px(o.top), width: px(o.w), height: px(o.h) });
+    if(SR_UFO[id]){                      /* Swiftee's UFO: as in its lane - 236 wide, its glow ring 22 px above the slot's foot */
+      const ih = Math.round(o.w * 385 / 640);
+      const flame = sprite("sp_flame", g, o.w / 2 - 21, 154, 42, 72, 6, 12);
+      piece(SR_UFO[id], g, 0, o.h - 22 - ih, o.w, ih);
+      drops.push({ g, flame: flame.e });
+      return;
+    }
+    const flame = sprite("sp_flame", g, o.w * .325, o.h * .82, o.w * .35, o.h * .40, 6, 12);
+    sprite("sp_pod_blink_" + id, g, 0, 0, o.w, o.h, 4, 8, "blink").off = i * .8;
     drops.push({ g, flame: flame.e });
   });
   tile("l5_dust", layer(1.35), 1700, .45);
@@ -13546,7 +13760,18 @@ function srIntro(T, root, ids, done){
   if(CMP.srSeen || reduce) tl.progress(1);                              // replay / reduced motion: straight to the landed pods
   else wrap.addEventListener("pointerdown", ()=>{ if(tl.time() > 1) tl.progress(1); });   // tap to skip, after the first second
   render();
-  return { leave(){ gsap.to(wrap, { opacity: 0, duration: .6, ease: "power1.out", onComplete(){ wrap.remove(); } }); } };
+  return {
+    leave(){ gsap.to(wrap, { opacity: 0, duration: .6, ease: "power1.out", onComplete(){ wrap.remove(); } }); },
+    /* the race takes over IN PLACE: the lane racers (same spots) replace the landed pods, the intro drops under them,
+       and the moon slides down out of view as they lift off; the intro sky fades into the race sky */
+    lift(){
+      tl.kill(); wrap.style.zIndex = 7; wrap.style.pointerEvents = "none";
+      drops.forEach(({ g })=>{ g.style.visibility = "hidden"; });
+      sprites.forEach(sp =>{ if(sp.mode === "puff") sp.e.style.opacity = "0"; });
+      gsap.to(cam, { y: CY - 1150, duration: 3.2, ease: "power2.in" });
+      gsap.to(wrap, { opacity: 0, duration: 1.5, delay: 1.5, ease: "power1.in", onComplete(){ wrap.remove(); } });
+    }
+  };
 }
 
 SlideModules.SPACE_RACE = {
@@ -13571,17 +13796,8 @@ SlideModules.SPACE_RACE = {
       <div class="sr-lanes"></div>
       <div class="sr-dust"></div>
       <div class="sr-panel"><button class="sr-btn" data-s="<">${cmpSym("<")}</button><button class="sr-btn" data-s=">">${cmpSym(">")}</button></div>
-      <div class="sr-select">
-        <div class="sr-carousel">
-          <div class="sr-ring">${d.creatures.map(c => `<button class="sr-card" data-id="${c.id}">${srPod(c.id)}</button>`).join("")}</div>
-          <button class="sr-arrow l" aria-label="पिछला"><svg viewBox="0 0 40 40"><path d="M25 8 L13 20 L25 32"/></svg></button>
-          <button class="sr-arrow r" aria-label="अगला"><svg viewBox="0 0 40 40"><path d="M15 8 L27 20 L15 32"/></svg></button>
-        </div>
-        <button class="sr-go" disabled aria-label="खेलें"><img src="assets/btn-play-round.svg" alt="" draggable="false"></button>
-      </div>
     </div>`);
     host.appendChild(root);
-    const sel = root.querySelector(".sr-select"), go = sel.querySelector(".sr-go");
     const lanes = root.querySelector(".sr-lanes"), blockerEl = root.querySelector(".sr-blocker");
     const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step"), panel = root.querySelector(".sr-panel");
     const sky = root.querySelector(".sr-sky"), deco = root.querySelector(".sr-deco");
@@ -13598,15 +13814,19 @@ SlideModules.SPACE_RACE = {
 
     /* background scroll (stars + drifting planets/asteroids) */
     const decoItems = [];
-    const addDeco = (top)=>{
+    /* user 2026-12-05 («the pink planet glitches as we fly up»): a new piece used to be drawn for one frame at the top of
+       the screen (no transform yet) and then jump above it - a flash. Now every piece gets its place BEFORE it is shown,
+       and a piece that leaves the bottom is re-used (new look, new place above the top) instead of removed + re-made. */
+    const dress = (el, top)=>{
       const kinds = ["planet p1", "planet p2", "pb", "neb nebp", "neb nebt", "neb nebm", "mini", "mini"];
       const k = kinds[(Math.random() * kinds.length) | 0];
-      const el = document.createElement("span"); el.className = "sr-d " + k;
+      el.className = "sr-d " + k;
       el.dataset.k = k.indexOf("neb") === 0 ? .45 : .9;      /* clouds are far away: they scroll at half speed */
       const side = Math.random() < 0.5;   // keep decoration at the edges, away from the question + controls
       el.style.left = (side ? 2 + Math.random() * 12 : 82 + Math.random() * 13) + "%";
-      el.dataset.y = top; deco.appendChild(el); decoItems.push(el);
+      el.dataset.y = top; el.style.transform = `translate3d(0,${top}px,0)`;
     };
+    const addDeco = (top)=>{ const el = document.createElement("span"); dress(el, top); deco.appendChild(el); decoItems.push(el); };
     for(let i = 0; i < 4; i++) addDeco(-100 + i * 220);
     const loop = (t)=>{
       if(!T.alive()){ cancelAnimationFrame(raf); return; }
@@ -13617,8 +13837,9 @@ SlideModules.SPACE_RACE = {
       slide3d(dust, y * 1.35, 900);      /* foreground dust: faster than the ships (parallax) */
       shipEls.forEach(sh =>{ const id = sh.dataset.id, want = -(lead[id] || 0), cur = shown[id] === undefined ? want : shown[id];
         const nv = cur + (want - cur) * Math.min(1, dt * 2.6); shown[id] = nv; sh.style.translate = `0 ${nv.toFixed(2)}px`; });
-      decoItems.slice().forEach(el => { const ny = +el.dataset.y + speed * dt * (+el.dataset.k || 0.9); el.dataset.y = ny; el.style.transform = `translateY(${ny}px)`;
-        if(ny > 820){ el.remove(); decoItems.splice(decoItems.indexOf(el), 1); addDeco(-160 - Math.random() * 120); } });
+      decoItems.forEach(el => { const ny = +el.dataset.y + speed * dt * (+el.dataset.k || 0.9);
+        if(ny > 820) dress(el, -300 - Math.random() * 120);                 /* off the bottom: re-used above the top */
+        else { el.dataset.y = ny; el.style.transform = `translate3d(0,${ny.toFixed(1)}px,0)`; } });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -13628,56 +13849,30 @@ SlideModules.SPACE_RACE = {
     sound.onclick = ()=>{ const m = !sound.classList.contains("muted"); sound.classList.toggle("muted", m); srMute(m); sfxTap(); };
     srMusicStart();
 
-    /* 1. character selection FIRST (round 3.22, user): a 3D carousel on a plain dark screen. The racers sit on a ring
-       (GSAP turns it): the arrows, a swipe, or a tap on a side racer turns it; the racer in front is the choice and its
-       name shows under it. «शुरू करें» → the picker fades away and the Mothership Drop intro plays, with the chosen
-       racer landing in the middle lane, then the race starts on its own. */
-    const cards = cmpAll(sel, ".sr-card"), N = cards.length, STEP = 360 / N, R = 420;
-    const car = { rot: 0 };
-    const arrows = cmpAll(sel, ".sr-arrow"), carousel = sel.querySelector(".sr-carousel");
-    let pos = 0, touched = false, started = false, intro = null;
-    const place = ()=> cards.forEach((c, i)=>{
-      const th = (((i * STEP - car.rot) % 360) + 540) % 360 - 180, r = th * Math.PI / 180, k = (Math.cos(r) + 1) / 2;
-      c.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(r) * R).toFixed(1)}px,0,${((Math.cos(r) - 1) * R * .5).toFixed(1)}px) rotateY(${(th * .22).toFixed(1)}deg)`;
-      c.style.opacity = (.5 + .5 * k).toFixed(3); c.style.filter = `brightness(${(.62 + .38 * k).toFixed(3)})`; c.style.zIndex = Math.round(k * 100);
-    });
-    const setCur = ()=>{ const cur = ((pos % N) + N) % N; picked = cards[cur].dataset.id;
-      cards.forEach((c, i)=> c.classList.toggle("on", i === cur)); };
-    const spin = (p)=>{ if(started) return; pos = p; touched = true; setCur(); sfxTap();
-      gsap.to(car, { rot: pos * STEP, duration: .65, ease: "back.out(1.3)", onUpdate: place, overwrite: true }); };
-    arrows[0].onclick = ()=> spin(pos - 1);
-    arrows[1].onclick = ()=> spin(pos + 1);
-    let drag = null, dragged = false;
-    carousel.addEventListener("pointerdown", e =>{ if(started || e.target.closest(".sr-arrow")) return; gsap.killTweensOf(car); drag = { x: e.clientX, rot: car.rot }; dragged = false; });
-    const unhook = ()=>{ window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
-    const onMove = e =>{ if(!T.alive()){ unhook(); return; } if(!drag) return; const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1, dx = (e.clientX - drag.x) / sc;
-      if(Math.abs(dx) > 10) dragged = true; if(dragged){ car.rot = drag.rot - dx * .45; place(); } };
-    const onUp = ()=>{ if(!T.alive()){ unhook(); return; } if(!drag) return; drag = null; if(dragged) spin(Math.round(car.rot / STEP)); else gsap.to(car, { rot: pos * STEP, duration: .3, onUpdate: place }); };
-    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
-    cards.forEach((c, i)=> c.onclick = ()=>{ if(dragged || started) return; const cur = ((pos % N) + N) % N, dd = ((i - cur) % N + N) % N;
-      if(dd === 1) spin(pos + 1); else if(dd === N - 1) spin(pos - 1); else sfxTap(); });
-    /* the opening: the ring spins in (a bloop per racer passing the front), then the line, then शुरू करें goes live */
-    setCur(); car.rot = -2 * 360 / N * 1.5; place();
-    gsap.to(car, { rot: 0, duration: 1.3, ease: "power3.out", onUpdate: place });
-    cards.forEach((c, i)=> T.after(cmpMs(150 + i * 260), ()=> cmpBloop(i, i === N - 1)));
-    T.after(cmpMs(1100), ()=>{ go.disabled = false; go.classList.add("on");
-      cmpSay(T, A.choose, null);
-      cmpIdle(T, null, ()=>{ if(started) return; if(!touched) cmpReask(T, A.choose, arrows); else cmpIdlePulse(go); }); });
-    go.onclick = ()=>{ if(go.disabled || started) return; started = true; cmpIdleStop(); try{ stopAudio(); }catch(e){} try{ sfxPlay(); }catch(e){} begin(); };
-    /* 0. then the Mothership Drop intro (round 3.20), the chosen racer landing in the middle; the race follows by itself */
-    const raceOrder = ()=>{ const o = d.creatures.map(c => c.id).filter(id => id !== picked); o.splice(1, 0, picked); return o; };
-    const begin = ()=>{
-      sel.classList.add("gone"); T.after(450, ()=>{ sel.remove(); unhook(); });
-      intro = srIntro(T, root, raceOrder(), ()=> T.after(cmpMs(300), start));
+    /* 1. (user 2026-12-05) no racer picker any more: the child flies Swiftee's UFO (data.player). Right after the lesson's
+       transition the Mothership Drop intro plays - the UFO lands on the middle pad, the first two creatures on the
+       side pads - and the race starts by itself when the intro ends (or is tapped past). */
+    picked = (d.player && d.player.id) || "swiftee";
+    let intro = null;
+    /* the race has 3 lanes (intro pads, lanes, leads): the child's UFO in the middle + the first two creatures */
+    const raceOrder = ()=>{ const o = others(); o.splice(1, 0, picked); return o; };
+    /* the race lanes are built now (hidden until the race) so the intro can land each pod on its lane's exact spot;
+       every game picture is preloaded and decoded first (srPreload) - nothing pops in or blinks on first use */
+    const buildLanes = ()=>{
+      lanes.innerHTML = raceOrder().map(id => `<div class="sr-ship${id === picked ? " me" : ""}${SR_UFO[id] ? " ufo" : ""}" data-id="${id}">${srPod(id)}</div>`).join("");
+      shipEls = cmpAll(lanes, ".sr-ship");
+      const sc = cmpScale(), rr = root.getBoundingClientRect();
+      return shipEls.map(sh =>{ const r = sh.getBoundingClientRect(), pod = sh.querySelector(".sr-pod");
+        return { x: (r.left - rr.left) / sc, y: (r.top - rr.top) / sc, w: pod.offsetWidth, h: pod.offsetHeight }; });
     };
+    srPreload(3000).then(()=> T.after(cmpMs(150), ()=>{ intro = srIntro(T, root, raceOrder(), ()=> T.after(cmpMs(300), start), buildLanes()); }));
 
-    /* 2. race begins — selected creature in the centre lane, companions either side */
+    /* 2. race begins — Swiftee's UFO in the centre lane, companions either side */
     const start = ()=>{
       const order = raceOrder();
-      lanes.innerHTML = order.map(id => `<div class="sr-ship ${id === picked ? "me" : ""}" data-id="${id}">${srPod(id)}</div>`).join("");
-      shipEls = cmpAll(lanes, ".sr-ship");
-      root.classList.add("racing");
-      intro.leave();
+      order.forEach(id =>{ shown[id] = 0; });              /* each racer lifts off from its pad (eases up to its lead) */
+      root.classList.add("racing", "lift");                 /* the lanes show at once, on the landed pods' spots */
+      (intro.lift || intro.leave)();
       const pop = cmpEl(`<div class="sr-gopop">GO!</div>`); root.appendChild(pop); T.after(1100, ()=> pop.remove());
       order.forEach(id => { lead[id] = id === picked ? LEAD_ME : 10; }); lead[others()[1]] = 2; showLead(); posTick();
       GameBus.emit("space_race_started", { slide_id: slide.id, creature: picked });
@@ -13700,7 +13895,7 @@ SlideModules.SPACE_RACE = {
        in front. lead = px above the start row, 0…LEAD_MAX (kept clear of the asteroids above). */
     const lead = {}, LEAD_MAX = 58, LEAD_ME = 42;
     let waited = 0;
-    const others = ()=> d.creatures.map(c => c.id).filter(id => id !== picked);
+    const others = ()=> d.creatures.map(c => c.id).filter(id => id !== picked).slice(0, 2);
     const showLead = ()=> cmpAll(lanes, ".sr-ship").forEach(sh =>{ const id = sh.dataset.id;
       lead[id] = Math.max(0, Math.min(LEAD_MAX, lead[id])); });      /* the loop eases each ship to it */
     const surge = (id, by)=>{ lead[id] += by; const sh = lanes.querySelector(`.sr-ship[data-id="${id}"]`); if(sh) cmpRe(sh, "boost"); };
@@ -13716,7 +13911,8 @@ SlideModules.SPACE_RACE = {
     const openInput = ()=>{
       if(!panel.classList.contains("on")){ panel.classList.add("on"); cmpOptsIn(T, btns, ()=> openInput()); return; }
       inputOpen = true; waited = 0; btns.forEach(x => x.classList.add("live"));
-      cmpIdle(T, null, ()=>{ if(inputOpen) cmpIdlePulse(btns); }); };      /* the race: pulse + the nudge chime (no VO in the race, ever) */
+      cmpIdle(T, null, ()=>{ if(inputOpen) cmpPulse(btns); }); };      /* the race: the buttons pulse, silently (no VO in the race, ever;
+                                                                          user 2026-12-05: no repeating nudge chime while the child is idle or away) */
     const closeInput = ()=>{ inputOpen = false; btns.forEach(x => x.classList.remove("live")); };
     /* 6. answer: the chosen symbol moves from the panel into the middle asteroid */
     btns.forEach(btn => btn.onclick = ()=>{
@@ -13785,7 +13981,7 @@ SlideModules.SPACE_RACE = {
         cmpSay(T, A.finish, ()=> T.after(700, ()=>{ $("navBtn").style.display = ""; completeSlide(true); }));
       });
     };
-    state.replayAudio = ()=>{ if(!picked) cmpSay(T, A.choose); };
+    state.replayAudio = ()=>{};          /* nothing to repeat: the race never speaks to the child (picker gone 2026-12-05) */
   }
 };
 

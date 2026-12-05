@@ -1,4 +1,261 @@
-# CHANGES — MTG2A01_L01_S01 «बड़ी, छोटी या बराबर»
+# CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
+
+## A transition screen («अब आपकी बारी!») before P04 (2026-12-05)
+
+**Ask (user):** put the repo's transition screen before P04, like the one after Play, with the text «अब आपकी बारी».
+
+- The shell shows its transition (Swiftee peeking) only when the phase changes. P01-P04 are one phase, and its
+  transition already plays before P01, so P04 had none.
+- P04 now carries `gate_before: "practice"` (builder). The lesson's `mountSlide` wrapper (`cmp_modules.js`) plays the
+  shell's own practice transition before P04 opens: the same blur, Swiftee peeking with her lip-synced «वाह! अब आपकी
+  बारी!», and the headline «अब आपकी बारी!». It plays once, only on the way in from P03; a jump straight to P04 skips it.
+- VO manifest: a row for the second transition (after P03's Next), 77 rows.
+- QA: new checks «P03 → transition screen «अब आपकी बारी!»» and «P03 → (transition) → P04». 114 pass / 0 fail.
+
+## Space race: neon sky-blue buttons, no planet flash, the race starts where the pods land, sharp moon, preload (2026-12-05)
+
+**Ask (user):**
+- make the `<` `>` buttons crisp, in a light neon sky blue, softly glowing;
+- the pink planet glitches as the ship flies up;
+- the game should start right where the pods land after the intro;
+- the moon ground is blurry and stretched: show it unstretched and a bit higher;
+- preload all of it.
+
+- **Buttons** (`game.css` end): a pale sky face, a bright sky rim `#7FD8FF`, a sky base `#36A6DD`, a crisp sky-blue
+  sign `#1A9BEA`, and a soft sky glow that breathes. The glow is an opacity animation on a halo layer, so it doesn't
+  repaint every frame.
+- **Planet flash, found by tracking each piece every frame:** a new drifting piece was drawn for one frame at the top
+  of the screen (no transform yet), then jumped 250 px up, out of view. Now each piece gets its place before it is shown
+  (`translate3d`). A piece leaving the bottom is reused (new look, new place above the top) instead of being removed and
+  re-made. Measured: 4 pieces recycled, 0 flashes.
+- **The race starts where the pods land:** the race lanes are built (hidden) before the intro, and the intro lands
+  each pod on its lane's exact spot (measured: within 1 px). Rockets are 124 px, the UFO 236 px; pads, start lines and
+  puffs are placed from those spots. When the intro ends, the lane racers replace the landed pods in place, engines on.
+  The moon slides down out of view as they lift off (3.2 s), and the intro sky fades into the race sky. No cut, no jump;
+  each racer eases up from its pad to its lead.
+- **Moon:** `l4_moon_surface` (2048×512) was drawn at 4096×1024, twice its size, hence blurry. It is now drawn 1:1,
+  its crest just under the pads, a little higher on screen.
+- **Preload** (`srPreload`): all 20 game pictures (intro layers, racers, flames, puffs, planets, clouds, stars, dust)
+  are fetched and decoded, and kept so the browser keeps them. It starts by itself 4 s after the lesson loads (checked:
+  20/20 ready on the title screen), and the game waits for it (3 s at most) before the intro.
+- QA 112 pass / 0 fail.
+
+## P04: a hand shows the first card going into its box; the cards are shuffled (2026-12-05)
+
+**Ask (user):** show a hand-nudge animation on the first (left) option: the hand and the option go together and the
+card lands in its box. Nothing should be draggable or tappable while it plays. The options are reshuffled; if the first
+card is below 50 the hand goes to «50 से छोटी», if above, to «50 से बड़ी».
+
+- **Shuffle:** the six numbers come in a new random order on every visit (`items` in `CMP_SORT`).
+- **Demo** (`cmpHandPlace`, new): when the question ends, the hand comes up to the first tray card and nudges it twice.
+  It presses (the card lifts), carries the real card into that card's right box (hand and card move together) and lets
+  go. The card stays placed and the next card fills the tray; then it is the child's turn. The shown card is not scored
+  (no `question_answered` / signal for it).
+- **Locked meanwhile:** Swiftee's turn is held (`holdTurn(true)`), so the clear `#voLock` layer covers the screen; no
+  card can be dragged and nothing (speaker included) can be tapped until the demo ends. Checked: a real drag on another
+  card mid-demo does nothing.
+- **Checked both ways:** first card 27 went to «50 से छोटी», first card 55 to «50 से बड़ी».
+- **QA:** the P04 run now reads the shuffled order from the screen. New checks: the screen is locked during the demo,
+  the demo card goes into its right box, and the tray is full again after it. 112 pass / 0 fail.
+
+## P04: the cards wait in a tray, three at a time (2026-12-05)
+
+**Ask (user):** six options at once is a lot for young children. Put a panel at the bottom with three options; when one
+is placed right, the next takes its place; as they run out, the rest stay centred; after the last drop, the panel goes
+and the confetti comes.
+
+- **Tray** (`.cmp-chiptray`): a soft light-blue panel under the boxes, sized for three cards. It shows the first three
+  numbers (49, 38, 72); the other three wait.
+- **Refill:** a card dropped in its right box is replaced, in its own place, by the next waiting card (pop-in + bloop).
+- **Running out:** once no card is waiting, the emptied place folds away, so the cards left slide together and stay
+  centred (measured offset 0 px at 3, 2 and 1 cards).
+- **Last card:** the tray fades down and away and the confetti fires straight away. The praise lines play after, then
+  Next. Before, the confetti waited for both lines.
+- **Unchanged:** wrong drops (per-card ladder, WA3 light + hand drag, from the tray), drops outside the boxes, scoring
+  and signals.
+- **QA:** new checks «the tray holds three cards at a time» and «after the last card the tray is gone». 109 pass / 0 fail.
+
+## No ✓ tick badge on right answers (2026-12-05)
+
+**Ask (user, with a screenshot of the green ✓ circle on a card corner):** remove the tick icon; it isn't needed.
+
+- `cmpGood` no longer adds the `.cmp-tick` badge on any screen (it showed on P03's right card; the other screens already
+  hid it). As a safety net, `.cmp-tick{display:none !important}` is at the end of `cmp_styles.css`. The right card still
+  turns green with its glow.
+- QA: a new check, «P03: the right card turns green, no ✓ tick badge». 107 pass / 0 fail.
+
+## P04: the right box («50 से बड़ी») is light blue (2026-12-05)
+
+**Ask (user):** the right box's outline should be light blue (asked: the right box only, not the placed cards).
+
+- `.cmp-bin.big`: the outline is light blue `#6EC1F7` (was green `#45AE5C`), the tint pale blue `#F1F8FE`, and the label pill
+  blue `#3D9FE6` (shadow `#2A84C9`), a shade deeper so the white «50 से बड़ी» stays readable. The left violet box and the
+  placed cards are unchanged. (`cmp_styles.css` end block.) QA 106 pass / 0 fail.
+
+## Space race: no repeating «puk puk» when the child is idle or in another tab (2026-12-05)
+
+**Ask (user):** when I'm inactive or switch to another tab, an SFX keeps playing («puk puk»); remove it.
+
+- **The sound** was the idle nudge chime (`sfx_nudge`). While the `<` `>` buttons wait, the game re-armed it every 13 s,
+  forever. The shell pauses sounds that are playing when the tab hides, but a chime started later, by the still-running
+  timer, played in the background. The game's idle reminder now only pulses the buttons, with no sound (`game.js`).
+- **Every screen:** the shared idle timer (`cmpIdle`, `cmp_modules.js`) does not fire while the page is hidden, so no
+  nudge sound or re-ask starts in a background tab. It fires normally once the child is back.
+- **Race music:** the shell already suspends WebAudio in a hidden tab. Without new notes, the bars written meanwhile
+  would all sound together on return. The music now writes no notes while hidden and fades to silence; it comes back
+  with the tab.
+- **Checked live:** 30 s idle at an asteroid, 0 sound files played, buttons pulsing. QA 106 pass / 0 fail.
+
+## Wrong answers: only the wiggle and the sound - no orange (2026-12-05)
+
+**Ask (user):** on a wrong attempt, the wiggle comes with an orange highlight; keep only the wiggle and the SFX.
+
+- **Lesson screens:** `cmpBad` (G01-G03, P01, P02, P03) no longer calls the shell's `FLNMotion.wrongSelect`, which added
+  the orange border `#F5A524`, an orange shadow and a pulsing orange ring. It now plays the wiggle (`cmpWiggle`), the soft
+  error sound and Swiftee's try-again face. Checked live: a wrong G01 card wiggles with its own light-blue border.
+- **Game:** the wrong sign that flies into the asteroid stays white; it no longer turns orange. Its wiggle, the error
+  sound and the asteroid's shake stay.
+- Paths that never had orange (tracing, the G04-G06 sign drop, the P04 card drop) are unchanged. QA 106 pass / 0 fail.
+
+## Space race: glitch fixes - no moving masks, the racers no longer jump (2026-12-05)
+
+**Ask (user, with screenshots):** the game glitches now and then, e.g. a drifting planet cut by a hard vertical line.
+
+- **Hard-edged gaps / flicker:** the side-edge fade was a CSS `mask-image` on the moving sky (its two star layers are
+  1430 and 1240 px tall) and on the moving dust layer (1690 px tall). A masked layer with moving content is re-rendered
+  every frame and doubles its GPU memory. On a weaker GPU, Chromium drops drawing tiles, which shows as straight-edged
+  gaps. The masks are gone (sky, dust, intro); one still overlay (`.sr-root::after`) shades the side edges instead.
+- **Racers jumping:** the bob (a CSS animation on `translate`) and the race lead (set on `translate` every frame by
+  game.js) fought over one property. The animation won (code asked −41 px, screen showed −8 px), and each restart made
+  the ship jump. The bob now moves the pod inside the ship, and the ship carries only the lead. Side effect: the lead
+  shows now as designed in round 3.20, so the child's UFO flies a little ahead of the rockets and drops back on a wrong
+  answer.
+- **Measured** in the test browser over 13 s of racing: frames later than 33 ms went from 223 of 671 (33 %) to 59 of
+  824 (7 %), and no frame went over 50 ms. Frames checked by eye: no cut planets. QA 106 pass / 0 fail.
+
+## Space race: no racer picker - the child flies Swiftee's UFO (2026-12-05)
+
+**Ask (user, with the art):** remove the character-choice screen (the carousel with the Play button). After the
+transition into the game, use this image (Swiftee in a UFO); the asteroids keep coming, and the placement and the
+rest of the game stay the same.
+
+- **Art:** `6_GAME_SPACE_RACE/assets/sr/sp_ufo_swiftee.webp`, from the user's PNG. The transparent edges were cleaned
+  (only the ship kept), it was trimmed and saved at 640×385 (55 KB).
+- **game.js:**
+  - The picker is gone (carousel, arrows, Play button, «अपना साथी चुनिए» and its idle re-ask). The Mothership Drop
+    intro starts by itself 0.3 s into the game.
+  - In the intro, Swiftee's UFO lands on the middle pad (300 wide, its glow ring on the pad, an engine flame under it).
+    The race then starts on its own, as before.
+  - In the race, the UFO has the middle lane, with dino and alien on either side as before. It gets a slot about twice
+    a pod's width (`.sr-ship.ufo`, `game.css` end block), plus the gold «me» glow and a widened ring.
+  - Asteroids, `<` `>` buttons, leads, wrong-answer surges, docking (the UFO first) and confetti are unchanged.
+- **game_spec.py:** `data.player = {"id": "swiftee"}`. The `vo_game_choose` line is removed (nothing plays it), so the
+  build pruned its clip and its timing entry. `prompt_hi` is now «सही चिह्न चुनकर रास्ता खोलिए।». `creatures` stays: the
+  first two (dino, alien) race; dragon and kawaii are kept for later.
+- **Elsewhere:** the VO manifest drops the picker row (66 clips, 76 rows). The QA run's picker checks are replaced:
+  no picker, the intro starts by itself, the UFO is on the middle pad, the UFO is the outlined racer in the middle lane.
+  QA 106 pass / 0 fail.
+- The start line «आपको अपने साथी को अंतरिक्ष स्टेशन तक पहुँचाना है!» still fits: the «साथी» is Swiftee now.
+- Follow-up (user: «remove the circle»): the gold ring under the child's racer is gone (`.sr-ship.me::after{display:none}`);
+  the gold glow around the UFO still marks it.
+
+## Signs: variation 07 «3D solid» on every lesson screen, cover excepted (2026-12-05)
+
+**Ask (user):** «7th in my file except cover page» (from the 10 neon-blue sign variations).
+
+- **Every < / > sign** (tracing, G04-G06 buttons and blanks, the reference sign, P03 cards, the T04 intro): solid neon
+  blue `#1E90FF`, stroke 16, on a darker blue base `#0A5BC4`. The base is a second line under the sign, 4 units lower,
+  in `cmpSym` and `cmpTraceSVG`. It scales with the sign, draws in with it, and leaves the highlight glows (CSS filters)
+  alone. It replaces the violet `#6A45D8`.
+- **Tracing follows the colour:** the dotted outline is `#2F86E8`, the guide line `#CFE6FF`, the start dot `#1E90FF`,
+  and the finger's scratch colour is a blue gradient `#5CB8FF → #1E90FF`. The finished sign gets the same base.
+- **Not changed:** the cover (its 08 «Sticker» sign; the base is hidden there) and the game (`body.cmp-game` keeps its
+  own signs; the base is hidden there too, so `6_GAME_SPACE_RACE/` is untouched).
+- QA 110 pass / 0 fail.
+
+## Cover page: the whole title is visible, bigger cards and numbers, a blue «sticker» sign (2026-12-05)
+
+**Ask (user, with a screenshot):** the title looks cut at the top; zoom the number cards a little and make them bigger;
+use sign variation 08 «Sticker» (blue, white rim) on the cover.
+
+- **Title cut:** each word is painted by a gradient clipped to the word's box, and that box was one line tall
+  (`line-height:1`). So the marks above the line («ं», «ों», «ी») fell outside it and were not painted. Each word's box
+  now reaches .3em above and .14em below the line, with the same negative margin, so the layout doesn't move.
+- **Cards:** 1.1× (zoom). The numbers on the tabs go 36 → 44 px, so they are 1.34× bigger on screen. To make room, the
+  title + cards block starts 6 px higher, the cards sit 22 px below the title, and Play sits 12 px lower.
+- **Sign:** variation 08, solid neon blue `#1E90FF` with a white rim and a soft shadow. The rim is a second, wider line
+  under the blue one and draws in with it. Cover only; every other screen keeps its sign.
+- **Checks:** measured with Play showing; the title, tabs, cards, sign and Play never touch. The sign still appears on
+  «सही चिह्न». QA 110 pass / 0 fail. (`cmp_styles.css` end block; the rim is in `cmp_modules.js` cmpLanding)
+
+## Voice-over: the recorded batch (voiceovers_batch 3) replaces the synthetic voice, word-synced (2026-12-05)
+
+**Ask (user):** implement `voiceovers_batch (3)/voiceovers` (66 `.wav`) in sequence, without any mistake.
+
+- **63 clips imported** with the new `1_SPEC/import_vo_recordings.py`. For each clip, the script:
+  - transcribes it with faster-whisper large-v3, no prompt, and lines the transcript up with the script, word by word.
+    A missing, extra or different word stops the whole import. Transcripts: `1_SPEC/vo_recordings_asr.json`;
+  - converts it to Ogg/Opus 48 kHz mono 40 kb/s, like every other clip;
+  - times every script word with Meta's MMS forced aligner (torchaudio), each mark pulled to its sound's onset.
+    The word list is the script's own split, so every `{w: k}` cue keeps its word. Whisper's own word times were
+    100-500 ms off inside running speech (e.g. «बड़ी» marked inside «बयालीस»), so Whisper is only the checker.
+- **Seven clips say different words from the script.** The script now matches the recordings, so the manifest and
+  cues match what plays:
+  - `vo_landing`: «…कौन-सी संख्या बड़ी है और कौन-सी छोटी। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे।» It no longer has
+    «या दोनों बराबर हैं» or «चलिए शुरू करें!». The < still appears on «सही चिह्न».
+  - `vo_sym_wa1`: «चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।» (was «…मुँह हमेशा बड़ी संख्या की ओर खुलता है।»)
+  - `vo_trace_correct`: «शाबाश! चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।»
+  - `vo_g04_wa2`, `vo_g05_wa2`, `vo_g06_wa2`, `vo_p03_wa2`: «…इसलिए चिह्न का खुला हुआ मुँह X की ओर होगा।» (was
+    «…चिह्न का मुँह X की ओर खुलेगा।»).
+  - The SME wrote the old wording. If the SME wants it back, these 7 clips need re-recording.
+- **Cue moved:** in G04-G06 and P03, the big number after «मुँह» glowed on `{w: 4, after: "इसलिए"}`. With
+  «खुला हुआ» added that is now word 6, so the cue is `{w: 1, after: "मुँह"}`. It holds for either wording
+  (`cmp_modules.js`, `make_vo_manifest.py`).
+- **Kept as they are:**
+  - `vo_pt_tutorial` / `vo_pt_guided` / `vo_pt_practice`: Swiftee's beak in `peeking_*.webp` is cut to the syllables
+    of the clips that ship. The batch's new takes would not match it (same voice, about 200 Hz).
+  - `vo_sort_correct` («शाबाश! सही जगह रखा।», P04 after each correct drop) is not in the batch. It is still Microsoft's
+    voice, and the manifest notes it.
+- **Checks:**
+  - Whisper spelled 13 words differently but accepted them (`टाप` = टैप, `छूटी` = छोटी, `छे` = छह, `वो` = वह…).
+  - «सड़सठ» (G05) came out as «सरसट». A control test settled it: Whisper garbles the same word in the known-good
+    Microsoft clip too.
+  - The aligner placed no word with low confidence.
+  - A live probe at normal speed shows every highlight fires about 50 ms before its word, including the moved cue
+    (G04 «इकतीस», P03 «चौवन»).
+  - QA 110 pass / 0 fail.
+- `gen_vo_edge.py` never replaces a recorded clip whose text is current, not even with `--force`. The manifest
+  names each clip's source. Total voice: 426.7 s → 332.5 s (the recordings are faster).
+- Needs (import only): faster-whisper, torch + torchaudio CPU wheels; the aligner model (1.2 GB) is in the torch cache.
+
+## Cover page: the lesson title is now «संख्याओं की तुलना» (2026-12-05)
+
+**Ask (user):** «संख्याओं की तुलना» — make this the cover-page title.
+
+- `1_SPEC/build_skill_MTG2A01_L01_S01.py`: `title.hi` «बड़ी, छोटी या बराबर» → «संख्याओं की तुलना». The injector puts it on the
+  landing (`#sgTitle`) and in the page `<title>`; the VO manifest (CSV / JSON / xlsx / recording list) picks it up too.
+- The Sunny-drop animation now drops 3 words (was 4). QA checks updated (`_drive_and_capture.py`: title text, 3 words).
+- Landing layout re-checked: no overlap with the cards, sign or Play button (title → tabs gap 4 px).
+- Not changed: `vo_landing` still says «…कौन-सी संख्या बड़ी है, कौन-सी छोटी है या दोनों बराबर हैं…» — it describes the
+  lesson and doesn't read the title word for word. `title.en` and `subtitle_hi` are unchanged (the subtitle isn't
+  shown on the landing).
+- QA: 110 pass / 0 fail.
+
+## Space race: a fourth racer, the user's kawaii dino pod (2026-12-05)
+
+**Ask (user):** add `kawaii_dino_space_pod.glb` (a 3D model) as a new racer option in the game.
+
+- **Rendering:** the race draws its racers as 2D sprites, so the model was rendered to 2D with three.js.
+  - Front view, soft studio light, transparent background.
+  - Four frames (open, half-closed, closed, half-closed), made by squashing the model's own eye parts.
+  - Saved in the racers' format: `6_GAME_SPACE_RACE/assets/sr/sp_pod_blink_kawaii.webp`, 4 × 480 × 720 (3× the old
+    160 × 240 frames, so it stays sharp on the picker card).
+  - The pod's bottom sits where the race hangs the flame.
+- **`game_spec.py`:** the picker now has 4 racers (dino, alien, dragon, kawaii); the carousel spaces them by count.
+- **`game.js`:** the race keeps its 3 lanes. The child's pick races in the middle with the first two of the others
+  (`others()` capped at 2), because the intro's pads, the lanes and the leads are laid out for 3.
+- These are edits in the game developer's folder (`6_GAME_SPACE_RACE`), made at the user's request.
+- QA: **110 pass / 0 fail**. Also checked: the picker with 4 cards, turning to the new racer, the intro and the race.
 
 ## Title screen: space background, mini place-value cards, «Sunny drop» title (2026-12-05)
 

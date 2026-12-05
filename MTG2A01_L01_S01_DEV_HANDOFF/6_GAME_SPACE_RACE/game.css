@@ -258,3 +258,47 @@ body.cmp-game{background:linear-gradient(#120B3A,#06081E);}
 .sr-btn .cmp-sym{width:86px;height:86px;}
 .sr-btn .cmp-stroke{stroke:#2A2F7A;stroke-width:11;}
 .sr-btn.live:active{transform:translateY(6px);box-shadow:0 2px 0 #7F87C2,0 6px 12px rgba(0,0,0,.3);}
+
+/* user 2026-12-05: the child's racer is Swiftee's UFO (one wide still image) - no picker any more. In the lanes it gets
+   a slot about twice a pod's width; its glow ring sits where a pod's body ends (164 px down the 186 px pod), the engine
+   flame hangs from it, and the «me» glow + ring are widened to match. (.sr-select / .sr-card / .sr-arrow / .sr-go
+   rules above belonged to the old picker and are no longer used.) */
+.sr-ship.ufo{width:236px;}
+.sr-ship .sr-pod.sr-ufo{--pw:236px;height:186px;}
+.sr-ufo .sr-ubody{position:absolute;left:0;bottom:22px;width:100%;height:auto;display:block;pointer-events:none;user-select:none;}
+.sr-ufo .sr-pflame{left:calc(50% - 21px);top:154px;width:42px;height:72px;}
+.sr-ship.me .sr-ubody{filter:drop-shadow(0 0 3px #FFD23F) drop-shadow(0 0 9px rgba(255,210,63,.75));}
+.sr-ship.me::after{display:none;}      /* user 2026-12-05: no gold ring under the child's racer (the glow marks it) */
+
+/* user 2026-12-05 «glitching in between» (screenshot: a drifting planet cut by a hard vertical line):
+   1. the edge fade was a CSS mask on the moving sky and on the moving dust layer (1690 px tall). A masked layer with
+      moving content is re-rendered every frame and doubles its GPU memory; on a weak GPU Chromium drops tiles and draws
+      straight-edged gaps (half a planet missing, flicker). The masks are gone; one STILL overlay shades the side edges
+      instead (above the sky and dust, below the asteroids' buttons; the racers and asteroids never reach the edges).
+   2. the racers' bob (CSS animation on `translate`) and their race lead (set on `translate` every frame by game.js)
+      fought over the same property: the animation won, so the lead never showed and the ship jumped whenever the
+      animation restarted. The bob now moves the pod inside the ship; the ship itself carries only the lead. */
+.sr-sky,.sr-dust,.sr-intro{-webkit-mask-image:none;mask-image:none;}
+.sr-root::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;
+  background:linear-gradient(90deg,#07081F 0,rgba(7,8,31,0) 90px,rgba(7,8,31,0) calc(100% - 90px),#07081F 100%);}
+.sr-ship{animation:none;}
+.sr-ship .sr-pod{animation:srBob 1.6s ease-in-out infinite;}
+.sr-ship:nth-child(2) .sr-pod{animation-delay:.3s;}
+.sr-ship:nth-child(3) .sr-pod{animation-delay:.6s;}
+/* user 2026-12-05: a wrong sign only wiggles (with the error sound and the asteroid's shake) - it no longer turns orange */
+.sr-fly.bad .cmp-stroke{stroke:#fff;}
+
+/* user 2026-12-05: the race takes over where the pods land - the lanes show at once (no fade) on the landed pods' spots */
+.sr-root.lift .sr-lanes{transition:none;}
+
+/* user 2026-12-05: the < > buttons in a light neon sky blue - a pale sky face, a bright sky rim, a sky base, a crisp sky-blue
+   sign, and a soft sky glow that keeps breathing (an opacity animation on a halo layer: cheap, no repaint per frame) */
+.sr-btn{position:relative;background:linear-gradient(#FFFFFF 0%,#EAF8FF 55%,#D3F1FF 100%);border:4px solid #7FD8FF;
+  box-shadow:0 8px 0 #36A6DD,0 12px 22px rgba(20,90,160,.35),inset 0 2px 0 rgba(255,255,255,.95);}
+.sr-btn::before{content:"";position:absolute;inset:-4px;border-radius:34px;pointer-events:none;z-index:-1;
+  box-shadow:0 0 16px 5px rgba(94,212,255,.8),0 0 38px 10px rgba(94,212,255,.38);opacity:.45;animation:srBtnGlow 1.8s ease-in-out infinite alternate;}
+@keyframes srBtnGlow{to{opacity:1;}}
+.sr-btn .cmp-stroke{stroke:#1A9BEA;stroke-width:11;stroke-linecap:round;stroke-linejoin:round;}
+.sr-btn .cmp-sym{filter:drop-shadow(0 0 3px rgba(80,200,255,.55));}
+.sr-btn.live:active{box-shadow:0 2px 0 #36A6DD,0 6px 12px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.95);}
+@media (prefers-reduced-motion:reduce){ .sr-btn::before{animation:none;opacity:.8;} }

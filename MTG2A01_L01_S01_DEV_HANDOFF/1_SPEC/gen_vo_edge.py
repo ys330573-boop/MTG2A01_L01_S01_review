@@ -9,7 +9,8 @@ For every line in 3_CURRENT_BUILD/card.json (assets.audio_text) that has no clip
   - stores when each word starts -> 1_SPEC/vo_word_times.json (the game's vo_game_* lines: 6_GAME_SPACE_RACE/vo_word_times.json). The builder copies those timings into the card
     (assets.vo_words) and the screens fire every PPT trigger on its WORD ("reveal 34" on «चौंतीस»).
 The three phase-transition lines (vo_pt_*) are the reference build's own lip-synced recordings: never replaced.
---force re-records lines that already have a clip (except vo_pt_*). Needs ffmpeg on PATH (or FFMPEG=<path>).
+--force re-records lines that already have a clip (except vo_pt_* and the recorded clips brought in by
+1_SPEC/import_vo_recordings.py - those are only replaced when their text changes). Needs ffmpeg on PATH (or FFMPEG=<path>).
 """
 import sys as _sys
 _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -44,7 +45,10 @@ def has_clip(i):
     return any(os.path.exists(os.path.join(VO_DIR, i + e)) for e in (".ogg", ".wav", ".mp3"))
 
 
-todo = [i for i in sorted(text) if not i.startswith("vo_pt_") and (FORCE or not has_clip(i) or times.get(i, {}).get("text") != text[i])]
+# a recorded clip (1_SPEC/import_vo_recordings.py, "source": "recording") whose text is current is never replaced, not even by --force
+recorded = lambda i: times.get(i, {}).get("source") == "recording" and times[i].get("text") == text[i] and has_clip(i)
+todo = [i for i in sorted(text) if not i.startswith("vo_pt_") and not recorded(i)
+        and (FORCE or not has_clip(i) or times.get(i, {}).get("text") != text[i])]
 print(f"{len(text)} lines · {len(todo)} to record · voice {VOICE} · rate {RATE}")
 
 

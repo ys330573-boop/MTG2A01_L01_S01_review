@@ -79,11 +79,11 @@ with sync_playwright() as p:
     ok(page.locator("#sgBtn.sg-waiting").count() == 1, "play button not offered while the greeting plays")
     wait("!document.getElementById('sgBtn').classList.contains('sg-waiting')", 40000, "play button after the greeting")
     shot("00_landing_play")
-    ok(page.inner_text("#sgTitle") == "बड़ी, छोटी या बराबर", "landing title is «बड़ी, छोटी या बराबर»")
+    ok(page.inner_text("#sgTitle") == "संख्याओं की तुलना", "landing title is «संख्याओं की तुलना»")
     ok(page.evaluate("[...document.querySelectorAll('#sgHero .cmp-lnum')].map(e=>e.textContent).join(' ')") == "25 32", "landing picture: 25 and 32, large")
     ok(page.locator("#sgHero .cmp-land .cmp-lpv").count() == 2 and page.locator("#sgHero .cmp-lpv .cmp-lbk img").count() == 2 + 5 + 3 + 2,
        "landing picture: each number on its own place-value card (2 rods + 5 cubes, 3 rods + 2 cubes)")
-    ok(page.locator("#sgTitle.cmp-tgo .cmp-tw").count() == 4, "landing: the title drops in word by word («बड़ी,» «छोटी» «या» «बराबर»)")
+    ok(page.locator("#sgTitle.cmp-tgo .cmp-tw").count() == 3, "landing: the title drops in word by word («संख्याओं» «की» «तुलना»)")
     ok(page.locator("#sgHero .cmp-lsym.on .cmp-sym[data-s='<']").count() == 1, "landing: the < has appeared between them (on «सही चिह्न लगाना»)")
     page.click("#sgBtn", force=True)
     page.wait_for_timeout(1500); shot("00_transition_tutorial")
@@ -235,12 +235,14 @@ with sync_playwright() as p:
             free(); page.click(".cmp-stmt[data-s='<']")
             wait(nav_on, 8000, "P03 Next")
             shot(tag + "_d_done")
+            ok(page.locator(".cmp-tick").count() == 0, "P03: the right card turns green, no ✓ tick badge")
         elif typ == "CMP_SORT":
             d = s["data"]; P = d["pivot"]
             wait("!document.querySelector('.cmp-chip.cmp-pre')", 15000)
             shot(tag + "_a_question")
             boxes = page.evaluate("[...document.querySelectorAll('.cmp-bin')].map(b => b.dataset.k)")
             ok(boxes == ["small", "big"], f"{sid}: «{P} से छोटी» on the left, «{P} से बड़ी» on the right")
+            ok(page.locator(".cmp-chiptray .cmp-chip").count() == 3, f"{sid}: the tray under the boxes holds three cards at a time")
 
             def drag(n, which):
                 free()
@@ -248,7 +250,17 @@ with sync_playwright() as p:
                 tb = page.locator(f".cmp-bin.{which}").bounding_box()
                 page.mouse.move(cb["x"] + cb["width"] / 2, cb["y"] + cb["height"] / 2); page.mouse.down()
                 page.mouse.move(tb["x"] + tb["width"] / 2, tb["y"] + tb["height"] / 2, steps=10); page.mouse.up()
-            first = d["items"][0]
+            # user 2026-12-05: the order is shuffled, and when the question ends the hand carries the FIRST tray card into
+            # its box - nothing can be dragged or tapped meanwhile
+            wait("document.querySelector('.cmp-sort.cmp-demo')", 20000, f"{sid}: the hand demo starts")
+            ok(page.evaluate("document.body.classList.contains('vo-lock')"), f"{sid}: during the hand demo the screen is locked (nothing to drag or tap)")
+            shot(tag + "_a2_demo")
+            wait("!document.querySelector('.cmp-sort.cmp-demo') && !document.body.classList.contains('vo-lock')", 20000, f"{sid}: the hand demo ends, the child's turn")
+            dn = page.evaluate("(()=>{const c=document.querySelector('.cmp-bin .cmp-chip.placed');return c?[+c.dataset.n,c.closest('.cmp-bin').dataset.k]:null})()")
+            ok(bool(dn) and dn[1] == ("big" if dn[0] > P else "small"), f"{sid}: the demo card ({dn and dn[0]}) went into its right box ({dn and dn[1]})")
+            page.wait_for_timeout(700)
+            ok(page.locator(".cmp-chiptray .cmp-chip").count() == 3, f"{sid}: after the demo the tray is full again (three cards)")
+            first = page.evaluate("+document.querySelector('.cmp-chiptray .cmp-chip').dataset.n")
             right_bin = "big" if first > P else "small"; wrong_bin = "small" if right_bin == "big" else "big"
             free(); cb = page.locator(f".cmp-chip[data-n='{first}']").bounding_box()
             page.mouse.move(cb["x"] + 60, cb["y"] + 60); page.mouse.down(); page.mouse.move(80, 700, steps=6); page.mouse.up()
@@ -266,35 +278,29 @@ with sync_playwright() as p:
             shot(f"{tag}_b_{first}_handdrag")
             drag(first, wrong_bin); page.wait_for_timeout(500)
             ok(page.locator(f".cmp-chip[data-n='{first}'].placed").count() == 0, f"{sid}: after WA3 the wrong box still refuses {first}")
-            for n in d["items"]:
-                if page.locator(f".cmp-chip[data-n='{n}'].placed").count():
-                    continue
-                drag(n, "big" if n > P else "small"); page.wait_for_timeout(700)
+            drag(first, right_bin); page.wait_for_timeout(900)
+            for _ in range(len(d["items"])):             # then whatever the tray holds, card by card
+                left = page.evaluate("[...document.querySelectorAll('.cmp-chiptray .cmp-chip:not(.placed)')].map(c=>+c.dataset.n)")
+                if not left:
+                    break
+                drag(left[0], "big" if left[0] > P else "small"); page.wait_for_timeout(900)
             wait(nav_on, 12000, f"{sid} Next after all sorted")
             shot(tag + "_c_done")
             ok(page.locator(".cmp-chip.placed").count() == len(d["items"]), f"{sid}: all {len(d['items'])} cards placed")
+            ok(page.locator(".cmp-chiptray.gone").count() == 1, f"{sid}: after the last card the tray is gone")
         elif typ == "SPACE_RACE":
-            ok(page.locator(".sr-intro").count() == 0, "GAME: the racer picker comes before the intro")
-            page.wait_for_timeout(2200)
-            shot(tag + "_a_select")
-            ok(page.locator(".sr-title, .sr-name").count() == 0, "GAME: picker has no heading and no names")
-            ok(page.locator(".sr-go img[data-asset*='btn-play-round'], .sr-go img[src*='btn-play-round']").count() == 1, "GAME: a Play button, not «शुरू करें»")
-            ok(page.locator(".sr-card.on[data-id='dino']").count() == 1, "GAME: the racer in front of the carousel is the choice")
-            page.click(".sr-arrow.r"); page.wait_for_timeout(900)
-            ok(page.locator(".sr-card.on[data-id='alien']").count() == 1, "GAME: the → arrow turns the carousel to the next racer")
-            page.click(".sr-arrow.l"); page.wait_for_timeout(900)
-            ok(page.locator(".sr-card.on[data-id='dino']").count() == 1, "GAME: the ← arrow turns it back")
-            free(); page.click(".sr-card[data-id='alien']"); page.wait_for_timeout(900)
-            ok(page.locator(".sr-card.on[data-id='alien']").count() == 1, "GAME: a tap on a side racer brings it to the front")
-            page.click(".sr-go", force=True)
+            # user 2026-12-05: no racer picker - the intro starts by itself, Swiftee's UFO lands in the middle
+            ok(page.locator(".sr-select, .sr-card, .sr-go").count() == 0, "GAME: no racer picker and no Play button")
             page.wait_for_timeout(2600)
             shot(tag + "_0_intro")
-            ok(page.locator(".sr-intro").count() == 1 and page.locator(".sr-select").count() == 0, "GAME: after Play the picker goes and the intro plays")
+            ok(page.locator(".sr-intro").count() == 1, "GAME: the intro starts by itself")
+            ok(page.locator(".sr-intro .sr-iufo").count() == 1, "GAME: Swiftee's UFO lands on the middle pad")
             for bi, (a, b2) in enumerate(s["data"]["blockers"]):
                 wait("document.querySelector('.sr-btn.live')", 30000, f"GAME blocker {bi + 1}")
                 if bi == 0:
                     shot(tag + "_c_blocker1")
-                    ok(page.locator(".sr-ship.me[data-id='alien']").count() == 1, "GAME: the chosen creature is outlined")
+                    ok(page.locator(".sr-ship.me.ufo[data-id='swiftee']").count() == 1, "GAME: the child's racer is Swiftee's UFO, outlined")
+                    ok([x for x in page.evaluate("[...document.querySelectorAll('.sr-ship')].map(e=>e.dataset.id)")] == ["dino", "swiftee", "alien"], "GAME: the UFO in the middle lane, dino and alien either side")
                     ok(page.locator(".sr-slot .q").count() == 1, "GAME: the sign box shows a grey «?»")
                 want = ">" if a > b2 else "<"; wrong = "<" if want == ">" else ">"
                 if bi in (0, 3):
@@ -331,6 +337,21 @@ with sync_playwright() as p:
     free(); page.click("#navBtn", force=True)   # the reference Next pulses forever: never "stable" to Playwright
     wait("CARD.slides[state.idx].id==='G01'", 30000, "T04 Next to open G01 (guided Q1)")
     ok(page.evaluate("CARD.slides[state.idx].id") == "G01", "T04 → (phase gate) → G01")
+
+    # user 2026-12-05: Next after P03 shows the repo's transition («अब आपकी बारी!») before P04
+    goto(ids.index("P03"))
+    wait("document.querySelectorAll('.cmp-stmt').length==2 && !document.body.classList.contains('vo-lock')", 30000, "P03 cards")
+    page.wait_for_timeout(600)
+    d3 = slides[ids.index("P03")]["data"]
+    free(); page.locator(f".cmp-stmt[data-s='{d3['correct']}']").click(force=True)
+    wait(nav_on, 20000, "P03 Next")
+    free(); page.click("#navBtn", force=True)
+    wait("document.getElementById('phaseGate').classList.contains('show')", 15000, "P03 Next → the transition screen")
+    page.wait_for_timeout(2500)
+    shot("13b_gate_before_P04")
+    ok(page.evaluate("document.getElementById('phaseGateTitle').textContent") == "अब आपकी बारी!", "P03 → transition screen «अब आपकी बारी!»")
+    wait("CARD.slides[state.idx].id==='P04' && !document.getElementById('phaseGate').classList.contains('show')", 30000, "the transition ends on P04")
+    ok(page.evaluate("CARD.slides[state.idx].id") == "P04", "P03 → (transition) → P04")
 
     # idle behaviour: G03 first idle = ghost hand (no submit); later idles pulse both cards
     goto(ids.index("G03"))

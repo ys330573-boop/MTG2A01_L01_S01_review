@@ -4,7 +4,7 @@
    See 6_GAME_SPACE_RACE/README.md. */
 
 /* =====================================================================================
-   SPACE_RACE — deck slides 20-22: pick a creature, fly up, clear 5 asteroid blockers by
+   SPACE_RACE — deck slides 20-22: fly Swiftee's UFO up (no picker since 2026-12-05), clear 5 asteroid blockers by
    choosing < or >, reach the space station. Wrong = error sound only (no hint/VO/hand, ever).
    ===================================================================================== */
 /* (round 3.20: the drawn rockets srShipSVG / SR_CREATURES are retired — the race uses the Mothership Drop pods, srPod) */
@@ -33,7 +33,7 @@ function srMusicStart(){
   const chords = [[220, 277.2, 329.6], [196, 246.9, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
   let k = 0, stop = false;
   const bar = ()=>{
-    if(stop) return;
+    if(stop || document.hidden) return;          /* another tab / app in the background: no new notes (user 2026-12-05) */
     const t = ac.currentTime, ch = chords[k++ % chords.length];
     ch.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 1.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
@@ -44,7 +44,11 @@ function srMusicStart(){
       o.connect(g).connect(master); o.start(ts); o.stop(ts + 0.85); });
   };
   bar(); const iv = setInterval(bar, 3600);
-  CMP.music = { master, ac, muted: false, stop(){ stop = true; clearInterval(iv); try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.2); }catch(e){} setTimeout(()=>{ try{ master.disconnect(); }catch(e){} }, 800); } };
+  /* like the lesson's own music, the race music is silent while the page is in the background, and comes back with it */
+  const onVis = ()=>{ const m = CMP.music; if(!m || stop) return;
+    try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(document.hidden || m.muted ? 0 : 0.05, ac.currentTime, 0.15); }catch(e){} };
+  document.addEventListener("visibilitychange", onVis);
+  CMP.music = { master, ac, muted: false, stop(){ stop = true; clearInterval(iv); document.removeEventListener("visibilitychange", onVis); try{ master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, 0.2); }catch(e){} setTimeout(()=>{ try{ master.disconnect(); }catch(e){} }, 800); } };
   return CMP.music;
 }
 function srMusicStop(){ if(CMP.music){ CMP.music.stop(); CMP.music = null; } }
@@ -63,20 +67,42 @@ function srApplause(){
    srPod: a creature's racer pod — its blink sheet (open / half / closed / half) and the looping engine-flame sheet,
    both CSS sprites. Sized by --pw on the element (height = 1.5 × width; the flame hangs below the nozzle). */
 const SR_A = n => `assets/sr/${n}.${IMG_EXT}`;
+/* user 2026-12-05: the child flies Swiftee's UFO (data.player; one still image, assets/sr/sp_ufo_swiftee.webp) - a wide
+   racer: in the lanes it gets a wider slot (.sr-ship.ufo) and the engine flame hangs under its glow ring */
+const SR_UFO = { swiftee: "sp_ufo_swiftee" };
 function srPod(id){
+  if(SR_UFO[id]) return `<span class="sr-pod sr-ufo"><i class="sr-pflame" style="background-image:url('${SR_A("sp_flame")}')"></i><img class="sr-ubody" src="${SR_A(SR_UFO[id])}" alt="" draggable="false"></span>`;
   return `<span class="sr-pod"><i class="sr-pflame" style="background-image:url('${SR_A("sp_flame")}')"></i><i class="sr-pbody" style="background-image:url('${SR_A("sp_pod_blink_" + id)}')"></i></span>`;
 }
+/* srPreload: every picture the game shows (intro layers, racers, flames, puffs, drifting planets / clouds, stars, dust),
+   fetched AND decoded before the intro starts (user 2026-12-05: things blinked in on first use). The decoded images are
+   kept (SR_KEEP) so the browser does not drop them. Resolves when all are ready, or after `ms` at the latest. It also
+   starts by itself a few seconds after the lesson loads, so by the game everything is usually ready. */
+const SR_KEEP = [];
+let SR_READY = null;
+function srPreload(ms){
+  if(!SR_READY){
+    const names = ["l1_stars_far", "l2_nebula_purple", "l2_nebula_teal", "l2_nebula_magenta", "l2_stars_warm", "l3_planet_blue",
+      "l4_launch_pad", "l4_moon_surface", "l4_ship_beam", "l4_ship_belly_glow", "l4_ship_hull", "l4_ship_canopy", "l4_ship_lights",
+      "l5_dust", "sp_beam_shimmer", "sp_flame", "sp_land_puff", "sp_ufo_swiftee"];
+    try{ const g = CARD.slides.find(x => x.type === "SPACE_RACE"); (g.data.creatures || []).slice(0, 2).forEach(c => names.push("sp_pod_blink_" + c.id)); }catch(e){}
+    SR_READY = Promise.all(names.map(n => new Promise(res =>{ const i = new Image(); SR_KEEP.push(i); i.decoding = "async";
+      i.onload = ()=>{ (i.decode ? i.decode() : Promise.resolve()).then(res, res); }; i.onerror = res; i.src = SR_A(n); })));
+  }
+  return Promise.race([SR_READY, new Promise(res => setTimeout(res, ms || 3000))]);
+}
+window.addEventListener("load", ()=> setTimeout(()=> srPreload(1), 4000));
 /* srIntro: the opening shot, built from the layered assets and driven by ONE GSAP timeline.
    A camera {x, y, z} moves every layer; a layer of depth d is drawn at scale 1 + (z − 1)·d and shifted by −camera·d,
    so far layers move less than near ones (the parallax). Sprites (ship lights, beam shimmer, flames, blinks, landing
    puffs) step on GSAP's ticker. `done` runs once when the shot ends (or is skipped); leave() fades it away.
    Skips: a tap after the first second; a replay of the race (CMP.srSeen); reduced motion; no GSAP. */
-function srIntro(T, root, ids, done){
+function srIntro(T, root, ids, done, spots){
   const wrap = cmpEl(`<div class="sr-intro" aria-hidden="true"><div class="sr-iworld"></div></div>`);
-  root.insertBefore(wrap, root.querySelector(".sr-select"));
+  root.appendChild(wrap);
   let called = false;
   const finish = ()=>{ if(called) return; called = true; CMP.srSeen = true; done(); };
-  if(typeof gsap === "undefined"){ wrap.remove(); finish(); return { leave(){} }; }
+  if(typeof gsap === "undefined"){ wrap.remove(); finish(); return { leave(){}, lift(){} }; }
   const world = wrap.firstElementChild, W = root.clientWidth || 1333, H = root.clientHeight || 750;
   const cam = { x: 0, y: -60, z: 1.2 }, shake = { x: 0, y: 0 }, layers = [], sprites = [];
   const px = v => v + "px";
@@ -96,9 +122,17 @@ function srIntro(T, root, ids, done){
   piece("l2_nebula_magenta", neb, -650, 500, 1800, 600); tile("l2_stars_warm", neb, 1800, .65);
   piece("l3_planet_blue", layer(.55), 420, 0, 220, 220);
   const act = layer(1);
-  piece("l4_moon_surface", act, -2048, 1700, 4096, 1024);
-  [-215, 215].forEach(x => div("sr-ilane", act, { left: px(x), top: "2070px" }));
-  div("sr-istart", act);
+  /* user 2026-12-05: the race starts exactly where the pods land. `spots` are the race lanes' pods (root px, measured
+     in mount); at the shot's last camera (CY, z 1) a world point is root px - (W/2, H/2) + (0, CY), so every pod lands
+     on its own lane's spot and the race takes over without a jump. The moon is drawn at its own 2048 x 512 (it was
+     stretched to 4096 x 1024 - blurry), its crest just under the pads, a little higher on screen than before. */
+  const CY = 1770, wx = sx => sx - W / 2, wy = sy => sy - H / 2 + CY;
+  const S = (spots && spots.length === ids.length) ? spots : ids.map((id, i)=> ({ x: W / 2 + [-298, 0, 298][i] - (SR_UFO[id] ? 118 : 62), y: H - 400, w: SR_UFO[id] ? 236 : 124, h: 186 }));
+  const P = S.map(o => ({ cx: wx(o.x + o.w / 2), top: wy(o.y), w: o.w, h: o.h, base: wy(o.y + o.h * .87) }));   /* base = where the body ends */
+  const padTop = Math.round(P[1].base - 33);
+  piece("l4_moon_surface", act, -1024, padTop + 30 - 168, 2048, 512);
+  [0, 1].forEach(k => div("sr-ilane", act, { left: px((P[k].cx + P[k + 1].cx) / 2), top: px(padTop + 82) }));
+  div("sr-istart", act, { top: px(padTop + 102) });
   const beam = div("sr-ig sr-ibeam", act, { left: "-640px", top: "-100px", width: "1280px", height: "2250px" });
   piece("l4_ship_beam", beam, 0, 0, 1280, 2250); sprite("sp_beam_shimmer", beam, 0, 0, 1280, 2250, 4, 10);
   const ship = div("sr-ig sr-iship", act, { left: "-400px", top: "-270px" });
@@ -106,12 +140,19 @@ function srIntro(T, root, ids, done){
   piece("l4_ship_canopy", ship, 0, 0, 800, 240); sprite("l4_ship_lights", ship, 0, 0, 800, 240, 4, 8);
   const drops = [];
   ids.forEach((id, i)=>{
-    const x = [-430, 0, 430][i];
-    piece("l4_launch_pad", act, x - 128, 1988, 256, 80);
-    const g = div("sr-ig sr-ipod", act, { left: px(x - 80), top: "1824px", width: "160px", height: "240px" });
-    const flame = sprite("sp_flame", g, 52, 200, 56, 96, 6, 12);
-    sprite("sp_pod_blink_" + id, g, 0, 0, 160, 240, 4, 8, "blink").off = i * .8;
-    sprite("sp_land_puff", act, x - 150, 1950, 300, 150, 6, 18, "puff").off = 5.3 + i * .18;
+    const o = P[i], k = 124 / 160, pw = Math.round(o.w * (SR_UFO[id] ? .84 : 1.6));
+    piece("l4_launch_pad", act, o.cx - pw / 2, padTop, pw, Math.round(pw * 80 / 256));
+    sprite("sp_land_puff", act, o.cx - 150 * k, padTop - 38 * k, 300 * k, 150 * k, 6, 18, "puff").off = 5.3 + i * .18;
+    const g = div("sr-ig sr-ipod" + (SR_UFO[id] ? " sr-iufo" : ""), act, { left: px(o.cx - o.w / 2), top: px(o.top), width: px(o.w), height: px(o.h) });
+    if(SR_UFO[id]){                      /* Swiftee's UFO: as in its lane - 236 wide, its glow ring 22 px above the slot's foot */
+      const ih = Math.round(o.w * 385 / 640);
+      const flame = sprite("sp_flame", g, o.w / 2 - 21, 154, 42, 72, 6, 12);
+      piece(SR_UFO[id], g, 0, o.h - 22 - ih, o.w, ih);
+      drops.push({ g, flame: flame.e });
+      return;
+    }
+    const flame = sprite("sp_flame", g, o.w * .325, o.h * .82, o.w * .35, o.h * .40, 6, 12);
+    sprite("sp_pod_blink_" + id, g, 0, 0, o.w, o.h, 4, 8, "blink").off = i * .8;
     drops.push({ g, flame: flame.e });
   });
   tile("l5_dust", layer(1.35), 1700, .45);
@@ -157,7 +198,18 @@ function srIntro(T, root, ids, done){
   if(CMP.srSeen || reduce) tl.progress(1);                              // replay / reduced motion: straight to the landed pods
   else wrap.addEventListener("pointerdown", ()=>{ if(tl.time() > 1) tl.progress(1); });   // tap to skip, after the first second
   render();
-  return { leave(){ gsap.to(wrap, { opacity: 0, duration: .6, ease: "power1.out", onComplete(){ wrap.remove(); } }); } };
+  return {
+    leave(){ gsap.to(wrap, { opacity: 0, duration: .6, ease: "power1.out", onComplete(){ wrap.remove(); } }); },
+    /* the race takes over IN PLACE: the lane racers (same spots) replace the landed pods, the intro drops under them,
+       and the moon slides down out of view as they lift off; the intro sky fades into the race sky */
+    lift(){
+      tl.kill(); wrap.style.zIndex = 7; wrap.style.pointerEvents = "none";
+      drops.forEach(({ g })=>{ g.style.visibility = "hidden"; });
+      sprites.forEach(sp =>{ if(sp.mode === "puff") sp.e.style.opacity = "0"; });
+      gsap.to(cam, { y: CY - 1150, duration: 3.2, ease: "power2.in" });
+      gsap.to(wrap, { opacity: 0, duration: 1.5, delay: 1.5, ease: "power1.in", onComplete(){ wrap.remove(); } });
+    }
+  };
 }
 
 SlideModules.SPACE_RACE = {
@@ -182,17 +234,8 @@ SlideModules.SPACE_RACE = {
       <div class="sr-lanes"></div>
       <div class="sr-dust"></div>
       <div class="sr-panel"><button class="sr-btn" data-s="<">${cmpSym("<")}</button><button class="sr-btn" data-s=">">${cmpSym(">")}</button></div>
-      <div class="sr-select">
-        <div class="sr-carousel">
-          <div class="sr-ring">${d.creatures.map(c => `<button class="sr-card" data-id="${c.id}">${srPod(c.id)}</button>`).join("")}</div>
-          <button class="sr-arrow l" aria-label="पिछला"><svg viewBox="0 0 40 40"><path d="M25 8 L13 20 L25 32"/></svg></button>
-          <button class="sr-arrow r" aria-label="अगला"><svg viewBox="0 0 40 40"><path d="M15 8 L27 20 L15 32"/></svg></button>
-        </div>
-        <button class="sr-go" disabled aria-label="खेलें"><img src="assets/btn-play-round.svg" alt="" draggable="false"></button>
-      </div>
     </div>`);
     host.appendChild(root);
-    const sel = root.querySelector(".sr-select"), go = sel.querySelector(".sr-go");
     const lanes = root.querySelector(".sr-lanes"), blockerEl = root.querySelector(".sr-blocker");
     const btns = cmpAll(root, ".sr-btn"), steps = cmpAll(root, ".sr-step"), panel = root.querySelector(".sr-panel");
     const sky = root.querySelector(".sr-sky"), deco = root.querySelector(".sr-deco");
@@ -209,15 +252,19 @@ SlideModules.SPACE_RACE = {
 
     /* background scroll (stars + drifting planets/asteroids) */
     const decoItems = [];
-    const addDeco = (top)=>{
+    /* user 2026-12-05 («the pink planet glitches as we fly up»): a new piece used to be drawn for one frame at the top of
+       the screen (no transform yet) and then jump above it - a flash. Now every piece gets its place BEFORE it is shown,
+       and a piece that leaves the bottom is re-used (new look, new place above the top) instead of removed + re-made. */
+    const dress = (el, top)=>{
       const kinds = ["planet p1", "planet p2", "pb", "neb nebp", "neb nebt", "neb nebm", "mini", "mini"];
       const k = kinds[(Math.random() * kinds.length) | 0];
-      const el = document.createElement("span"); el.className = "sr-d " + k;
+      el.className = "sr-d " + k;
       el.dataset.k = k.indexOf("neb") === 0 ? .45 : .9;      /* clouds are far away: they scroll at half speed */
       const side = Math.random() < 0.5;   // keep decoration at the edges, away from the question + controls
       el.style.left = (side ? 2 + Math.random() * 12 : 82 + Math.random() * 13) + "%";
-      el.dataset.y = top; deco.appendChild(el); decoItems.push(el);
+      el.dataset.y = top; el.style.transform = `translate3d(0,${top}px,0)`;
     };
+    const addDeco = (top)=>{ const el = document.createElement("span"); dress(el, top); deco.appendChild(el); decoItems.push(el); };
     for(let i = 0; i < 4; i++) addDeco(-100 + i * 220);
     const loop = (t)=>{
       if(!T.alive()){ cancelAnimationFrame(raf); return; }
@@ -228,8 +275,9 @@ SlideModules.SPACE_RACE = {
       slide3d(dust, y * 1.35, 900);      /* foreground dust: faster than the ships (parallax) */
       shipEls.forEach(sh =>{ const id = sh.dataset.id, want = -(lead[id] || 0), cur = shown[id] === undefined ? want : shown[id];
         const nv = cur + (want - cur) * Math.min(1, dt * 2.6); shown[id] = nv; sh.style.translate = `0 ${nv.toFixed(2)}px`; });
-      decoItems.slice().forEach(el => { const ny = +el.dataset.y + speed * dt * (+el.dataset.k || 0.9); el.dataset.y = ny; el.style.transform = `translateY(${ny}px)`;
-        if(ny > 820){ el.remove(); decoItems.splice(decoItems.indexOf(el), 1); addDeco(-160 - Math.random() * 120); } });
+      decoItems.forEach(el => { const ny = +el.dataset.y + speed * dt * (+el.dataset.k || 0.9);
+        if(ny > 820) dress(el, -300 - Math.random() * 120);                 /* off the bottom: re-used above the top */
+        else { el.dataset.y = ny; el.style.transform = `translate3d(0,${ny.toFixed(1)}px,0)`; } });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -239,56 +287,30 @@ SlideModules.SPACE_RACE = {
     sound.onclick = ()=>{ const m = !sound.classList.contains("muted"); sound.classList.toggle("muted", m); srMute(m); sfxTap(); };
     srMusicStart();
 
-    /* 1. character selection FIRST (round 3.22, user): a 3D carousel on a plain dark screen. The racers sit on a ring
-       (GSAP turns it): the arrows, a swipe, or a tap on a side racer turns it; the racer in front is the choice and its
-       name shows under it. «शुरू करें» → the picker fades away and the Mothership Drop intro plays, with the chosen
-       racer landing in the middle lane, then the race starts on its own. */
-    const cards = cmpAll(sel, ".sr-card"), N = cards.length, STEP = 360 / N, R = 420;
-    const car = { rot: 0 };
-    const arrows = cmpAll(sel, ".sr-arrow"), carousel = sel.querySelector(".sr-carousel");
-    let pos = 0, touched = false, started = false, intro = null;
-    const place = ()=> cards.forEach((c, i)=>{
-      const th = (((i * STEP - car.rot) % 360) + 540) % 360 - 180, r = th * Math.PI / 180, k = (Math.cos(r) + 1) / 2;
-      c.style.transform = `translate(-50%,-50%) translate3d(${(Math.sin(r) * R).toFixed(1)}px,0,${((Math.cos(r) - 1) * R * .5).toFixed(1)}px) rotateY(${(th * .22).toFixed(1)}deg)`;
-      c.style.opacity = (.5 + .5 * k).toFixed(3); c.style.filter = `brightness(${(.62 + .38 * k).toFixed(3)})`; c.style.zIndex = Math.round(k * 100);
-    });
-    const setCur = ()=>{ const cur = ((pos % N) + N) % N; picked = cards[cur].dataset.id;
-      cards.forEach((c, i)=> c.classList.toggle("on", i === cur)); };
-    const spin = (p)=>{ if(started) return; pos = p; touched = true; setCur(); sfxTap();
-      gsap.to(car, { rot: pos * STEP, duration: .65, ease: "back.out(1.3)", onUpdate: place, overwrite: true }); };
-    arrows[0].onclick = ()=> spin(pos - 1);
-    arrows[1].onclick = ()=> spin(pos + 1);
-    let drag = null, dragged = false;
-    carousel.addEventListener("pointerdown", e =>{ if(started || e.target.closest(".sr-arrow")) return; gsap.killTweensOf(car); drag = { x: e.clientX, rot: car.rot }; dragged = false; });
-    const unhook = ()=>{ window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
-    const onMove = e =>{ if(!T.alive()){ unhook(); return; } if(!drag) return; const sc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--scale")) || 1, dx = (e.clientX - drag.x) / sc;
-      if(Math.abs(dx) > 10) dragged = true; if(dragged){ car.rot = drag.rot - dx * .45; place(); } };
-    const onUp = ()=>{ if(!T.alive()){ unhook(); return; } if(!drag) return; drag = null; if(dragged) spin(Math.round(car.rot / STEP)); else gsap.to(car, { rot: pos * STEP, duration: .3, onUpdate: place }); };
-    window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp);
-    cards.forEach((c, i)=> c.onclick = ()=>{ if(dragged || started) return; const cur = ((pos % N) + N) % N, dd = ((i - cur) % N + N) % N;
-      if(dd === 1) spin(pos + 1); else if(dd === N - 1) spin(pos - 1); else sfxTap(); });
-    /* the opening: the ring spins in (a bloop per racer passing the front), then the line, then शुरू करें goes live */
-    setCur(); car.rot = -2 * 360 / N * 1.5; place();
-    gsap.to(car, { rot: 0, duration: 1.3, ease: "power3.out", onUpdate: place });
-    cards.forEach((c, i)=> T.after(cmpMs(150 + i * 260), ()=> cmpBloop(i, i === N - 1)));
-    T.after(cmpMs(1100), ()=>{ go.disabled = false; go.classList.add("on");
-      cmpSay(T, A.choose, null);
-      cmpIdle(T, null, ()=>{ if(started) return; if(!touched) cmpReask(T, A.choose, arrows); else cmpIdlePulse(go); }); });
-    go.onclick = ()=>{ if(go.disabled || started) return; started = true; cmpIdleStop(); try{ stopAudio(); }catch(e){} try{ sfxPlay(); }catch(e){} begin(); };
-    /* 0. then the Mothership Drop intro (round 3.20), the chosen racer landing in the middle; the race follows by itself */
-    const raceOrder = ()=>{ const o = d.creatures.map(c => c.id).filter(id => id !== picked); o.splice(1, 0, picked); return o; };
-    const begin = ()=>{
-      sel.classList.add("gone"); T.after(450, ()=>{ sel.remove(); unhook(); });
-      intro = srIntro(T, root, raceOrder(), ()=> T.after(cmpMs(300), start));
+    /* 1. (user 2026-12-05) no racer picker any more: the child flies Swiftee's UFO (data.player). Right after the lesson's
+       transition the Mothership Drop intro plays - the UFO lands on the middle pad, the first two creatures on the
+       side pads - and the race starts by itself when the intro ends (or is tapped past). */
+    picked = (d.player && d.player.id) || "swiftee";
+    let intro = null;
+    /* the race has 3 lanes (intro pads, lanes, leads): the child's UFO in the middle + the first two creatures */
+    const raceOrder = ()=>{ const o = others(); o.splice(1, 0, picked); return o; };
+    /* the race lanes are built now (hidden until the race) so the intro can land each pod on its lane's exact spot;
+       every game picture is preloaded and decoded first (srPreload) - nothing pops in or blinks on first use */
+    const buildLanes = ()=>{
+      lanes.innerHTML = raceOrder().map(id => `<div class="sr-ship${id === picked ? " me" : ""}${SR_UFO[id] ? " ufo" : ""}" data-id="${id}">${srPod(id)}</div>`).join("");
+      shipEls = cmpAll(lanes, ".sr-ship");
+      const sc = cmpScale(), rr = root.getBoundingClientRect();
+      return shipEls.map(sh =>{ const r = sh.getBoundingClientRect(), pod = sh.querySelector(".sr-pod");
+        return { x: (r.left - rr.left) / sc, y: (r.top - rr.top) / sc, w: pod.offsetWidth, h: pod.offsetHeight }; });
     };
+    srPreload(3000).then(()=> T.after(cmpMs(150), ()=>{ intro = srIntro(T, root, raceOrder(), ()=> T.after(cmpMs(300), start), buildLanes()); }));
 
-    /* 2. race begins — selected creature in the centre lane, companions either side */
+    /* 2. race begins — Swiftee's UFO in the centre lane, companions either side */
     const start = ()=>{
       const order = raceOrder();
-      lanes.innerHTML = order.map(id => `<div class="sr-ship ${id === picked ? "me" : ""}" data-id="${id}">${srPod(id)}</div>`).join("");
-      shipEls = cmpAll(lanes, ".sr-ship");
-      root.classList.add("racing");
-      intro.leave();
+      order.forEach(id =>{ shown[id] = 0; });              /* each racer lifts off from its pad (eases up to its lead) */
+      root.classList.add("racing", "lift");                 /* the lanes show at once, on the landed pods' spots */
+      (intro.lift || intro.leave)();
       const pop = cmpEl(`<div class="sr-gopop">GO!</div>`); root.appendChild(pop); T.after(1100, ()=> pop.remove());
       order.forEach(id => { lead[id] = id === picked ? LEAD_ME : 10; }); lead[others()[1]] = 2; showLead(); posTick();
       GameBus.emit("space_race_started", { slide_id: slide.id, creature: picked });
@@ -311,7 +333,7 @@ SlideModules.SPACE_RACE = {
        in front. lead = px above the start row, 0…LEAD_MAX (kept clear of the asteroids above). */
     const lead = {}, LEAD_MAX = 58, LEAD_ME = 42;
     let waited = 0;
-    const others = ()=> d.creatures.map(c => c.id).filter(id => id !== picked);
+    const others = ()=> d.creatures.map(c => c.id).filter(id => id !== picked).slice(0, 2);
     const showLead = ()=> cmpAll(lanes, ".sr-ship").forEach(sh =>{ const id = sh.dataset.id;
       lead[id] = Math.max(0, Math.min(LEAD_MAX, lead[id])); });      /* the loop eases each ship to it */
     const surge = (id, by)=>{ lead[id] += by; const sh = lanes.querySelector(`.sr-ship[data-id="${id}"]`); if(sh) cmpRe(sh, "boost"); };
@@ -327,7 +349,8 @@ SlideModules.SPACE_RACE = {
     const openInput = ()=>{
       if(!panel.classList.contains("on")){ panel.classList.add("on"); cmpOptsIn(T, btns, ()=> openInput()); return; }
       inputOpen = true; waited = 0; btns.forEach(x => x.classList.add("live"));
-      cmpIdle(T, null, ()=>{ if(inputOpen) cmpIdlePulse(btns); }); };      /* the race: pulse + the nudge chime (no VO in the race, ever) */
+      cmpIdle(T, null, ()=>{ if(inputOpen) cmpPulse(btns); }); };      /* the race: the buttons pulse, silently (no VO in the race, ever;
+                                                                          user 2026-12-05: no repeating nudge chime while the child is idle or away) */
     const closeInput = ()=>{ inputOpen = false; btns.forEach(x => x.classList.remove("live")); };
     /* 6. answer: the chosen symbol moves from the panel into the middle asteroid */
     btns.forEach(btn => btn.onclick = ()=>{
@@ -396,6 +419,6 @@ SlideModules.SPACE_RACE = {
         cmpSay(T, A.finish, ()=> T.after(700, ()=>{ $("navBtn").style.display = ""; completeSlide(true); }));
       });
     };
-    state.replayAudio = ()=>{ if(!picked) cmpSay(T, A.choose); };
+    state.replayAudio = ()=>{};          /* nothing to repeat: the race never speaks to the child (picker gone 2026-12-05) */
   }
 };

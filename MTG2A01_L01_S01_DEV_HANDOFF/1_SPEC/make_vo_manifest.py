@@ -134,7 +134,7 @@ def cues_for(s, role, sub):
             return [(0, "the tens digits of both numbers glow"), ("मुँह", "the open sides of both sign cards glow equally")]
         if role == "wa2":
             return [(0, "the tens digits of both numbers glow"), ({"w": 0}, f"{a} glows"), ({"w": 1}, f"{b} glows"),
-                    ("मुँह", "the right sign's open side glows"), ({"w": 4, "after": "इसलिए"}, f"{max(a, b)} glows")]
+                    ("मुँह", "the right sign's open side glows"), ({"w": 1, "after": "मुँह"}, f"{max(a, b)} glows")]
     if t == "CMP_REF_PICK":
         ref = d["ref"]
         if role == "wa1":
@@ -154,7 +154,7 @@ def cues_for(s, role, sub):
             return [(0, "the tens digits of the numbers glow"), ("मुँह", "the open sides of both cards' signs glow equally")]
         if role == "wa2":
             return [({"w": 0}, f"{a} glows (on the right card)"), ({"w": 1}, f"{b} glows"),
-                    ("मुँह", "the right card's open side glows"), ({"w": 4, "after": "इसलिए"}, f"{max(a, b)} glows")]
+                    ("मुँह", "the right card's open side glows"), ({"w": 1, "after": "मुँह"}, f"{max(a, b)} glows")]
     if t == "CMP_SORT":
         lab = d["labels"]
         if role == "prompt":
@@ -223,10 +223,8 @@ def when(s, role, sub, prev_id):
                 "CMP_SORT": "Each card dropped in its right box"}.get(t, "Right answer")
     if role == "all_done":
         return "After the last card is sorted (after the praise) - then Next"
-    if role == "choose":
-        return "Racer picker - plays when the screen opens; again from the speaker until a racer is picked, and after 13 s idle"
     if role == "start":
-        return "After Play - when the intro ends, as the race begins"
+        return "When the intro ends (straight after the lesson's transition - no racer picker), as the race begins"
     if role == "finish":
         return "The racer docks at the space station - then the end screen"
     return role
@@ -263,7 +261,7 @@ ROLE_ORDER = {"CMP_TAP_BIGGER": ["prompt", "ladder", "correct"],
               "CMP_REF_PICK": ["prompt", "wa1", "wa2", "wa3", "correct"],
               "CMP_TRUE_STATEMENT": ["prompt", "wa1", "wa2", "correct"],
               "CMP_SORT": ["prompt", "wa1", "wa2", "reveal", "correct", "all_done"],
-              "SPACE_RACE": ["choose", "start", "finish"]}
+              "SPACE_RACE": ["start", "finish"]}
 DEFAULT_ORDER = ["steps", "trace", "trace_correct", "read", "prompt", "correct"]
 
 
@@ -329,6 +327,12 @@ def main():
 
     rows, lens, problems = [], {}, []
     plays_on = {}                     # clip id -> the pages it plays on, in first-heard order (for the workbook)
+    # where each clip comes from: a recording (1_SPEC/import_vo_recordings.py) or Microsoft's voice (gen_vo_edge.py)
+    src = {}
+    for p in (os.path.join(ROOT, "1_SPEC", "vo_word_times.json"), os.path.join(ROOT, "6_GAME_SPACE_RACE", "vo_word_times.json")):
+        if os.path.exists(p):
+            src.update({k: v.get("source", "tts") for k, v in json.load(open(p, encoding="utf-8")).items()})
+    recorded_any = "recording" in src.values()
 
     def add(section, scr, whn, i, cues=(), note="", page=""):
         if page and page not in plays_on.setdefault(i, []):
@@ -350,7 +354,10 @@ def main():
                 continue
             word = "" if at == 0 else f" on «{at if isinstance(at, str) else next(x[1] for x in w if x[0] / 1000 == sec)}»"
             parts.append(f"{what}{word} @ {fmt_s(sec)}s" if at != 0 else f"{what} - from the start")
-        notes = [n for n in (note, "Drafted in the SME's pattern - awaiting the SME's confirmation" if i in DRAFTED else "") if n]
+        tts_note = ("Still Microsoft's synthetic voice - not in the recorded batch; record it in the same voice"
+                    if recorded_any and src.get(i) != "recording" and not i.startswith("vo_pt_") else "")
+        notes = [n for n in (note, "Drafted in the SME's pattern - awaiting the SME's confirmation" if i in DRAFTED else "",
+                             tts_note) if n]
         rows.append({"#": len(rows) + 1, "Section": section, "Screen": scr, "When it plays": whn, "VO ID": i, "File": f,
                      "Speaker": SPEAKER, "Hindi script": text[i],
                      "Duration (s)": round(lens.get(i, 0) / 1000, 2) or "", "Highlight cues": "; ".join(parts),
@@ -361,16 +368,24 @@ def main():
         "vo_landing", [(hero.get("symbol_cue", "सही चिह्न"), f"the {hero.get('symbol', '<')} appears between "
                        f"{hero.get('left', {}).get('n')} and {hero.get('right', {}).get('n')}")],
         "The user's greeting", page="Start screen")
-    prev, seen = "Play", set()
+    prev, seen, gates = "Play", set(), 0
     for idx, s in enumerate(card["slides"]):
         ph = s["phase"]
+        gb = s.get("gate_before")          # a screen that opens with a transition of its own (P04, user 2026-12-05)
+        if gb and f"vo_pt_{gb}" in text:
+            gates += 1; cap = gate_title.get(gb, "")
+            add("Transition", f"{SECTION[ph]} transition (before {s['id']})", f"Swiftee transition screen, after {prev}'s Next",
+                f"vo_pt_{gb}", note="The reference shell's own lip-synced recording - the same transition again",
+                page=f"Transition {len(seen) + gates} (before page {idx + 1})")
+            if cap and gb in gate_at:
+                rows[-1]["Highlight cues"] = f'on-screen "{cap}" @ {fmt_s(gate_at[gb] / 1000)}s'
         if ph not in seen and f"vo_pt_{ph}" in text:
             seen.add(ph)
             cap = gate_title.get(ph, "")
             add("Transition", f"{SECTION[ph]} transition",
                 "Swiftee transition screen, right after Play" if prev == "Play" else f"Swiftee transition screen, after {prev}'s Next",
                 f"vo_pt_{ph}", note="The reference shell's own lip-synced recording",
-                page=f"Transition {len(seen)} (before page {idx + 1})")
+                page=f"Transition {len(seen) + gates} (before page {idx + 1})")
             if cap and ph in gate_at:
                 rows[-1]["Highlight cues"] = f'on-screen "{cap}" @ {fmt_s(gate_at[ph] / 1000)}s'
         sec = "Game" if s["type"] == "SPACE_RACE" else "End screen" if s["type"] == "CELEBRATION" else SECTION[ph]
@@ -408,10 +423,14 @@ def main():
 
     write_xlsx(card, plays_on, text, lens, shipped)
 
+    rec = sorted(i for i in lens if src.get(i) == "recording")
+    tts = sorted(i for i in lens if i not in rec and not i.startswith("vo_pt_"))
+    voice = (f"{len(rec)} recorded clips (`1_SPEC/import_vo_recordings.py`)"
+             + (f"; Microsoft `hi-IN-SwaraNeural` (`1_SPEC/gen_vo_edge.py`) for {', '.join(f'`{i}`' for i in tts)}" if tts else "")
+             + "; the three transition clips are the reference shell's own (lip-synced). All Ogg/Opus except those .wav.")
     md = [f"# VO list — {card['skill_code']} · {card['title']['hi']}", "",
           "Generated with `VO_MANIFEST.csv` / `.json` by `1_SPEC/make_vo_manifest.py` on every build. Don't edit by hand.", "",
-          f"**{len(lens)} clips, played in {len(rows)} places · {total} s of voice.** Voice: Microsoft `hi-IN-SwaraNeural`, "
-          "rate −8 %, Ogg/Opus (`1_SPEC/gen_vo_edge.py`); the three transition clips are the reference shell's own.",
+          f"**{len(lens)} clips, played in {len(rows)} places · {total} s of voice.** Voice: {voice}",
           "Lines drafted in the SME's pattern, still awaiting the SME's confirmation, are marked ✎.", "",
           "| # | screen | when it plays | VO ID | line | s | highlight cues |", "|---|---|---|---|---|---|---|"]
     for r in rows:

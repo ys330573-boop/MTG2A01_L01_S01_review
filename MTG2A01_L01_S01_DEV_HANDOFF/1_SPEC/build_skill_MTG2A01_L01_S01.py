@@ -42,7 +42,8 @@ def vo(i, text):
 
 # ---------------------------------------------------------------- landing + phase gates
 # (checklist: the greeting is a one-liner of at most 10 s - "नमस्ते दोस्त!" + the title; the old line ran 10.9 s)
-vo("vo_landing", "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है, कौन-सी छोटी है या दोनों बराबर हैं। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे। चलिए शुरू करें!")
+# recorded batch 3 (2026-12-05): the clip says this - no «या दोनों बराबर हैं», no «चलिए शुरू करें!» (see CHANGES.md)
+vo("vo_landing", "नमस्ते, दोस्त! मैं हूँ स्विफ्टी। आज हम जानेंगे कि कौन-सी संख्या बड़ी है और कौन-सी छोटी। साथ ही, हम इनके लिए सही चिह्न लगाना भी सीखेंगे।")
 # the three transition lines are the reference build's own recordings (lip-synced to its peeking clips)
 vo("vo_pt_tutorial", "ध्यान से देखिए और मेरे साथ जानिए। चलिए, शुरू करें!")
 vo("vo_pt_guided", "बहुत बढ़िया! चलिए, साथ में करें!")
@@ -58,7 +59,7 @@ slides = []
 
 # shared tutorial lines: the tracing step (T02 + T04)
 vo("vo_trace_prompt", "आइए, अब दोनों संख्याओं के बीच सही तुलना चिह्न लगाते हैं।")
-vo("vo_trace_correct", "शाबाश! चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।")
+vo("vo_trace_correct", "शाबाश! चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।")   # as recorded (batch 3)
 
 # ================================================================ TUTORIAL
 # T01 -> T02 and T03 -> T04 run on without a Next button (data.auto_next); Next comes after each tracing step.
@@ -156,7 +157,7 @@ slides.append(tap_slide("G03", "symbolic", [64, 61], "big", "digits", "शाब
 
 SYM_OST = "सही चिह्न चुनिए।"
 vo("vo_sym_prompt", "दोनों संख्याओं की तुलना कीजिए और सही चिह्न चुनिए।")
-vo("vo_sym_wa1", "चिह्न का मुँह हमेशा बड़ी संख्या की ओर खुलता है।")
+vo("vo_sym_wa1", "चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।")   # as recorded (batch 3)
 
 
 def symbol_slide(sid, a, b, correct_text, wa2_text):
@@ -172,11 +173,11 @@ def symbol_slide(sid, a, b, correct_text, wa2_text):
 
 # order G04 -> G05 -> G06 (SME); G04's numbers are now 31 and 13
 slides.append(symbol_slide("G04", 31, 13, "शाबाश! इकतीस, तेरह से बड़ी संख्या है।",
-                           "इकतीस, तेरह से बड़ी है। इसलिए चिह्न का मुँह इकतीस की ओर खुलेगा।"))
+                           "इकतीस, तेरह से बड़ी है। इसलिए चिह्न का खुला हुआ मुँह इकतीस की ओर होगा।"))
 slides.append(symbol_slide("G05", 76, 67, "शाबाश! छिहत्तर, सड़सठ से बड़ी संख्या है।",
-                           "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का मुँह छिहत्तर की ओर खुलेगा।"))
+                           "छिहत्तर, सड़सठ से बड़ी है। इसलिए चिह्न का खुला हुआ मुँह छिहत्तर की ओर होगा।"))
 slides.append(symbol_slide("G06", 29, 41, "शाबाश! उनतीस, इकतालीस से छोटी संख्या है।",
-                           "उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का मुँह इकतालीस की ओर खुलेगा।"))
+                           "उनतीस, इकतालीस से छोटी है। इसलिए चिह्न का खुला हुआ मुँह इकतालीस की ओर होगा।"))
 
 # ================================================================ PRACTICE
 vo("vo_try_again", "फिर से कोशिश कीजिए।")
@@ -214,7 +215,7 @@ slides.append({
         "prompt": vo("vo_p03_prompt", "पैंतालीस और चौवन की तुलना कीजिए। किस कार्ड में सही चिह्न लगा है? उस पर टैप कीजिए।"),
         "correct": vo("vo_p03_correct", "शाबाश! पैंतालीस, चौवन से छोटी संख्या है।"),
         "wa1": "vo_sym_wa1",
-        "wa2": vo("vo_p03_wa2", "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का मुँह चौवन की ओर खुलेगा।"),
+        "wa2": vo("vo_p03_wa2", "पैंतालीस, चौवन से छोटी संख्या है। इसलिए, चिह्न का खुला हुआ मुँह चौवन की ओर होगा।"),
     },
     "data": {"a": 45, "b": 54, "cards": ["<", ">"], "correct": "<", "mastery": True,
              "signal_name": "true_statement_first_try"},
@@ -236,6 +237,9 @@ def sort_slide(sid, pivot, items):
         a["reveal"][str(n)] = vo(f"vo_put_{n}_{pivot}", f"{HI[n]}, {w} से {rel} है। इसे इस डिब्बे में रखिए।")
     return {
         "id": sid, "phase": "practice", "eis": "symbolic", "type": "CMP_SORT",
+        # user 2026-12-05: the repo's transition screen (Swiftee peeking, «अब आपकी बारी!») plays before this screen too -
+        # the shell's practice gate, re-used by cmp_modules.js (mountSlide wrapper) on the way in from the screen before
+        "gate_before": "practice",
         "prompt_hi": "संख्याओं को सही डिब्बों में रखिए।",
         "audio": a,
         # left box: smaller (light purple), right box: bigger (light green)
@@ -275,7 +279,7 @@ card = {
     # «सही चिह्न लगाना» in the greeting - cmp_modules.js cmpLanding
     "landing_hero": {"kind": "cmp_story", "title_first": True, "left": {"n": 25}, "right": {"n": 32}, "symbol": "<",
                      "symbol_cue": "सही चिह्न"},
-    "title": {"hi": "बड़ी, छोटी या बराबर", "en": "Comparing groups and numbers (1-99) using < and >"},
+    "title": {"hi": "संख्याओं की तुलना", "en": "Comparing groups and numbers (1-99) using < and >"},
     "subtitle_hi": "संख्याओं की तुलना — से बड़ा, से छोटा",
     "skill_description_hi": "दहाई और इकाई देखकर 1 से 99 तक की संख्याओं की तुलना करना और चिह्न लगाना सीखिए।",
     "number_set": list(range(1, 100)),

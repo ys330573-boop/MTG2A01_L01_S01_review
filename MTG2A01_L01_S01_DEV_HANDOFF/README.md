@@ -24,7 +24,7 @@ shell does, trigger by trigger, and where it conflicts with the PPT.
 | Screens | 18: landing + 5 tutorial · 6 guided · 5 practice · space-race game · celebration |
 | Shell | the reference `index.html`, verbatim and sha-pinned, + this lesson's modules injected between fences |
 | Checks | `_drive_and_capture.py`: **73/73, 0 console errors, 0 failed requests**; one continuous playthrough passes the validator |
-| Voice-over | **all 103 lines recorded** (100 by `1_SPEC/gen_vo_edge.py`, voice `hi-IN-SwaraNeural`, with word timings; 3 = the reference's transition lines) |
+| Voice-over | **67 lines, all with a clip**: 63 from the recorded batch (2026-12-05, `1_SPEC/import_vo_recordings.py`, word timings from the voice); `vo_sort_correct` still Microsoft's `hi-IN-SwaraNeural` (not in the batch - record it); 3 = the reference's lip-synced transition lines |
 | Art | Aaru, Pari and the house scene cut from the SME's mock-ups (WebP); game art is vector, in code; the shell's art is the reference's |
 
 ## Read in this order
@@ -105,19 +105,31 @@ in any source, and applies three asserted one-line patches to the shell (listed 
 
 ## Voice-over
 
-All lines are recorded. To record a new or changed line (after editing it in the builder):
+The lesson plays recorded clips (batch 3, 2026-12-05). To bring in a new batch (`<id>.wav`, one per VO id):
 
 ```bash
-python -I 1_SPEC/build_skill_MTG2A01_L01_S01.py          # the card learns the new text (and drops the stale clip)
-python -I 1_SPEC/gen_vo_edge.py                           # records what is missing: edge-tts, hi-IN-SwaraNeural, -8%
+python -I 1_SPEC/import_vo_recordings.py "<folder>"     # checks each clip says its line, converts, times every word
 python -I 1_SPEC/build_skill_MTG2A01_L01_S01.py          # ships it: card.assets.audio + word timings + ASSET_SIZES
 ```
 
-`gen_vo_edge.py` needs `edge-tts` and ffmpeg (on PATH, or `FFMPEG=<path to ffmpeg.exe>`); it sends only the
-line's text to Microsoft's speech service. It never replaces the reference's three transition clips. Each
-clip's word timings go to `1_SPEC/vo_word_times.json`; the screens fire every PPT trigger on its word. A
-human-recorded clip can replace any `.ogg` — its cues then fall back to the text's proportions unless its
-timings are added to that file. A line with no clip is paced silently by its length.
+`import_vo_recordings.py` transcribes every clip (faster-whisper large-v3, no prompt) and lines it up with the script:
+a missing, extra or different word stops the import and lists the clip. The word timings come from Meta's MMS forced
+aligner (torchaudio), pulled to each word's onset, so every highlight fires on its word. Needs ffmpeg, faster-whisper,
+torch + torchaudio (CPU). It leaves the three transition clips alone (Swiftee's beak is cut to them) unless
+`--replace-transitions`. If a recording's words differ from the script, change the script to what the clip says (or
+re-record) - the import refuses a mismatch.
+
+A line that has no recording yet can be voiced by Microsoft's `hi-IN-SwaraNeural` (edge-tts):
+
+```bash
+python -I 1_SPEC/build_skill_MTG2A01_L01_S01.py          # the card learns the new text (and drops the stale clip)
+python -I 1_SPEC/gen_vo_edge.py                           # voices what is missing: edge-tts, hi-IN-SwaraNeural, -8%
+python -I 1_SPEC/build_skill_MTG2A01_L01_S01.py
+```
+
+`gen_vo_edge.py` sends only the line's text to Microsoft's speech service. It never replaces a recorded clip whose text
+is current, nor the three transition clips. Word timings live in `1_SPEC/vo_word_times.json` (the game's in
+`6_GAME_SPACE_RACE/vo_word_times.json`). A line with no clip is paced silently by its length.
 
 ## Verifying a change
 
