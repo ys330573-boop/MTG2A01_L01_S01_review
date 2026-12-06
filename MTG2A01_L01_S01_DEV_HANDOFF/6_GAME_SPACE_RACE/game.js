@@ -101,7 +101,7 @@ window.addEventListener("load", ()=> setTimeout(()=> srPreload(1), 4000));
    A camera {x, y, z} moves every layer; a layer of depth d is drawn at scale 1 + (z − 1)·d and shifted by −camera·d,
    so far layers move less than near ones (the parallax). Sprites (ship lights, beam shimmer, flames, blinks, landing
    puffs) step on GSAP's ticker. `done` runs once when the shot ends (or is skipped); leave() fades it away.
-   Skips: a tap after the first second; a replay of the race (CMP.srSeen); reduced motion; no GSAP. */
+   Skips: a tap after the first second; reduced motion; no GSAP. (A revisit plays it again from the start - 2026-12-06.) */
 function srIntro(T, root, ids, done, spots){
   const wrap = cmpEl(`<div class="sr-intro" aria-hidden="true"><div class="sr-iworld"></div></div>`);
   root.appendChild(wrap);
@@ -135,7 +135,11 @@ function srIntro(T, root, ids, done, spots){
   const S = (spots && spots.length === ids.length) ? spots : ids.map((id, i)=> ({ x: W / 2 + [-298, 0, 298][i] - (SR_UFO[id] ? 118 : 62), y: H - 400, w: SR_UFO[id] ? 236 : 124, h: 186 }));
   const P = S.map(o => ({ cx: wx(o.x + o.w / 2), top: wy(o.y), w: o.w, h: o.h, base: wy(o.y + o.h * .87) }));   /* base = where the body ends */
   const padTop = Math.round(P[1].base - 33);
-  piece("l4_moon_surface", act, -1024, padTop + 30 - 168, 2048, 512);
+  /* user 2026-12-06 («the ground looks cut»): at its own size the moon is narrower than the wide shot, so on the zoom-out
+     it showed as a chopped-off strip. It now grows with the camera's distance about its crest (2.5x on the widest shot,
+     always wider than the view) and eases back to its own sharp size as the camera arrives at the pads (render) */
+  const moon = piece("l4_moon_surface", act, -1024, padTop + 30 - 168, 2048, 512);
+  moon.style.transformOrigin = "1024px 162px";
   [0, 1].forEach(k => div("sr-ilane", act, { left: px((P[k].cx + P[k + 1].cx) / 2), top: px(padTop + 82) }));
   div("sr-istart", act, { top: px(padTop + 102) });
   const beam = div("sr-ig sr-ibeam", act, { left: "-640px", top: "-100px", width: "1280px", height: "2250px" });
@@ -147,7 +151,7 @@ function srIntro(T, root, ids, done, spots){
   ids.forEach((id, i)=>{
     const o = P[i], k = 124 / 160, pw = Math.round(o.w * (SR_UFO[id] ? .84 : 1.6));
     piece("l4_launch_pad", act, o.cx - pw / 2, padTop, pw, Math.round(pw * 80 / 256));
-    sprite("sp_land_puff", act, o.cx - 150 * k, padTop - 38 * k, 300 * k, 150 * k, 6, 18, "puff").off = 5.3 + i * .18;
+    sprite("sp_land_puff", act, o.cx - 150 * k, padTop - 38 * k, 300 * k, 150 * k, 6, 18, "puff").off = 5.62 + i * .16;
     const g = div("sr-ig sr-ipod" + (SR_UFO[id] ? " sr-iufo" : ""), act, { left: px(o.cx - o.w / 2), top: px(o.top), width: px(o.w), height: px(o.h) });
     if(SR_UFO[id]){                      /* Swiftee's UFO: as in its lane - 236 wide, its glow ring 22 px above the slot's foot */
       const ih = Math.round(o.w * 385 / 640);
@@ -165,6 +169,7 @@ function srIntro(T, root, ids, done, spots){
   let clock = 0;
   const tl = gsap.timeline({ onComplete: finish });
   const render = ()=>{
+    moon.style.transform = `scale(${(1 + Math.max(0, Math.min(1, (1 - cam.z) / .7)) * 1.5).toFixed(4)})`;
     layers.forEach(({ e, d })=>{ const s = 1 + (cam.z - 1) * d;
       e.style.transform = `translate3d(${W / 2 + shake.x}px,${H / 2 + shake.y}px,0) scale(${s}) translate(${-cam.x * d}px,${-cam.y * d}px)`; });
     const t = tl.time();
@@ -186,13 +191,15 @@ function srIntro(T, root, ids, done, spots){
     .to(cam, { y: 900, z: .30, duration: 1.4, ease: "power2.inOut" }, 2.6)
     .to(cam, { y: 1770, z: 1, duration: 1.5, ease: "power3.inOut" }, 4)
     .to(beam, { opacity: .16, duration: .6, ease: "power2.out" }, 5.5);
+  /* (user 2026-12-06 «glitchy»): the pods used to fade in mid-air (in view during the dive) and land while the camera was
+     still moving. They now start high above the view, fall in down the beam and land just after the camera has settled */
   drops.forEach(({ g, flame }, i)=>{
-    tl.set(g, { y: -700, opacity: 0 }, 0)
-      .to(g, { y: 0, duration: .8, ease: "bounce.out" }, 4.5 + i * .18)
-      .to(g, { opacity: 1, duration: .18, ease: "power1.out" }, 4.5 + i * .18)
-      .to(flame, { opacity: 0, duration: .25 }, 5.3 + i * .18);
+    tl.set(g, { y: -1500, opacity: 0 }, 0)
+      .set(g, { opacity: 1 }, 4.7 + i * .16)
+      .to(g, { y: 0, duration: 1.05, ease: "bounce.out" }, 4.7 + i * .16)
+      .to(flame, { opacity: 0, duration: .25 }, 5.7 + i * .16);
   });
-  tl.to({}, { duration: .35 }, 5.95);
+  tl.to({}, { duration: .4 }, 6.2);
   const tick = (time, delta)=>{
     if(!T.alive() || !wrap.isConnected){ gsap.ticker.remove(tick); tl.kill(); return; }
     if(!document.hidden) clock += Math.min(delta, 50) / 1000;
@@ -200,7 +207,9 @@ function srIntro(T, root, ids, done, spots){
   };
   gsap.ticker.add(tick);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(CMP.srSeen || reduce) tl.progress(1);                              // replay / reduced motion: straight to the landed pods
+  /* user 2026-12-06: the game always opens with the whole intro (a revisit - e.g. from the dev navigator - used to skip
+     straight to the landed pods); only reduced motion skips it */
+  if(reduce) tl.progress(1);
   else wrap.addEventListener("pointerdown", ()=>{ if(tl.time() > 1) tl.progress(1); });   // tap to skip, after the first second
   render();
   return {

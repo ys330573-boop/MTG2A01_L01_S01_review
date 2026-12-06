@@ -1,5 +1,54 @@
 # CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
 
+## Title slide: the repo's card size, the row from the user's picture (2026-12-07)
+
+**Ask (user, with a picture of [table | 34] < [38 | table]):** the cover's card at the same size as the repo
+(ananya-goswami/MT02A01_L04_S01), and the place-value table, number and sign laid out like the picture. Follow-up:
+keep the sign as it is and change only where it sits.
+
+- **Card:** back to the repo's 1114 × 456 (it was 548 tall).
+- **Row:** one row, like the picture: [place-value table | 25]  <  [32 | place-value table]. Each side is a white panel
+  holding the table and its number in a light-blue number box, the number on the side nearer the sign.
+- **Sign:** looks the same as before (blue, white rim). Only its place changed: it sits in the middle, between the two
+  panels, centred on them.
+- **Play:** 18 px from the card's bottom, under the sign. Measured: nothing touches (panels end above Play, 171 px gap
+  between the panels).
+
+## Title slide: no title rays, bigger cards, the < in the middle of them (2026-12-06)
+
+**Ask (user, with a crop of the yellow rays):** remove these; make the place-value number cards bigger; put the sign
+in the centre of both numbers.
+
+- **Rays:** the yellow rays either side of the title banner are gone. Follow-up (user, with a crop): the small rays
+  above the < are gone too.
+- **Cards:** the place-value cards are 1.62× (were 1.42×): 201 / 219 px wide.
+- **Sign:** the < is centred between the two cards, horizontally and vertically (on the cards' middle). Play sits 12 px
+  lower under it.
+- Measured: no overlaps (title → tabs 12 px). QA 143 pass / 0 fail.
+
+## Game intro smoother; it always starts from the beginning; the cover without rocket / planets / bushes (2026-12-06)
+
+**Ask (user):**
+- In the game's opening (the big ship, then the camera down to the three racers on their pads), the place where they
+  stand looks cut and the move is glitchy; smooth it.
+- From the dev tool, the game (and every slide) should start from the beginning.
+- Remove the rocket, the planets and the bushes from the title slide.
+
+- **Ground cut (filmed frame by frame):** on the zoom-out the moon ground, drawn at its own 2048 px (round 4 made it sharp),
+  was much narrower than the wide view and showed as a chopped-off strip. It now grows with the camera's distance about
+  its crest: 2.5× on the widest shot, always wider than the view. It eases back to its own sharp size as the camera
+  arrives at the pads.
+- **Pods popping in:** they used to fade in mid-air, in view during the dive, and land while the camera was still moving.
+  They now start high above the view, fall in down the beam and land just after the camera settles; the landing puffs
+  are re-timed.
+- **Always from the start:** a revisit of the game (dev navigator ◀ ▶, or the slide again) used to skip the intro
+  (`CMP.srSeen`) and open on the landed pods. The intro now always plays from the start; only reduced motion skips it.
+  Checked: P04 → GAME, back, GAME again, CEL → back to GAME: the intro starts each time. (The other slides already
+  mount fresh.)
+- **Title slide:** no rocket, ringed planet, purple moon (and its halo), bushes or rocks; the starry sky and the moon
+  ground remain.
+- QA 143 pass / 0 fail.
+
 ## Round 5 — SME review (2026-12-06)
 
 The SME's list, item by item. New VO: `audio_title.wav` (the greeting, same words, a new take) and `audio_P04.wav`

@@ -1014,3 +1014,41 @@ body.cmp-game .cmp-sym .cmp-base,#sgHero .cmp-sym .cmp-base{display:none;}
   background-position:82% 78%,92% 36%,7% 33%,0 100%,0 0,0 0,0 0 !important;}
 .sg-fx i{translate:-92px 48px;}
 #sgHero .cmp-land2{margin-top:36px;}
+
+/* ---- title slide, user 2026-12-06: no rocket, no planets, no bushes / rocks - the starry sky and the moon only.
+   The three picture layers of the space background get no size (they stay in the list, unseen); the purple moon's soft
+   halo goes with it; the bushes (.sg-card::after) are gone. */
+.sg-card::before{background-size:0 0,0 0,0 0,100% 30%,240px 180px,auto,auto !important;}
+.sg-fx i{display:none;}
+.sg-card::after{content:none;}
+
+/* ---- title slide, user 2026-12-06: no rays beside the title; bigger place-value cards (1.62x); the < in the middle
+   between the two cards (centred on them, horizontally and vertically) */
+#sgTitle::before,#sgTitle::after{content:none;}
+#sgHero .cmp-land2{zoom:1.62;margin-top:30px;}
+.cmp-land2 .cmp-lgrp:first-child{margin-right:62px;}
+.cmp-land2 .cmp-lgrp:last-child{margin-left:62px;}
+#sgHero .cmp-land2 .cmp-lsym{top:50%;translate:-50% -50%;width:70px;height:70px;}
+#sgHero .cmp-land2 .cmp-lsym .cmp-sym{width:70px;height:70px;}
+.sg-btn.sg-btn--art.sg-btn--play{bottom:46px;}         /* a little more room under the centred sign */
+#sgHero .cmp-lsym::before{content:none;}               /* user 2026-12-06: no small rays above the sign either */
+
+/* ---- title slide, user 2026-12-07: the card at the repo's own size (1114 x 456, as ananya-goswami/MT02A01_L04_S01), and
+   the picture as their image: one row - [place-value table | 25]  <  [32 | place-value table] - each number in its own
+   light-blue number box beside its table inside a white panel, the < (its own look, unchanged: blue with the white rim) between the two panels */
+.sg-card{height:456px !important;}
+.sg-card .sg-content.has-hero:has(.cmp-land){top:20px;}
+#sgHero .cmp-land2{zoom:1.22;margin-top:26px;align-items:center;}
+.cmp-land2 .cmp-lgrp:first-child{margin-right:70px;}
+.cmp-land2 .cmp-lgrp:last-child{margin-left:70px;}
+#sgHero .cmp-lpv{flex-direction:row;align-items:center;gap:8px;padding:9px 10px;border-radius:22px;border:3px solid #D3E0F2;background:#fff;
+  box-shadow:0 5px 0 #DCE5F2,0 10px 18px rgba(12,46,92,.12);}
+#sgHero .cmp-lpv-tab{position:static;translate:none;align-self:center;height:auto;min-height:70px;padding:0 16px;border-radius:16px;
+  background:#DDEBFF;border:3px solid #A9C6EE;box-shadow:0 3px 0 #BFD3F1;}
+#sgHero .cmp-lgrp:first-child .cmp-lpv-tab{order:3;}
+#sgHero .cmp-lgrp:last-child .cmp-lpv-tab{order:-1;}
+#sgHero .cmp-lpv-tab .cmp-lnum{font-size:46px;}
+#sgHero .cmp-lpv-col{padding:5px 7px;}
+#sgHero .cmp-land2 .cmp-lsym{width:64px;height:64px;}
+#sgHero .cmp-land2 .cmp-lsym .cmp-sym{width:64px;height:64px;}
+.sg-btn.sg-btn--art.sg-btn--play{bottom:18px;}
