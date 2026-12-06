@@ -1,5 +1,152 @@
 # CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
 
+## Round 5 — SME review (2026-12-06)
+
+The SME's list, item by item. New VO: `audio_title.wav` (the greeting, same words, a new take) and `audio_P04.wav`
+(P04's new question), brought in with `1_SPEC/import_vo_recordings.py` (checked word by word, timed by the aligner).
+**Slides: 16 → 14** (T01-T04 → T01, T02); the game is now `?slide=12`. QA **143 pass / 0 fail**.
+
+### One highlight mechanism (common to the whole file)
+- **A whole number:** its number card pops (`cmpPop`), with no yellow glow. That is the PV card's tab; on G04-G06 / P03
+  the number box; on P01 / P02 the option card or the sentence's number.
+- **A tens digit:** a little bigger and green. **A ones digit:** a little bigger and yellow (`cmpDigit`), always with
+  their blocks, which keep the pop + glow (`cmpPlace` = blocks + digits together).
+- **Held highlights:** `cmpHold` keeps blocks and digits lit until the child taps again (G01-G03 WA1, P01 / P02).
+
+### Title slide
+- **Redesign after the reference:**
+  - a taller card (548 px);
+  - the title in a purple banner with a gold rim and yellow rays on both sides, the banner popping in before the words
+    drop;
+  - bigger place-value cards (1.42×) set apart, with the glowing < (white rim, blue glow, small rays above) between
+    them;
+  - the Play button below the sign, between the cards;
+  - the purple moon and the ringed planet at card height, the rocket left of new bushes and rocks on the moon.
+  - Measured: no overlaps.
+- **VO:** `vo_landing` replaced by the new recording. The < still appears on «सही चिह्न».
+
+### T01 & T02 (now one slide, **T01** — `CMP_TEACH_TENS`)
+- **Merged:** the story, then tens first, then the > traced, in one continuous scene with no slide change.
+- **Faces:** «आरू…परी» and «किसके / ज़्यादा»: the faces pop with no yellow glow.
+- **The rod comes apart:** «एक बंडल में दस ब्लॉक्स हैं»: the first rod comes apart into its ten yellow blocks, in a row
+  across the card (the rest dims). They are counted 1-10 with the existing count (each lights with its number), then
+  close up into the green rod, which glows.
+- **Number cards pop:** «यानी चौंतीस / छब्बीस ब्लॉक्स हैं»: the whole number card pops, with no glow.
+- **Number card on the border:** in the tutorial the PV table's top border now runs behind the middle of the number card
+  (tab centre on the 3 px border). QA measures it.
+- **Digits with blocks:** with the rods the tens digits turn green; with the cubes the ones digits turn yellow. In the
+  tens comparison («पहले दहाइयाँ देखिए…») both tens digits stay green until «इसलिए…».
+- **Tracing:**
+  - a tighter margin (start within 17, stay within 22 units of the middle line; was 30 / 40; the channel is 20 wide);
+  - a stroke that goes through the point and reaches the far end now completes the WHOLE sign as one solid line with its
+    point, even if the turn was cut a little. Checked: a corner-cutting stroke completes with 0 wrong attempts.
+- **Open mouth:** the dotted V is gone. Two orange lines start together at the point and open like scissors until they
+  lie along both arms (`cmpScissor` in every sign; on «मुँह»).
+
+### T03 & T04 (now one slide, **T02** — `CMP_TEACH_ONES`)
+- **Merged** the same way: ones next, then the < traced, in one scene.
+- **Same mechanism:** number cards pop, the tens digits green with the rods, then the ones digits yellow with the cubes
+  (lit through the ones comparison), the same tracing and scissor.
+
+### G01
+- **Cards:** both cards still come in one by one with their blocks and the bloop.
+- **WA1:** «दहाइयाँ»: both tens digits turn green and grow, the tens rods glow, and both **stay lit until the child taps
+  again**.
+- **WA2:** in step with the line: the number card pops, then its tens digit with its rods, for each number.
+
+### G02 & G03
+- **Options:** they come in one by one, as before.
+- **Same mechanism** after the cards open: G02 tens; G03 tens, then ones yellow with the cubes (held). WA2 is in step
+  with the line.
+
+### G04-G06
+- **Right sign:** the equation now grows **downward from where it is** (top edge fixed, measured; the sign cards'
+  place is kept), not shifted down first.
+- **Feedback:** the tens digits turn green, number boxes pop, and the scissor shows on «मुँह».
+
+### P01 (and P02, the same screen type)
+- **Wrong attempts:** every option's tens digit and the sentence's tens digit turn green and **stay so** after the
+  feedback line, until the next tap. WA3's numbers pop.
+
+### P04
+- **No per-card praise:** no «शाबाश! सही जगह रखा।» after each card (the correct SFX alone). `vo_sort_correct` is
+  removed.
+- **Drag demo:** the first card is not placed any more. The hand shows a drag of it once (a ghost under the hand), the
+  screen locked meanwhile, then the child drags it in.
+- **New line:** «हर संख्या को देखिए। क्या वह पचास से छोटी है या पचास से बड़ी? उसे खींचकर सही डिब्बे में रखिए।». The headings
+  «50 से छोटी» and «50 से बड़ी» light on «पचास से छोटी» (2.55 s) and «पचास से बड़ी» (4.25 s).
+
+### Game
+- **«GO!»:** no «GO!» text when the race begins.
+
+### Next button
+- **Tutorial only:** the Next button stays only on the tutorial slides. A solved guided / practice slide moves on by
+  itself 1.2 s after its praise / confetti (the shell's `completeSlide`, which waits for the confetti to land, as its
+  Next did).
+
+### Files
+- `cmp_modules.js`: helpers, scissor, tracer, `CMP_TEACH_TENS` / `CMP_TEACH_ONES` with `cmpStoryPart` / `cmpTensPart`
+  / `cmpOnesPart` / `cmpSplitRod`, G / P / P04 changes, `cmpNavOn`.
+- `cmp_styles.css`: the round 5 block, title slide block.
+- Builder: merged slides, P04 text and cues.
+- `make_vo_manifest.py`: the merged slides and the new cue wording. Manifest: 65 clips, 76 rows.
+- `game.js`: no GO.
+- QA: the new checks.
+- **Note:** `.cmp-pop` was already taken by a round-2 pop-up style, so the card pop is `.cmp-cardpop`.
+
+## No sound effect plays while the tab is in the background (2026-12-05)
+
+**Ask (user):** find the bug where pop-type SFX play when I'm in another tab, and fix it.
+
+- **Found** with a hidden-tab audit (`document.hidden` + `visibilitychange`, as a real tab switch; every `<audio>` play,
+  context resume and tone start logged while hidden). On P04, 12 tones played in the background: the cards' «bloop» at
+  the prompt's cue word. Two causes:
+  1. the shell holds the voice while the tab is hidden, but the screens' step timers (`T.after`) ran on. The cue
+     timers fired (cards popping in with sound), and on return the voice resumed mid-line with its highlights already
+     gone;
+  2. the shell's WebAudio helper `_ac()` wakes the audio context for any tone, so the context the shell suspended on
+     hiding came back on with the first bloop or tap. File SFX started by a timer while hidden also played.
+- **Fixed** (`cmp_modules.js`):
+  - Step timers freeze while the page is hidden and run out their remaining time when it is back (`cmpTimer`,
+    `cmpTimersClear`), so cues stay in step with the held voice and nothing moves on without the child.
+  - No sound effect starts while hidden: `playSfxFile` skips. `playSfx` skips, and a caller waiting for its end gets the
+    end when the page is back. `_ac()` gives no audio context, so tones, bloops and taps stay silent.
+  - Game: if the race music would start while hidden, it starts when the page is back.
+- **Checked:** T01, G01 idle, P04 (prompt, mid-demo, child's turn), the game (race start, an asteroid waiting) and the
+  end screen: 0 sounds started in a hidden tab, and each screen carries on after the tab is back.
+- QA: new checks «hidden tab: no sound starts in the background» and «P04 carries on when the tab is back».
+  116 pass / 0 fail.
+
+## End screen exactly like the repo (2026-12-05)
+
+**Ask (user):** «end screen like repo».
+
+- **Compared** with the reference: the pinned `4_ENGINE/_baseline/index.html` and the repo's current `index.html` on
+  GitHub (renamed `ananya-goswami/MT02A01_L04_S01`, last commit 2026-11-30). The end screen code and CSS are unchanged
+  there apart from minification. Rendered side by side at 1333×750, 1920×900 and 1280×900: same layout, same 330 px
+  mascot box, same jingle → jump animation → arrow sequence.
+- The only thing that made ours differ was the side fade added in the entry below. It is **removed**, so the end screen
+  is the repo's as it is. The arm crop in `last_swifty_end.webp` is in the repo's own file too.
+- **Kept:** the end screen closes when another slide is mounted (dev navigator ◀). That is invisible in normal play.
+- QA 114 pass / 0 fail.
+
+## End screen: no hard cut at the sides; it no longer follows the dev navigator onto other slides (2026-12-05)
+
+**Ask (user):** the very last screen looks cut at the sides; and in the dev tool, stepping left/right, the GIF moves along
+onto every slide.
+
+- **Cut at the sides:** the end animation `last_swifty_end.webp` (400×564, 72 frames) is the team's standard file, the
+  same in HI02H02, MTG2A04 and the rest. In 15 of its frames Swiftee's spread arms run past the frame's edges and stop on
+  a hard vertical line. The pixels are not in the file (no wider original exists), so the frame's left and right 13 %
+  now fade out softly (CSS mask on `.end-screen .end-mascot`) and the arms melt away instead of being sliced. Option, not
+  done: swap in `sw_lg_celebrating_anim.webp` (476×516, 16 frames, not cropped), a different animation.
+- **Follows the dev navigator:** the shell opens the end screen (`#endScreen.show`, the mascot animation, confetti, the
+  «आगे बढ़ें» button) but nothing closed it when another slide was mounted. After ◀ from the end screen it sat over GAME,
+  P04 and so on. The lesson's `mountSlide` wrapper now closes it for any other slide: it hides it, stops the 1.7 MB
+  animation, clears the confetti and resets the button. Checked: CEL ◀ GAME ◀ P04 ▶ GAME ▶ CEL, the end screen shows
+  only on CEL.
+- QA 114 pass / 0 fail.
+
 ## A transition screen («अब आपकी बारी!») before P04 (2026-12-05)
 
 **Ask (user):** put the repo's transition screen before P04, like the one after Play, with the text «अब आपकी बारी».

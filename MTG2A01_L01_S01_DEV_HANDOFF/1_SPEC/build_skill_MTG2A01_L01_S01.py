@@ -62,25 +62,20 @@ vo("vo_trace_prompt", "आइए, अब दोनों संख्याओ�
 vo("vo_trace_correct", "शाबाश! चिह्न का खुला हुआ मुँह बड़ी संख्या की ओर होता है।")   # as recorded (batch 3)
 
 # ================================================================ TUTORIAL
-# T01 -> T02 and T03 -> T04 run on without a Next button (data.auto_next); Next comes after each tracing step.
+# SME round 5: T01 + T02 are ONE continuous teaching sequence (the story, tens first, the > traced), and T03 + T04 are
+# one too (ones next, the < traced) - same scene, no slide change. Next comes after each tracing step (tutorial only).
 slides.append({
-    "id": "T01", "phase": "tutorial", "eis": "enactive", "type": "CMP_TRAYS_INTRO",
+    "id": "T01", "phase": "tutorial", "eis": "iconic", "type": "CMP_TEACH_TENS",
     "prompt_hi": "किसके पास ज़्यादा ब्लॉक्स हैं?",
-    "audio": {"steps": [
-        vo("vo_t01_1", "आरू और परी ब्लॉक्स से खेल रहे हैं।"),
-        vo("vo_t01_2", "आइए देखते हैं, किसके पास ज़्यादा ब्लॉक्स हैं!"),
-        vo("vo_t01_3", "एक बंडल में दस ब्लॉक्स हैं, यानी यह एक दहाई है।"),
-        vo("vo_t01_4", "आरू के पास तीन दहाई और चार इकाई, यानी चौंतीस ब्लॉक्स हैं।"),
-        vo("vo_t01_5", "परी के पास दो दहाई और छह इकाई, यानी छब्बीस ब्लॉक्स हैं।"),
-    ]},
-    "data": {"left": {"n": 34, "name": "आरू", "kid": "ch_aaru_point"},
-             "right": {"n": 26, "name": "परी", "kid": "ch_pari_point"}, "auto_next": True},
-})
-slides.append({
-    "id": "T02", "phase": "tutorial", "eis": "iconic", "type": "CMP_TENS_FIRST",
-    "prompt_hi": "पहले दहाइयाँ देखिए",
     "audio": {
         "steps": [
+            vo("vo_t01_1", "आरू और परी ब्लॉक्स से खेल रहे हैं।"),
+            vo("vo_t01_2", "आइए देखते हैं, किसके पास ज़्यादा ब्लॉक्स हैं!"),
+            vo("vo_t01_3", "एक बंडल में दस ब्लॉक्स हैं, यानी यह एक दहाई है।"),
+            vo("vo_t01_4", "आरू के पास तीन दहाई और चार इकाई, यानी चौंतीस ब्लॉक्स हैं।"),
+            vo("vo_t01_5", "परी के पास दो दहाई और छह इकाई, यानी छब्बीस ब्लॉक्स हैं।"),
+        ],
+        "steps2": [
             vo("vo_t02_0", "आइए, दोनों संख्याओं की तुलना करते हैं।"),
             vo("vo_t02_1", "पहले दहाइयाँ देखिए।"),
             vo("vo_t02_2", "तीन दहाइयाँ, दो दहाइयों से ज़्यादा हैं।"),
@@ -90,32 +85,28 @@ slides.append({
         "trace_correct": "vo_trace_correct",
         "read": vo("vo_t02_read", "इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या छब्बीस से बड़ी है।"),
     },
-    "data": {"left": {"n": 34, "kid": "ch_aaru_point"}, "right": {"n": 26, "kid": "ch_pari_point"},
-             "symbol": ">", "signal_name": "symbol_trace_first_try"},
+    "data": {"left": {"n": 34, "name": "आरू", "kid": "ch_aaru_point"},
+             "right": {"n": 26, "name": "परी", "kid": "ch_pari_point"},
+             "prompt2_hi": "पहले दहाइयाँ देखिए", "symbol": ">", "signal_name": "symbol_trace_first_try"},
 })
 slides.append({
-    "id": "T03", "phase": "tutorial", "eis": "iconic", "type": "CMP_ONES_NEXT",
+    "id": "T02", "phase": "tutorial", "eis": "symbolic", "type": "CMP_TEACH_ONES",
     "prompt_hi": "दहाइयाँ बराबर हैं, तो इकाइयाँ देखिए",
-    "audio": {"steps": [
-        vo("vo_t03_1", "आइए, अब चौंतीस और अड़तीस की तुलना करते हैं।"),
-        vo("vo_t03_2", "दोनों संख्याओं में तीन-तीन दहाइयाँ हैं।"),
-        vo("vo_t03_3", "दहाइयाँ बराबर हैं, तो अब इकाइयाँ देखते हैं।"),
-        vo("vo_t03_4", "चार इकाइयाँ, आठ इकाइयों से कम हैं।"),
-        vo("vo_t03_5", "इसलिए, संख्या चौंतीस, संख्या अड़तीस से छोटी है।"),
-    ]},
-    "data": {"left": {"n": 34}, "right": {"n": 38}, "auto_next": True},
-})
-slides.append({
-    "id": "T04", "phase": "tutorial", "eis": "symbolic", "type": "CMP_TRACE",
-    "prompt_hi": "सही तुलना चिह्न लगाइए",
     "audio": {
-        "steps": [],
+        "steps": [
+            vo("vo_t03_1", "आइए, अब चौंतीस और अड़तीस की तुलना करते हैं।"),
+            vo("vo_t03_2", "दोनों संख्याओं में तीन-तीन दहाइयाँ हैं।"),
+            vo("vo_t03_3", "दहाइयाँ बराबर हैं, तो अब इकाइयाँ देखते हैं।"),
+            vo("vo_t03_4", "चार इकाइयाँ, आठ इकाइयों से कम हैं।"),
+            vo("vo_t03_5", "इसलिए, संख्या चौंतीस, संख्या अड़तीस से छोटी है।"),
+        ],
         "trace": "vo_trace_prompt",
         "trace_correct": "vo_trace_correct",
         "read": vo("vo_t04_read", "इसे हम पढ़ेंगे, संख्या चौंतीस, संख्या अड़तीस से छोटी है।"),
     },
     # 34 stays on the LEFT, 38 on the right (no swap); the dotted < opens toward 38
-    "data": {"left": {"n": 34}, "right": {"n": 38}, "symbol": "<", "signal_name": "symbol_trace_first_try"},
+    "data": {"left": {"n": 34}, "right": {"n": 38}, "prompt2_hi": "सही तुलना चिह्न लगाइए", "symbol": "<",
+             "signal_name": "symbol_trace_first_try"},
 })
 
 # ================================================================ GUIDED
@@ -225,8 +216,9 @@ slides.append({
 def sort_slide(sid, pivot, items):
     w = HI[pivot]
     a = {
-        "prompt": vo(f"vo_{sid.lower()}_prompt", f"हर संख्या को देखिए। क्या वह {w} से छोटी है या बड़ी? उसे खींचकर सही डिब्बे में रखिए।"),
-        "correct": vo("vo_sort_correct", "शाबाश! सही जगह रखा।"),
+        # SME round 5: the new line «… या पचास से बड़ी?» (recorded 2026-12-06), and no «शाबाश! सही जगह रखा।» after each card -
+        # the correct SFX alone
+        "prompt": vo(f"vo_{sid.lower()}_prompt", f"हर संख्या को देखिए। क्या वह {w} से छोटी है या {w} से बड़ी? उसे खींचकर सही डिब्बे में रखिए।"),
         "wa1": "vo_try_again",
         "wa2": vo(f"vo_{sid.lower()}_wa2", f"ध्यान से देखिए। यह संख्या {w} से छोटी है या बड़ी?"),
         "all_done": vo("vo_sort_all_done", "शाबाश! आपने सभी संख्याएँ सही जगह रख दीं।"),
@@ -244,7 +236,7 @@ def sort_slide(sid, pivot, items):
         "audio": a,
         # left box: smaller (light purple), right box: bigger (light green)
         "data": {"pivot": pivot, "items": items, "labels": {"small": f"{pivot} से छोटी", "big": f"{pivot} से बड़ी"},
-                 "cue_small": f"{w} से छोटी", "cue_big": "बड़ी?", "mastery": True, "signal_name": "gender_sort_correct"},
+                 "cue_small": f"{w} से छोटी", "cue_big": f"{w} से बड़ी", "mastery": True, "signal_name": "gender_sort_correct"},
     }
 
 

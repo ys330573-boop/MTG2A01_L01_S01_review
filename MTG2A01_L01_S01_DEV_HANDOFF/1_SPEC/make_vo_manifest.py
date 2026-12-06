@@ -73,93 +73,95 @@ def fmt_s(x):
 def cues_for(s, role, sub):
     """[(at, what lights up)] for slide s, audio role (and sub-key), mirroring cmp_modules.js"""
     t, d = s["type"], s.get("data", {})
-    if t == "CMP_TRAYS_INTRO" and role == "steps":
+    if t == "CMP_TEACH_TENS" and role == "steps":
         L, R = d["left"]["n"], d["right"]["n"]
         kid = lambda n, who: [(0, f"{who}'s blocks move into the दहाई / इकाई columns"),
-                              ({"w": 2}, f"{who}'s face pops away and the number box takes its place"),
-                              ({"w": 3}, f"{n // 10} appears in the box, the rods glow"),
-                              ({"w": 6}, f"{n % 10} appears, the cubes glow"),
-                              ({"w": 9}, f"{n} glows")]
-        return [[({"w": 0}, "Aaru's face glows"), ({"w": 2}, "Pari's face glows")],
-                [("किसके", "Aaru's blocks glow"), ("ज़्यादा", "Pari's blocks glow")],
-                [("एक दहाई", "the first rod glows (its ten cubes are then counted 1-10)")],
+                              ({"w": 2}, f"{who}'s face pops away and the number card takes its place"),
+                              ({"w": 3}, f"{n // 10} appears (green, a little bigger) with the rods glowing"),
+                              ({"w": 6}, f"{n % 10} appears (yellow, a little bigger) with the cubes glowing"),
+                              ({"w": 9}, f"the {n} number card pops")]
+        return [[({"w": 0}, "Aaru's face pops"), ({"w": 2}, "Pari's face pops")],
+                [("किसके", "Aaru's face pops"), ("ज़्यादा", "Pari's face pops")],
+                [(0, "the first rod comes apart into ten yellow blocks in a row, counted 1-10, then they close up into the rod, which glows")],
                 kid(L, "Aaru"), kid(R, "Pari")][sub]
-    if t == "CMP_TENS_FIRST" and role == "steps":
+    if t == "CMP_TEACH_TENS" and role == "steps2":
         L, R = d["left"]["n"], d["right"]["n"]
         big, small = max(L, R), min(L, R)
-        return [[("दोनों", f"{L} and {R} glow")],
-                [(0, "the इकाई columns dim"), ("दहाइयाँ", "both दहाई columns glow")],
+        return [[("दोनों", f"the {L} and {R} number cards pop")],
+                [(0, "the इकाई columns dim"), ("दहाइयाँ", "both दहाई columns glow; both tens digits turn green (stay lit)")],
                 [({"w": 0}, f"{big}'s {big // 10} rods glow"), ({"w": 2}, f"{small}'s {small // 10} rods glow"),
                  ("ज़्यादा", "the extra rod glows")],
-                [(0, "the इकाई columns come back"), ({"w": 2}, f"{L} glows"), ({"w": 4}, f"{R} glows")]][sub]
-    if t == "CMP_ONES_NEXT" and role == "steps":
+                [(0, "the इकाई columns come back, the digits go plain"), ({"w": 2}, f"the {L} number card pops"), ({"w": 4}, f"the {R} number card pops")]][sub]
+    if t == "CMP_TEACH_ONES" and role == "steps":
         L, R = d["left"]["n"], d["right"]["n"]
         big, small = max(L, R), min(L, R)
-        return [[({"w": 2}, f"{L} glows"), ({"w": 4}, f"{R} glows")],
-                [("तीन-तीन", "all the rods glow")],
-                [("दहाइयाँ", "all the rods glow"), ("इकाइयाँ", "the दहाई columns dim, both इकाई columns glow")],
+        return [[({"w": 2}, f"the {L} number card pops"), ({"w": 4}, f"the {R} number card pops")],
+                [("तीन-तीन", "all the rods glow; the tens digits turn green")],
+                [("दहाइयाँ", "all the rods glow; the tens digits turn green"),
+                 ("इकाइयाँ", "the दहाई columns dim, both इकाई columns glow; the ones digits turn yellow (stay lit)")],
                 [({"w": 0}, f"{small}'s {small % 10} cubes glow"), ({"w": 2}, f"{big}'s {big % 10} cubes glow"),
                  ("कम", f"{small}'s cubes glow again")],
-                [(0, "the dimmed columns come back"), ({"w": 2}, f"{L} glows"), ({"w": 4}, f"{R} glows")]][sub]
+                [(0, "the dimmed columns come back, the digits go plain"), ({"w": 2}, f"the {L} number card pops"), ({"w": 4}, f"the {R} number card pops")]][sub]
     if role == "trace":
         return [("चिह्न", f"the dotted {d['symbol']} appears between the cards")]
     if role == "trace_correct":
         big = max(d["left"]["n"], d["right"]["n"])
-        return [("मुँह", "the sign's open side glows"), ("बड़ी संख्या", f"{big} glows")]
+        return [("मुँह", "the open mouth: two lines open from the point onto the arms (scissors)"), ("बड़ी संख्या", f"the {big} number card pops")]
     if role == "read":
-        return [({"w": 2, "after": "पढ़ेंगे"}, f"{d['left']['n']} glows"), ({"w": 4, "after": "पढ़ेंगे"}, f"{d['right']['n']} glows"),
+        return [({"w": 2, "after": "पढ़ेंगे"}, f"the {d['left']['n']} number card pops"), ({"w": 4, "after": "पढ़ेंगे"}, f"the {d['right']['n']} number card pops"),
                 ({"w": 5, "after": "पढ़ेंगे"}, "the sign glows")]
     if t == "CMP_TAP_BIGGER" and role == "ladder":
         right = min(d["cards"]) if d["want"] == "small" else max(d["cards"])
         wrong = [c for c in d["cards"] if c != right][0]
         show = d["ladder"][sub]
         if show == "tens_cols":
-            return [("दहाइयाँ", "both दहाई columns glow")]
+            return [("दहाइयाँ", "both numbers' tens digits turn green with their rods glowing - lit until the next tap")]
         if show == "open_tens_cols":
-            return [(0, "the number cards open into place-value tables"), ("दहाइयाँ", "both दहाई columns glow")]
+            return [(0, "the number cards open into place-value tables"),
+                    ("दहाइयाँ", "both numbers' tens digits turn green with their rods glowing - lit until the next tap")]
         if show == "open_tens_then_ones":
-            return [(0, "the number cards open into place-value tables"), ("दहाइयाँ", "both दहाई columns glow"),
-                    ("अब इकाइयाँ", "both इकाई columns glow")]
-        col = "दहाई" if show == "explain_tens" else "इकाई"
-        return [({"w": 0}, f"{right} glows"), ({"w": 2}, f"{right}'s {col} column glows"),
-                ({"w": 6}, f"{wrong} glows"), ({"w": 8}, f"{wrong}'s {col} column glows"),
-                ({"w": 1, "after": "इसलिए"}, f"{right} glows"), ({"w": 2, "after": "इसलिए"}, f"{wrong} glows")]
+            return [(0, "the number cards open into place-value tables"), ("दहाइयाँ", "the tens digits turn green with their rods"),
+                    ("अब इकाइयाँ", "the ones digits turn yellow with their cubes glowing - lit until the next tap")]
+        col, dg = ("rods", "tens digit (green)") if show == "explain_tens" else ("cubes", "ones digit (yellow)")
+        return [({"w": 0}, f"the {right} number card pops"), ({"w": 2}, f"{right}'s {dg} with its {col}"),
+                ({"w": 6}, f"the {wrong} number card pops"), ({"w": 8}, f"{wrong}'s {dg} with its {col}"),
+                ({"w": 1, "after": "इसलिए"}, f"the {right} number card pops"), ({"w": 2, "after": "इसलिए"}, f"the {wrong} number card pops")]
     if t == "CMP_SYMBOL_FILL":
         a, b = d["left"], d["right"]
         if role == "prompt":
             return [("चुनिए", "the < and > cards pop in")]
         if role == "correct":
-            return [({"w": 1}, f"{a} glows"), ({"w": 2}, f"{b} glows"), ({"w": 3}, "the sign in the box glows")]
+            return [({"w": 1}, f"the {a} number card pops"), ({"w": 2}, f"the {b} number card pops"), ({"w": 3}, "the sign in the box glows")]
         if role == "wa1":
-            return [(0, "the tens digits of both numbers glow"), ("मुँह", "the open sides of both sign cards glow equally")]
+            return [(0, "both tens digits turn green"), ("मुँह", "both sign cards open their mouths (scissors), equally")]
         if role == "wa2":
-            return [(0, "the tens digits of both numbers glow"), ({"w": 0}, f"{a} glows"), ({"w": 1}, f"{b} glows"),
-                    ("मुँह", "the right sign's open side glows"), ({"w": 1, "after": "मुँह"}, f"{max(a, b)} glows")]
+            return [(0, "both tens digits turn green"), ({"w": 0}, f"the {a} number card pops"), ({"w": 1}, f"the {b} number card pops"),
+                    ("मुँह", "the right sign opens its mouth (scissors)"), ({"w": 1, "after": "मुँह"}, f"the {max(a, b)} number card pops")]
     if t == "CMP_REF_PICK":
         ref = d["ref"]
         if role == "wa1":
-            return [(0, f"the tens digits of all the options and of {ref} glow")]
+            return [(0, f"the tens digits of all the options and of {ref} turn green - lit until the next tap")]
         if role == "wa2":
-            return [(0, f"the tens digits of all the options and of {ref} glow"), ({"w": 2}, f"{ref}'s tens digit glows"),
-                    ("किस संख्या", "all the tens digits glow again")]
+            return [(0, f"the tens digits of all the options and of {ref} turn green - lit until the next tap"), ({"w": 0}, f"the {ref} number pops"),
+                    ("किस संख्या", "the tens digits stay green")]
         if role == "wa3":
             o = d["wa3_order"]
-            return [(0, f"the tens digits of {ref} and {d['answer']} glow"), ({"w": 0}, f"{o[0]} glows"),
-                    ({"w": 1, "after": "इसलिए"}, f"{o[1]} glows"), ({"w": 2, "after": "इसलिए"}, f"{o[2]} glows")]
+            return [(0, f"the tens digits of {ref} and {d['answer']} turn green"), ({"w": 0}, f"the {o[0]} card pops"),
+                    ({"w": 1, "after": "इसलिए"}, f"the {o[1]} card pops"), ({"w": 2, "after": "इसलिए"}, f"the {o[2]} card pops")]
     if t == "CMP_TRUE_STATEMENT":
         a, b = d["a"], d["b"]
         if role == "correct":
-            return [({"w": 1}, f"{a} glows"), ({"w": 2}, f"{b} glows"), ({"w": 3}, "the sign glows")]
+            return [({"w": 1}, f"the {a} number pops"), ({"w": 2}, f"the {b} number pops"), ({"w": 3}, "the sign glows")]
         if role == "wa1":
-            return [(0, "the tens digits of the numbers glow"), ("मुँह", "the open sides of both cards' signs glow equally")]
+            return [(0, "the tens digits turn green"), ("मुँह", "both cards' signs open their mouths (scissors), equally")]
         if role == "wa2":
-            return [({"w": 0}, f"{a} glows (on the right card)"), ({"w": 1}, f"{b} glows"),
-                    ("मुँह", "the right card's open side glows"), ({"w": 1, "after": "मुँह"}, f"{max(a, b)} glows")]
+            return [({"w": 0}, f"the {a} number pops (on the right card)"), ({"w": 1}, f"the {b} number pops"),
+                    ("मुँह", "the right card's sign opens its mouth (scissors)"), ({"w": 1, "after": "मुँह"}, f"the {max(a, b)} number pops")]
     if t == "CMP_SORT":
         lab = d["labels"]
         if role == "prompt":
-            return [("देखिए", "the six number cards pop in one by one"), (d["cue_small"], f"the «{lab['small']}» box glows"),
-                    (d["cue_big"], f"the «{lab['big']}» box glows")]
+            return [("देखिए", "the first three number cards pop into the tray"), (d["cue_small"], f"the «{lab['small']}» heading glows"),
+                    (d["cue_big"], f"the «{lab['big']}» heading glows")]
         if role == "wa2":
             return [("यह संख्या", "the card glows")]
         if role == "reveal":
@@ -170,16 +172,17 @@ def cues_for(s, role, sub):
 # ------------------------------------------------------------------------------------------------ when / screen
 def when(s, role, sub, prev_id):
     t, d = s["type"], s.get("data", {})
-    if role == "steps":
-        n = len(s["audio"]["steps"])
-        w = f"Teaching line {sub + 1} of {n} - " + ("plays when the screen opens" if sub == 0 else "plays right after the line before")
-        if sub == n - 1 and t in ("CMP_TRAYS_INTRO", "CMP_ONES_NEXT"):
-            w += "; then the next screen follows by itself (no Next)"
-        if sub == n - 1 and t == "CMP_TENS_FIRST":
+    if role in ("steps", "steps2"):
+        n = len(s["audio"][role])
+        w = f"Teaching line {sub + 1} of {n}" + (" (part 2)" if role == "steps2" else "") + " - " + \
+            ("plays when the screen opens" if sub == 0 and role == "steps" else "plays right after the line before")
+        if sub == n - 1 and role == "steps" and t == "CMP_TEACH_TENS":
+            w += "; the same scene carries on (no Next): part 2, tens first"
+        if sub == n - 1 and (role == "steps2" or t == "CMP_TEACH_ONES"):
             w += "; the tracing step follows"
         return w
     if role == "trace":
-        return ("Tracing instruction - " + ("after the comparison lines" if t == "CMP_TENS_FIRST" else "plays when the screen opens")
+        return ("Tracing instruction - after the comparison lines"
                 + "; when it ends the hand traces the dotted sign (again after a wrong trace and after 13 s idle); "
                 "again from the speaker button")
     if role == "trace_correct":
@@ -216,13 +219,12 @@ def when(s, role, sub, prev_id):
         return (f"3rd wrong drop of {sub} - when it ends, the hand shows dragging {sub} into its box "
                 "(repeats until the child picks the card up)")
     if role == "correct":
-        return {"CMP_TAP_BIGGER": "Right tap - then Next",
-                "CMP_SYMBOL_FILL": "Right sign - it moves into the box and the other sign leaves the screen; then Next",
-                "CMP_REF_PICK": "Right card - it flies into the gap, the other cards leave and the sentence grows; then Next",
-                "CMP_TRUE_STATEMENT": "Right card - then Next",
-                "CMP_SORT": "Each card dropped in its right box"}.get(t, "Right answer")
+        return {"CMP_TAP_BIGGER": "Right tap - then the next screen by itself (no Next)",
+                "CMP_SYMBOL_FILL": "Right sign - it moves into the box, the other sign leaves, the equation grows downward; then on by itself",
+                "CMP_REF_PICK": "Right card - it flies into the gap, the other cards leave and the sentence grows; then on by itself",
+                "CMP_TRUE_STATEMENT": "Right card - then the next screen by itself (no Next)"}.get(t, "Right answer")
     if role == "all_done":
-        return "After the last card is sorted (after the praise) - then Next"
+        return "After the last card is sorted (the tray goes, confetti) - then on by itself (no Next)"
     if role == "start":
         return "When the intro ends (straight after the lesson's transition - no racer picker), as the race begins"
     if role == "finish":
@@ -232,8 +234,8 @@ def when(s, role, sub, prev_id):
 
 def screen(s):
     t = s["type"]
-    desc = {"CMP_TRAYS_INTRO": "Aaru & Pari's blocks", "CMP_TENS_FIRST": "tens first + tracing >",
-            "CMP_ONES_NEXT": "tens equal, then ones", "CMP_TRACE": "tracing <", "CMP_TAP_BIGGER": "tap a card",
+    desc = {"CMP_TEACH_TENS": "Aaru & Pari's blocks, tens first, tracing >", "CMP_TEACH_ONES": "tens equal, then ones, tracing <",
+            "CMP_TAP_BIGGER": "tap a card",
             "CMP_SYMBOL_FILL": "choose the sign", "CMP_REF_PICK": "pick the number", "CMP_TRUE_STATEMENT": "true comparison",
             "CMP_SORT": "sort into boxes", "SPACE_RACE": "space race game"}.get(t)
     if t == "CELEBRATION":
@@ -260,7 +262,9 @@ ROLE_ORDER = {"CMP_TAP_BIGGER": ["prompt", "ladder", "correct"],
               "CMP_SYMBOL_FILL": ["prompt", "wa1", "wa2", "correct"],
               "CMP_REF_PICK": ["prompt", "wa1", "wa2", "wa3", "correct"],
               "CMP_TRUE_STATEMENT": ["prompt", "wa1", "wa2", "correct"],
-              "CMP_SORT": ["prompt", "wa1", "wa2", "reveal", "correct", "all_done"],
+              "CMP_SORT": ["prompt", "wa1", "wa2", "reveal", "all_done"],
+              "CMP_TEACH_TENS": ["steps", "steps2", "trace", "trace_correct", "read"],
+              "CMP_TEACH_ONES": ["steps", "trace", "trace_correct", "read"],
               "SPACE_RACE": ["start", "finish"]}
 DEFAULT_ORDER = ["steps", "trace", "trace_correct", "read", "prompt", "correct"]
 
@@ -368,13 +372,13 @@ def main():
         "vo_landing", [(hero.get("symbol_cue", "सही चिह्न"), f"the {hero.get('symbol', '<')} appears between "
                        f"{hero.get('left', {}).get('n')} and {hero.get('right', {}).get('n')}")],
         "The user's greeting", page="Start screen")
-    prev, seen, gates = "Play", set(), 0
+    prev, seen, gates, prev_ph = "Play", set(), 0, ""
     for idx, s in enumerate(card["slides"]):
         ph = s["phase"]
         gb = s.get("gate_before")          # a screen that opens with a transition of its own (P04, user 2026-12-05)
         if gb and f"vo_pt_{gb}" in text:
             gates += 1; cap = gate_title.get(gb, "")
-            add("Transition", f"{SECTION[ph]} transition (before {s['id']})", f"Swiftee transition screen, after {prev}'s Next",
+            add("Transition", f"{SECTION[ph]} transition (before {s['id']})", f"Swiftee transition screen, after {prev}" + ("'s Next" if prev_ph == "tutorial" else " is solved (it moves on by itself)"),
                 f"vo_pt_{gb}", note="The reference shell's own lip-synced recording - the same transition again",
                 page=f"Transition {len(seen) + gates} (before page {idx + 1})")
             if cap and gb in gate_at:
@@ -383,7 +387,7 @@ def main():
             seen.add(ph)
             cap = gate_title.get(ph, "")
             add("Transition", f"{SECTION[ph]} transition",
-                "Swiftee transition screen, right after Play" if prev == "Play" else f"Swiftee transition screen, after {prev}'s Next",
+                "Swiftee transition screen, right after Play" if prev == "Play" else f"Swiftee transition screen, after {prev}" + ("'s Next" if prev_ph == "tutorial" else " is solved (it moves on by itself)"),
                 f"vo_pt_{ph}", note="The reference shell's own lip-synced recording",
                 page=f"Transition {len(seen) + gates} (before page {idx + 1})")
             if cap and ph in gate_at:
@@ -398,7 +402,7 @@ def main():
             for sub, i in items:
                 cue_list = cues_for(s, role, sub)
                 add(sec, screen(s), when(s, role, sub, prev), i, cue_list, page=f"Page {idx + 1} ({s['id']})")
-        prev = s["id"]
+        prev, prev_ph = s["id"], s["phase"]
 
     # every clip in the voiceover folder that no row plays (and the shell itself doesn't use)
     vo_dir = os.path.join(BUILD, "assets", "voiceover")

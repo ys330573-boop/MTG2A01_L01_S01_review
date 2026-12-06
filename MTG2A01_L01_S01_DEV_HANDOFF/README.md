@@ -138,7 +138,8 @@ python -I 1_SPEC/_drive_and_capture.py        # serves the build, drives every s
 ```
 
 It plays every ladder (wrong → wrong → … → right) and checks the outcome in the DOM: the play button
-waits for the greeting, the transition opens, Next appears only when a screen is done, the last rung's
+waits for the greeting, the transition opens, Next appears only at the end of a tutorial slide (guided / practice
+slides move on by themselves once solved - SME round 5), the last rung's
 disabling / outline / hand, filled blanks, per-number sort attempts, the game's 5 blockers with three wrong
 taps on two, the G03 hand demo not submitting, the end screen's arrow. Any console error, page error or
 failed request fails it. **Then look at the captures.**

@@ -27,7 +27,12 @@ function srRock(seed){
 /* soft procedural space music (no audio file needed) + applause */
 function srMusicStart(){
   srMusicStop();
-  const ac = _ac(); if(!ac) return null;
+  const ac = _ac();
+  if(!ac){                                           /* the page is hidden: the music starts when it is back (user 2026-12-05) */
+    if(document.hidden){ const back = ()=>{ if(document.hidden) return; document.removeEventListener("visibilitychange", back);
+      if(!CMP.music && document.body.classList.contains("cmp-game")) srMusicStart(); }; document.addEventListener("visibilitychange", back); }
+    return null;
+  }
   const master = ac.createGain(); master.gain.value = 0.0; master.connect(ac.destination);
   master.gain.linearRampToValueAtTime(0.05, ac.currentTime + 2);
   const chords = [[220, 277.2, 329.6], [196, 246.9, 329.6], [174.6, 220, 261.6], [196, 246.9, 293.7]];
@@ -311,7 +316,7 @@ SlideModules.SPACE_RACE = {
       order.forEach(id =>{ shown[id] = 0; });              /* each racer lifts off from its pad (eases up to its lead) */
       root.classList.add("racing", "lift");                 /* the lanes show at once, on the landed pods' spots */
       (intro.lift || intro.leave)();
-      const pop = cmpEl(`<div class="sr-gopop">GO!</div>`); root.appendChild(pop); T.after(1100, ()=> pop.remove());
+      /* (SME round 5: no «GO!» text when the race begins) */
       order.forEach(id => { lead[id] = id === picked ? LEAD_ME : 10; }); lead[others()[1]] = 2; showLead(); posTick();
       GameBus.emit("space_race_started", { slide_id: slide.id, creature: picked });
       cmpSay(T, A.start, ()=>{ target = 260; T.after(1600, nextBlocker); });

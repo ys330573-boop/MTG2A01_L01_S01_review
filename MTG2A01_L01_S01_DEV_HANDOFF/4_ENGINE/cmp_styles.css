@@ -934,3 +934,83 @@ body.cmp-game .cmp-sym .cmp-base,#sgHero .cmp-sym .cmp-base{display:none;}
 .cmp-chiptray .cmp-chips{gap:0;justify-content:center;}
 .cmp-chiptray .cmp-chip-slot{margin:0 12px;transition:width .4s cubic-bezier(.4,0,.2,1),margin .4s cubic-bezier(.4,0,.2,1),opacity .25s;}
 .cmp-chiptray .cmp-chip-slot.cmp-slot-out{width:0;margin:0;opacity:0;}
+
+/* =====================================================================================
+   SME ROUND 5 (2026-12-06). Later rules win over the rounds above.
+   ===================================================================================== */
+/* ---- ONE highlight mechanism: a whole number = its number card pops (no glow); a tens digit = a little bigger and
+   green; a ones digit = a little bigger and yellow - with its blocks, which pulse + glow (cmpFlash) or stay lit (cmp-hold) */
+@keyframes cmpPopCard{0%{scale:1;}35%{scale:1.13;}68%{scale:.97;}100%{scale:1;}}
+.cmp-cardpop{animation:cmpPopCard .6s cubic-bezier(.34,1.3,.6,1) 1 both !important;}   /* (.cmp-pop is taken: the round-2 pop-up) */
+.cmp-dg{transition:color .3s ease,scale .35s cubic-bezier(.34,1.6,.6,1);transform-origin:50% 75%;}
+.cmp-dg.t.cmp-dg-hl{color:#2E9B1F !important;scale:1.22;}
+.cmp-dg.o.cmp-dg-hl{color:#F3AA00 !important;scale:1.22;text-shadow:0 2px 0 rgba(150,90,0,.3);}
+.cmp-pvc-big{transition:opacity .35s,color .3s,scale .35s cubic-bezier(.34,1.6,.6,1);}
+.cmp-pvc-col.tens .cmp-pvc-big.cmp-dg-hl{color:#2E9B1F;scale:1.12;}
+.cmp-pvc-col.ones .cmp-pvc-big.cmp-dg-hl{color:#F3AA00;scale:1.12;text-shadow:0 3px 0 rgba(150,90,0,.3);}
+.cmp-hold{filter:drop-shadow(0 0 5px rgba(255,170,0,.95)) drop-shadow(0 0 12px rgba(255,170,0,.6));}
+
+/* ---- the open mouth: two lines start together at the point and open like scissors onto both arms (no dotted V) */
+.cmp-sym .cmp-mouth{display:none !important;}
+.cmp-sym .cmp-scis line{fill:none;stroke:#FF9A1F;stroke-width:6;stroke-linecap:round;opacity:0;rotate:var(--r0);transform-box:view-box;pointer-events:none;}
+.cmp-sym.cmp-open-on .cmp-scis line{animation:cmpScis 1.1s cubic-bezier(.3,0,.2,1) both;}
+@keyframes cmpScis{0%{opacity:0;rotate:var(--r0);}18%{opacity:1;rotate:var(--r0);}78%,100%{opacity:1;rotate:0deg;}}
+
+/* ---- T01 «एक बंडल में दस ब्लॉक्स हैं»: the rod's ten blocks stand apart in a row, each lights with its count, then close up */
+.cmp-pvscene{position:relative;}
+.cmp-splitlay{position:absolute;inset:0;pointer-events:none;z-index:6;}
+.cmp-scube{position:absolute;display:block;background:url(assets/pv_cube10.webp) center/100% 100% no-repeat;}
+.cmp-scube b{position:absolute;left:50%;top:calc(100% + 5px);translate:-50% 0;font:800 16px/1 var(--font-hi);color:#0B3D8C;opacity:0;transition:opacity .2s;}
+.cmp-scube.on{animation:cmpScubeOn .4s cubic-bezier(.34,1.6,.6,1);filter:drop-shadow(0 0 4px rgba(255,170,0,.95));}
+.cmp-scube.on b{opacity:1;}
+@keyframes cmpScubeOn{40%{scale:1.28;}}
+.cmp-pvc .cmp-rod.cmp-split-src{opacity:0 !important;transition:none;}
+.cmp-pvc.cmp-splitting .cmp-pvc-in .cmp-rod:not(.cmp-split-src),.cmp-pvc.cmp-splitting .cmp-units{opacity:.22;transition:opacity .3s;}
+
+/* ---- tutorial cards: the PV table's top border runs behind the MIDDLE of the number card (was: the card sat mostly
+   inside). Tab 82 px: its top 39 px above the card, its centre on the 3 px border; 16 px below it to the panels. */
+.cmp-pvscene{padding-top:46px;}
+.cmp-pvscene .cmp-pvc-tab{margin:-58px 0 16px;}
+.cmp-pvscene .cmp-pvc-face{top:-1px;}                       /* T01's face takes the number card's spot: the same centre */
+
+/* ---- G04-G06: when the right sign is in, the equation grows DOWNWARD from where it is (no shift first) */
+.cmp-symfill .cmp-expr{transform-origin:50% 0;}
+.cmp-symfill.cmp-solved .cmp-symbtns{max-height:200px;margin-top:0;opacity:0;pointer-events:none;}
+.cmp-symfill.cmp-solved .cmp-expr{scale:1.28;}
+
+/* ---- title slide, SME round 5 (their reference image): a taller card; the title in a purple banner with a gold rim and
+   yellow rays either side; bigger place-value cards set wider apart, the glowing < between them (small rays above it)
+   and the Play button below the sign, between the cards; bushes + rocks on the moon at the bottom right */
+.sg-card{height:548px !important;}
+.sg-card .sg-content.has-hero:has(.cmp-land){top:22px;gap:0;max-width:none;}
+#sgTitle{position:relative;width:fit-content;margin:0 auto;padding:4px 54px 16px;border-radius:999px;
+  background:linear-gradient(180deg,#A257EC 0%,#7431CF 52%,#5822B2 100%);border:5px solid #FFD54A;
+  box-shadow:0 0 0 4px #5B22B2,inset 0 5px 0 rgba(255,255,255,.22),0 10px 0 #3B1287,0 18px 28px rgba(10,0,40,.45);}
+#sgTitle.cmp-tgo{animation:cmpBannerIn .55s cubic-bezier(.34,1.5,.6,1) both;}
+@keyframes cmpBannerIn{from{opacity:0;scale:.6;}to{opacity:1;scale:1;}}
+#sgTitle .cmp-tw{background:linear-gradient(#FFF38A 0%,#FFD43B 42%,#FF9C1A 88%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(2px 0 0 #3A0E7A) drop-shadow(-2px 0 0 #3A0E7A) drop-shadow(0 2px 0 #3A0E7A) drop-shadow(0 -2px 0 #3A0E7A) drop-shadow(0 4px 0 #2A0960) !important;}
+#sgTitle::before,#sgTitle::after{content:"";position:absolute;top:50%;width:64px;height:92px;translate:0 -50%;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 92'%3E%3Cg stroke='%23FFC93C' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M56 22 L28 6'/%3E%3Cpath d='M54 46 L14 46'/%3E%3Cpath d='M56 70 L28 86'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+#sgTitle::before{right:calc(100% + 18px);}
+#sgTitle::after{left:calc(100% + 18px);scale:-1 1;}
+/* the picture: bigger cards (1.42x), set wide apart; the sign sits in the gap above the Play button */
+#sgHero .cmp-land2{zoom:1.42;margin-top:26px;gap:0;position:relative;align-items:flex-start;}
+.cmp-land2 .cmp-lgrp:first-child{margin-right:68px;}
+.cmp-land2 .cmp-lgrp:last-child{margin-left:68px;}
+.cmp-lpv-tab .cmp-lnum{font-size:46px;}
+#sgHero .cmp-land2 .cmp-lsym{position:absolute;left:50%;top:44px;translate:-50% 0;margin:0;width:78px;height:78px;}
+#sgHero .cmp-land2 .cmp-lsym .cmp-sym{width:78px;height:78px;filter:drop-shadow(0 0 6px rgba(60,170,255,.9)) drop-shadow(0 3px 4px rgba(11,61,140,.35));}
+#sgHero .cmp-lsym::before{content:"";position:absolute;left:50%;top:-30px;width:56px;height:30px;translate:-50% 0;opacity:0;transition:opacity .4s .3s;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 30'%3E%3Cg stroke='%23FFC93C' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M10 10 L17 22'/%3E%3Cpath d='M28 4 L28 18'/%3E%3Cpath d='M46 10 L39 22'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+#sgHero .cmp-lsym.on::before{opacity:1;}
+.sg-btn.sg-btn--art.sg-btn--play{bottom:58px;}
+/* bushes + rocks on the moon, bottom right (the reference) */
+.sg-card::after{content:"";position:absolute;right:20px;bottom:12px;width:190px;height:120px;z-index:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 120'%3E%3Cg%3E%3Ccircle cx='70' cy='70' r='34' fill='%232E9BB0'/%3E%3Ccircle cx='104' cy='52' r='40' fill='%233BB3C7'/%3E%3Ccircle cx='140' cy='70' r='32' fill='%232E9BB0'/%3E%3Ccircle cx='96' cy='44' r='14' fill='%2370D3E0' opacity='.7'/%3E%3Cpath d='M30 104 Q 70 70 120 92 Q 160 76 186 104 Z' fill='%237A62C8'/%3E%3Cellipse cx='150' cy='100' rx='34' ry='18' fill='%238E76D8'/%3E%3Cellipse cx='60' cy='106' rx='26' ry='12' fill='%236A55B8'/%3E%3Cellipse cx='142' cy='94' rx='12' ry='5' fill='%23A996E8' opacity='.8'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;}
+/* the planets and the rocket where the reference has them: the purple moon left and the ringed planet right at card
+   height (clear of the title's rays), the rocket left of the bushes; the purple moon's soft halo moves with it */
+.sg-card::before{background-size:86px 152px,170px 117px,96px 96px,100% 30%,240px 180px,auto,auto !important;
+  background-position:82% 78%,92% 36%,7% 33%,0 100%,0 0,0 0,0 0 !important;}
+.sg-fx i{translate:-92px 48px;}
+#sgHero .cmp-land2{margin-top:36px;}
