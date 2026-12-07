@@ -13873,6 +13873,10 @@ const _cmpMountSlide = mountSlide;
    for that phase (Swiftee peeking, her lip-synced line, the headline «अब आपकी बारी!»), even though the phase does not
    change. Once, and only on the way in from the screen before it (a jump straight to it skips the gate). */
 const _cmpGated = new Set();
+/* user 2026-12-07: the «अब आपकी बारी!» screen (the shell's practice-phase gate) comes ONLY before P04 (its gate_before,
+   below) - not when the practice phase starts at P01. Marking the practice phase as already gated stops the shell's
+   own one (completeSlide G06 -> P01 then goes straight on); the tutorial / guided screens are unchanged. */
+try{ if(CARD.slides.some(x => x.gate_before === "practice")) _gatedPhases.add("practice"); }catch(e){}
 mountSlide = function(idx){
   const sl = CARD.slides[idx];
   if(sl && sl.gate_before && !_cmpGated.has(idx) && state.idx === idx - 1 && typeof phaseBlurTransition === "function"){

@@ -1,5 +1,15 @@
 # CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
 
+## «अब आपकी बारी!» only before P04 (2026-12-07)
+
+**Ask (user):** the «अब आपकी बारी!» transition screen should come only before P04; remove it anywhere else.
+
+- It also came up at G06 -> P01: the shell's own gate for the practice phase. That one is now off (the practice phase
+  is marked as already gated when a slide carries `gate_before: "practice"`), so G06 goes straight on to P01.
+- Before P04 it plays as before. The other screens are unchanged: the start «चलिए, शुरू करें!» and T02 -> G01
+  «चलिए, साथ में करें!».
+- Checked: T02 -> G01 «चलिए, साथ में करें!», G06 -> P01 no screen, P03 -> P04 «अब आपकी बारी!». Full QA 143 / 0.
+
 ## Title slide: white bubble title, no outline (2026-12-07, SME)
 
 - The title «संख्याओं की तुलना» is white bubble letters with no amber outline. A white edge in the letters' own colour makes
