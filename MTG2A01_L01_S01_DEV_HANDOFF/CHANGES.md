@@ -1,5 +1,128 @@
 # CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
 
+## Space Race: both buttons go when the right sign turns green (2026-12-07)
+
+**Ask (user):** after a right answer, the tapped button stayed on screen until the asteroid broke. It should go as soon
+as the sign lands and turns green.
+
+- `clearBlocker` (game.js) now hides both buttons as the sign turns green. Before, it kept the tapped one until the
+  break, about a second later. A wrong answer still keeps both up for the retry.
+
+## Space Race: the asteroid row blocks all three lanes (2026-12-07)
+
+**Ask (user):** the asteroids looked like the two side racers could fly past them. Make them a little bigger so the
+path looks blocked, without overlapping the racers and without going too big.
+
+- The asteroids are 264 px (they were 196), overlap a little more, and the row starts higher (top 40, it was 64). The row's
+  ends now sit over the side racers. The numbers, the "?" box and the landed sign grow with them.
+- Checked at the worst case (every racer at its furthest lead, 58 px, plus the 8 px bob): the rocks still clear every racer.
+
+## Space Race: no button glow, soft curved signs (2026-12-07)
+
+**Ask (user):** take the light-blue glow off the < > buttons; the sign that lands in the asteroid is too sharp. Make it
+curved like the game's title, since sharp shapes don't suit kids.
+
+- The breathing sky-blue halo (`.sr-btn::before`) and the sign's blue haze are gone. The buttons keep their face, rim
+  and base.
+- The race's signs (on the buttons and the one that flies into the asteroid) now come from `srSoftSym` in
+  `6_GAME_SPACE_RACE/game.js`. The tip is a smooth curve, the arms bow slightly, the ends are round and the stroke is
+  13 (it was 11). The tutorials' and practice slides' signs (`cmpSym`) are unchanged.
+
+## G02 / G03: the tables open step by step, blocks one by one (2026-12-07)
+
+**Ask (user):** on a wrong attempt the blocks seemed to slide in from left to right all at once. Instead: first the box,
+then the blocks one by one («टुक टुक»), a little quick, in sequence with the VO, smooth enough for kids to follow.
+
+- The number chart no longer slides into the table: its layout switches at once (no transitions while opening) under a
+  quick fade, so the table and its number card appear on the card (~0.4 s).
+- Then the blocks come in one by one, rods first and then cubes, 0.11 s apart, each with the cube «tuk» (rising notes;
+  the two tables tick side by side with one sound per step).
+- The wrong-attempt VO now starts only when the last block is in, so «दहाइयाँ» / «इकाइयाँ» light up finished tables.
+  G02: about 1.3 s from the tap to the line. Full QA 143 / 0.
+
+## P01 / P02: the sentence in a panel, the number in a box (2026-12-07)
+
+**Ask (user, picture of «? < 41»):** add a box panel here too.
+
+- The sentence now has the G04-G06 look: a white panel around it (border + soft shadow), and the given number (41 / 49)
+  in its own light-blue box, the same size as the «?» box (196 x 146). Once the answer lands in the «?» box, that box
+  turns the same light blue, so the finished sentence reads [39] < [41] / [49] < [51]. Full QA 143 / 0.
+
+## Slide changes: no flash of the new slide's pieces (2026-12-07)
+
+**Ask (user):** going from one slide to the next, the pieces showed, vanished and came back. They should come in smoothly,
+one by one, in sync with the VO.
+
+- Cause: a new slide's cards / options were drawn visible and hidden a moment later (after a layout read), so their
+  opacity transitions ran that hide as a visible fade-out before their own entrance.
+- Fix (every slide, in the `mountSlide` wrapper): while a slide mounts and for its first frames, `body.cmp-mounting`
+  turns transitions off on the stage. What starts hidden is hidden from the first frame and comes in only on its own cue
+  (T02: 34 on «चौंतीस», 38 on «अड़तीस»; G01-G03: the cards rise in one by one; etc.).
+- Filmed at 50 ms (T02, G02, G05, P02, reached through the real slide change): no flash. Full QA 143 / 0.
+
+## SME round 6: the tutorial review (2026-12-07)
+
+1. **Visual hierarchy (T01, T02):** the number is the focus now. The number card is 116 px tall with 92 px digits (it was
+   82 / 60), and its centre still sits on the table's top border. The place-value table and blocks are smaller: card
+   290 px (was 340), rods 19 px (was 25), cubes 22 px (was 29), headings 22 px (was 28). After the tracing the
+   numbers grow to 116 px.
+2. **T01, the children one by one:** «आरू और परी ब्लॉक्स से खेल रहे हैं।» Aaru's face, tray and blocks rise in on «आरू»,
+   then Pari's on «परी», with the bloop. They are no longer both there at load with a late second one. The faces
+   bounce on «किसके» / «ज़्यादा» as before.
+3. **T01 block containers:** a plain purple border, no shadow and no tinted inside (the face ring has no shadow either).
+4. **Digit highlight:** a lit tens / ones digit grows evenly from its own centre (it was anchored low, so it rose
+   upward). It is green for tens and yellow for ones, lit at 1.16x with a 1.16x pulse. The digits keep a little room
+   between them so a lit digit never runs into its neighbour.
+5. **Number-card highlight (every number card in the lesson):** the card pops up to 1.12x and gets a yellow border with a
+   soft glow. It stays like that until the VO has finished saying its number (the recorded word timings: from the word's
+   start to the next word), at least 0.7 s, and then settles back. Every cue now knows its word's length (`cmpCueSpan`,
+   `CMP.cueSpan`). The children's faces keep the old bounce (`cmpFacePop`), as they are not number cards.
+6. **Tracing > / <, a margin at the point:** near the point the finger may stray further (34 units, not 22), a jump
+   across the corner still counts, and a stroke that went from one end down both arms to the other end completes the
+   whole sign, including any untraced bit at the point. Checked: a wobbly stroke that cuts the corner 38 % before the
+   point completes both > (T01) and < (T02) with no wrong attempt.
+7. **The open mouth stays inside the sign:** the two scissor lines start at a pivot inside the opening (17 units from
+   both arms) and grow out of it as they turn. They end parallel to the arms, a clear gap inside them, and stop short of
+   the arms' ends. They never touch or cross the sign's strokes (checked on both signs, frame by frame).
+8. **T02, the numbers one by one:** «आइए, अब चौंतीस और अड़तीस की तुलना करते हैं।» 34 rises in with its table and
+   blocks on «चौंतीस», then 38 on «अड़तीस». The extra pop / pulse on the second number is gone.
+
+Also: T01's rod split lays its ten blocks out at 24 px (was 27) so the row fits the smaller card. Full QA 143 / 0.
+
+## Title slide: the title's colours as the user's picture; the < back to its earlier look (2026-12-07, round 4)
+
+**Ask (user):** make the title look better (space theme, one colour). After a night-sky banner try, they asked for the
+colours exactly as their picture, smooth curves on the matras (ों, ी), and the earlier < sign. Change nothing else.
+
+- The night-sky banner try was dropped; the purple banner with the gold rim stays as it was.
+- The words are cream at the top to golden yellow at the bottom, as in the picture (no orange at the bottom any more). They have
+  a smooth amber edge drawn in 8 directions, so it follows the curves of the matras instead of squaring them off, plus a
+  darker amber step below and a soft purple shadow. The font is unchanged (Baloo 2 ExtraBold, the same as the picture).
+- The < is back to its earlier look (blue line on a white rim, soft blue glow). Its size and its place, centred on the
+  numbers' line, are unchanged.
+- Nothing else changed. Measured: nothing touches. Full QA 143 / 0.
+
+## Title slide: smaller दहाई / इकाई panels, the < on the numbers' line (2026-12-07, round 3)
+
+**Ask (user):** make the «दहाई» / «इकाई» panels a little smaller, the same size on both sides, so the numbers get the focus;
+put the < exactly between the two numbers, on their line.
+
+- Cards are 262 px wide (were 300). Each panel is a fixed 118 px tall (was 160+) on both cards. Rods are 76 px, cubes 13 px,
+  headings 16 px. The number tabs keep their size (70 px numbers).
+- The < is 100 px. Its centre sits on the tabs' centre line (measured: both at y 338), halfway between the two numbers.
+- Measured: nothing touches (tabs 26 px under the title, the sign 55 px above Play). Full QA 143 / 0.
+
+## Title slide: the place-value cards exactly as the user's picture (2026-12-07, round 2)
+
+**Ask (user, the SME did not like the row; picture of 25 < 32):** make the cover's place-value cards exactly like the picture.
+
+- Each number is a tall white card (300 px wide). The number is 70 px on a light tab that rides the card's top edge, with a green
+  «दहाई» panel (rods, 104 px) and a peach «इकाई» panel (cubes, 18 px, stacked from the bottom) side by side below it.
+- The < sits between the two cards near their top as a neon tube: a light core in a blue band, glowing. Play is below it.
+- The card stays at the repo's 1114 x 456. Measured: title / tabs / cards / sign / Play never touch (tabs 12 px under the
+  title, the sign 24 px above Play). Full QA 143 / 0. CSS appended at the end of `4_ENGINE/cmp_styles.css`.
+- The small yellow rays above the sign in the picture stay out (the user had asked for them to be removed on 2026-12-06).
+
 ## Title slide: the repo's card size, the row from the user's picture (2026-12-07)
 
 **Ask (user, with a picture of [table | 34] < [38 | table]):** the cover's card at the same size as the repo

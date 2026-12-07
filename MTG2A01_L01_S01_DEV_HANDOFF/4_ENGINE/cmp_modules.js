@@ -96,6 +96,13 @@ function cmpWordMs(id, at, total){
   for(let j = 0; j < toks.length; j++){ const p = text.indexOf(toks[j], pos); if(p < 0) continue; if(j === k) return p / text.length * total; pos = p + toks[j].length; }
   return 0;
 }
+/* how long the word a cue lands on is spoken: from its start to the next word's start (or the line's end), on the same
+   clock as cmpCueMs. No word timings: 0 (the caller's default applies). */
+function cmpCueSpan(id, start, total){
+  const w = cmpWords(id); if(!w || !w.w.length) return 0;
+  const k = total / w.ms, nxt = w.w.find(x => x[0] * k > start + 1);
+  return Math.max(0, (nxt ? nxt[0] * k : total) - start);
+}
 function cmpSrc(id){ const A = CARD.assets && CARD.assets.audio; return (A && A[id]) || ("assets/voiceover/" + id + "." + AUDIO_EXT); }
 function cmpShipped(src){ return Object.prototype.hasOwnProperty.call(ASSET_SIZES, src); }
 
@@ -129,7 +136,8 @@ function cmpSay(T, id, cb, cues){
   let cued = false;
   const runCues = ms =>{ if(cued || ptok !== _playTok) return; cued = true;
     (cues || []).forEach(c =>{
-      T.after(Math.max(0, cmpCueMs(id, c.at, ms)), ()=>{ if(g === CMP.sayGen && ptok === _playTok) c.fn(); });
+      const t0 = Math.max(0, cmpCueMs(id, c.at, ms)), span = typeof c.at === "number" ? 0 : cmpCueSpan(id, t0, ms);
+      T.after(t0, ()=>{ if(g === CMP.sayGen && ptok === _playTok){ CMP.cueSpan = span; try{ c.fn(); } finally{ CMP.cueSpan = 0; } } });
     }); };
   if(!cmpShipped(src)) runCues(CMP.lineMs);
   else if(cues && cues.length){
@@ -184,7 +192,7 @@ function cmpFlash(els){
     if(!e) return;
     /* (user 2026-12-05) an element that came in with .cmp-in (a fade) drops it first: .cmp-flash replaces its animation, and
        when the flash ended the browser re-ran the fade from 0 - the T01 cards blinked out after «किसके» / «ज़्यादा» */
-    e.classList.remove("cmp-in");
+    e.classList.remove("cmp-in", "cmp-wiggle", "cmp-pulse");      /* (user 2026-12-07) nor an old wiggle / pulse, which would replay */
     clearTimeout(e._cmpFl); e.classList.remove("cmp-flash"); void e.getBoundingClientRect(); e.classList.add("cmp-flash");
     e._cmpFl = setTimeout(()=> e.classList.remove("cmp-flash"), 1050);
   });
@@ -194,8 +202,16 @@ function cmpFlash(els){
    - a tens digit: a little bigger and green; a ones digit: a little bigger and yellow (cmpDigit) - always together with
      its blocks, which keep the pulse + glow (cmpFlash); cmpHold keeps blocks / digits lit until the child taps again. */
 const _arr = x => (Array.isArray(x) ? x : [x]).filter(Boolean);
-function cmpPop(els){ _arr(els).forEach(e =>{ e.classList.remove("cmp-in"); clearTimeout(e._cmpPop); cmpRe(e, "cmp-cardpop");
-  e._cmpPop = setTimeout(()=> e.classList.remove("cmp-cardpop"), 700); }); }
+/* SME round 6: a number card pops up AND gets a yellow border, and stays that way until the VO has finished saying its
+   number (the cue's word span, CMP.cueSpan; at least 0.7 s), then settles back. Every number card of the lesson. */
+function cmpPop(els, ms){
+  const hold = Math.max(700, ms || CMP.cueSpan || 0);
+  _arr(els).forEach(e =>{ e.classList.remove("cmp-in", "cmp-cardout"); clearTimeout(e._cmpPop); e.classList.remove("cmp-cardpop");
+    void e.getBoundingClientRect(); e.classList.add("cmp-cardpop");
+    e._cmpPop = setTimeout(()=>{ e.classList.remove("cmp-cardpop"); cmpRe(e, "cmp-cardout");
+      e._cmpPop = setTimeout(()=> e.classList.remove("cmp-cardout"), 400); }, hold); }); }
+/* the children's faces only bounce (they are not number cards) */
+function cmpFacePop(els){ _arr(els).forEach(e =>{ clearTimeout(e._cmpFp); cmpRe(e, "cmp-facepop"); e._cmpFp = setTimeout(()=> e.classList.remove("cmp-facepop"), 650); }); }
 /* ms: how long it stays lit (default 1.5 s); 0 = until cmpHoldOff / cmpDigitOff */
 function cmpDigit(els, ms){ _arr(els).forEach(e =>{ clearTimeout(e._cmpDg); e.classList.add("cmp-dg-hl");
   if(ms !== 0) e._cmpDg = setTimeout(()=> e.classList.remove("cmp-dg-hl"), ms || 1500); }); }
@@ -235,7 +251,10 @@ function cmpReask(T, id, els){
 }
 /* options come one by one, each with the repo's bloop (sfxCubePop: one step higher per card, a sparkle on the last) */
 function cmpBloop(i, last){ try{ sfxCubePop(i, last); }catch(e){} }
-function cmpWiggle(el){ cmpRe(el, "cmp-wiggle"); }
+/* user 2026-12-07 (P04): the wiggle class is taken off when the wiggle ends. Left on, it replayed the wiggle the moment a
+   later highlight (.cmp-flash, which overrides the animation) ended - after a wrong drop the card wiggled again after the
+   guide VO had lit it. */
+function cmpWiggle(el){ if(!el) return; cmpRe(el, "cmp-wiggle"); clearTimeout(el._cmpWg); el._cmpWg = setTimeout(()=> el.classList.remove("cmp-wiggle"), 600); }
 function cmpClear(root, classes){ classes.split(" ").forEach(c => cmpAll(root, "." + c).forEach(e => e.classList.remove(c))); }
 function cmpTick(el){ if(el && !el.querySelector(".cmp-tick")) el.appendChild(cmpEl('<span class="cmp-tick">✓</span>')); }
 /* a right answer: the kit's correct-select beat + the shell's correct SFX + Swiftie's cheer */
@@ -325,12 +344,22 @@ const CMP_SIGN = { ">": [[24, 20], [80, 50], [24, 80]], "<": [[76, 20], [20, 50]
 const CMP_MOUTH = { ">": "26,38.1 48.3,50 26,61.9", "<": "74,38.1 51.7,50 74,61.9" };
 /* the scissor: from the point V, one line to each arm's end; closed, both lie along the middle line of the opening
    (each turned by --r0 about V), and the open-mouth animation turns them out onto the arms */
+/* SME round 6: the scissor stays INSIDE the sign - its pivot P sits in the opening, IN units from both arms, and each line
+   runs parallel to its arm (IN units inside it) and stops short of the arm's end, so it never touches or crosses the
+   sign's strokes (half-width 10 for the traced sign + the line's own 2.5 leaves a clear gap) */
+const CMP_SCIS_IN = 17;
 function cmpScissor(s){
-  const [A, V, B] = CMP_SIGN[s], ang = (p)=> Math.atan2(p[1] - V[1], p[0] - V[0]) * 180 / Math.PI;
-  const mid = Math.atan2((A[1] + B[1]) / 2 - V[1], (A[0] + B[0]) / 2 - V[0]) * 180 / Math.PI;
-  const r0 = p =>{ let d = mid - ang(p); while(d > 180) d -= 360; while(d < -180) d += 360; return d.toFixed(2); };
-  const ln = p => `<line x1="${V[0]}" y1="${V[1]}" x2="${p[0]}" y2="${p[1]}" style="--r0:${r0(p)}deg;transform-origin:${V[0]}px ${V[1]}px"/>`;
-  return `<g class="cmp-scis">${ln(A)}${ln(B)}</g>`;
+  const [A, V, B] = CMP_SIGN[s], u = p =>{ const dx = p[0] - V[0], dy = p[1] - V[1], l = Math.hypot(dx, dy); return [dx / l, dy / l, l]; };
+  const a = u(A), b = u(B), bis = [a[0] + b[0], a[1] + b[1]], bl = Math.hypot(bis[0], bis[1]);
+  const half = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1]))) / 2, d = CMP_SCIS_IN / Math.sin(half);
+  const P = [V[0] + bis[0] / bl * d, V[1] + bis[1] / bl * d], along = CMP_SCIS_IN / Math.tan(half);
+  const end = q =>{ const L = q[2] - along - 6; return [P[0] + q[0] * L, P[1] + q[1] * L]; };
+  const ang = q => Math.atan2(q[1], q[0]) * 180 / Math.PI, mid = Math.atan2(bis[1], bis[0]) * 180 / Math.PI;
+  const r0 = q =>{ let x = mid - ang(q); while(x > 180) x -= 360; while(x < -180) x += 360; return x.toFixed(2); };
+  /* the lines GROW out of the pivot as they turn (stroke-dash, CSS cmpScis6), so while they still point along the middle
+     they are short and never poke out of the opening */
+  const ln = q =>{ const e = end(q); return `<line pathLength="100" x1="${P[0].toFixed(2)}" y1="${P[1].toFixed(2)}" x2="${e[0].toFixed(2)}" y2="${e[1].toFixed(2)}" style="--r0:${r0(q)}deg;transform-origin:${P[0].toFixed(2)}px ${P[1].toFixed(2)}px"/>`; };
+  return `<g class="cmp-scis">${ln(a)}${ln(b)}</g>`;
 }
 function cmpSym(sym, cls){
   const s = sym === ">" ? ">" : "<", pts = CMP_SIGN[s].map(p => p.join(",")).join(" ");
@@ -362,11 +391,21 @@ function cmpPVCard(n, o){
 const cmpPvNum = c => c.classList.contains("m-digits") ? cmpAll(c, ".cmp-pvc-big") : c.querySelector(".cmp-pvc-tab .cmp-num");
 const cmpPvCol = (c, k) => c.querySelector(".cmp-pvc-col." + k);
 /* a number card opens into its place-value table: the digits go up into the tab, the blocks pop into their columns */
+/* user 2026-12-07 (G02 / G03): first the table appears on the card (a quick fade, nothing slides), then the blocks come
+   in ONE BY ONE - rods first, then cubes - each with a «tuk», CMP_BLK_STEP apart. Returns how long that takes (ms), so
+   the VO waits for the last block. */
+const CMP_BLK_STEP = 110, CMP_BOX_MS = 380;
 function cmpPvOpen(c){
-  if(!c.classList.contains("m-digits")) return;
-  c.classList.remove("m-digits"); c.classList.add("cmp-opening");
-  try{ sfxCubePop(0, true); }catch(e){}
-  setTimeout(()=> c.classList.remove("cmp-opening"), 1800);
+  if(!c.classList.contains("m-digits")) return 0;
+  const blks = [...cmpAll(c, ".cmp-rod"), ...cmpAll(c, ".cmp-cube")], step = cmpMs(CMP_BLK_STEP), box = cmpMs(CMP_BOX_MS);
+  blks.forEach(b => b.classList.add("cmp-blk-wait"));
+  c.classList.add("cmp-opening"); c.classList.remove("m-digits");
+  blks.forEach((b, i)=> setTimeout(()=>{ if(!c.isConnected) return;
+    b.classList.remove("cmp-blk-wait"); b.classList.add("cmp-blk-in");
+    if(!c.dataset.quiet) try{ sfxCubePop(Math.min(i, 9), i === blks.length - 1); }catch(e){} }, box + i * step));
+  const total = box + blks.length * step + cmpMs(220);
+  setTimeout(()=>{ c.classList.remove("cmp-opening"); blks.forEach(b => b.classList.remove("cmp-blk-in")); }, total + 400);
+  return total;
 }
 /* two cards side by side with the sign's place between them (tutorial). faces: Aaru / Pari on the cards' corners */
 function cmpPVScene(d, o){
@@ -465,6 +504,10 @@ function cmpTracer(T, slot, sym, on){
   /* SME round 5: a tighter margin - the finger must start on the channel (NEAR) and stay within it plus a little (LOST);
      the channel is TR_W = 20 wide, so 10 from the middle line is its own edge (was 30 / 40) */
   const N = 48, cov = new Array(N).fill(false), NEAR = 17, LOST = 22;      /* in the sign's 100-unit box (~2 px each) */
+  /* SME round 6: around the point the finger may cut the corner - near the point it may stray further (LOST_V), a jump
+     across the corner still counts, and a stroke that went from one end down both arms to the other end completes the
+     whole sign, the untraced bit at the point included */
+  const LOST_V = 34, nearV = s => Math.abs(s - .5) < .22;
   let active = false, drawing = false, done = false, last = 0, pid = null, wrongs = 0, tl = null, s0 = 0, viaV = false;
   /* ... and a stroke that went through the point and reached the far end completes the WHOLE sign (solid, with its point),
      even if the turn was cut a little (SME: the point stayed unfilled) */
@@ -519,14 +562,15 @@ function cmpTracer(T, slot, sym, on){
   slot.addEventListener("pointermove", e =>{
     if(!drawing || e.pointerId !== pid) return;
     const [x, y] = local(e), p = proj(x, y);
-    if(p.d > LOST){ fail(); return; }              // the finger left the sign
-    if(Math.abs(p.s - last) < .2) mark(last, p.s); // a jump along the path (a skipped stretch) is not inked
-    if(Math.abs(p.s - .5) < .07) viaV = true;
+    if(p.d > (nearV(p.s) ? LOST_V : LOST)){ fail(); return; }   // the finger left the sign
+    const acrossV = (last - .5) * (p.s - .5) <= 0 && nearV(last) && nearV(p.s);
+    if(Math.abs(p.s - last) < .2 || acrossV) mark(last, p.s);   // a jump along the path is not inked - except across the point
+    if(Math.abs(p.s - .5) < .07 || acrossV || (s0 < .5 ? p.s > .5 : p.s < .5)) viaV = true;
     last = p.s; draw();
-    if(covered() >= .9 || (viaV && farEnd(p.s) && covered() >= .6)) finish();
+    if(covered() >= .9 || (viaV && farEnd(p.s) && covered() >= .55)) finish();
   });
   const up = e =>{ if(!drawing || (e && e.pointerId !== pid)) return; drawing = false;
-    if(covered() >= .86 || (viaV && farEnd(last) && covered() >= .6)) finish(); else fail(); };
+    if(covered() >= .86 || (viaV && farEnd(last) && covered() >= .55)) finish(); else fail(); };
   slot.addEventListener("pointerup", up); slot.addEventListener("pointercancel", up);
   return {
     svg, demo, stop: demoStop,
@@ -598,7 +642,7 @@ function cmpSplitRod(T, scene, rod, id, at){
   const card = rod.closest(".cmp-pvc"), sc = cmpScale(), rs = scene.getBoundingClientRect(), rc = card.getBoundingClientRect();
   const box = r => ({ x: (r.left - rs.left) / sc, y: (r.top - rs.top) / sc, w: r.width / sc, h: r.height / sc });
   const B = cmpAll(rod, "i").map(i => box(i.getBoundingClientRect())), R = box(rod.getBoundingClientRect()), C = box(rc);
-  const S = 27, G = 6, rowW = 10 * S + 9 * G, x0 = C.x + (C.w - rowW) / 2, y0 = R.y + R.h / 2 - S / 2;
+  const S = 24, G = 5, rowW = 10 * S + 9 * G, x0 = C.x + (C.w - rowW) / 2, y0 = R.y + R.h / 2 - S / 2;
   const lay = cmpEl(`<div class="cmp-splitlay">${B.map((b, i)=> `<i class="cmp-scube" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px"><b>${i + 1}</b></i>`).join("")}</div>`);
   const cubes = cmpAll(lay, ".cmp-scube");
   const move = (to, ms)=> cubes.forEach((c, i)=>{ const t = to(i);
@@ -632,14 +676,17 @@ function cmpStoryPart(T, root, S, done){
                          { at: { w: 6 }, fn(){ digit(c, "o"); cmpPlace(c, "o"); } },
                          { at: { w: 9 }, fn(){ cmpPop(cmpPvTab(c)); } } ];
   cmpSeq(T, [
-    { id: S[0], before(){ [cl, cr].forEach((c, i)=> T.after(cmpMs(150 + i * 220), ()=>{ c.classList.remove("cmp-hidden"); c.classList.add("cmp-in"); })); },
-      cues: [ { at: { w: 0 }, fn(){ cmpPop(face(cl)); } }, { at: { w: 2 }, fn(){ cmpPop(face(cr)); } } ] },
-    { id: S[1], cues: [ { at: "किसके", fn(){ cmpPop(face(cl)); } }, { at: "ज़्यादा", fn(){ cmpPop(face(cr)); } } ] },
+    /* SME round 6: «आरू और परी ब्लॉक्स से खेल रहे हैं।» - Aaru's face, tray and blocks come in on «आरू», then Pari's on «परी» */
+    { id: S[0], cues: [ { at: { w: 0 }, fn(){ cmpCardIn(cl, 0); } }, { at: { w: 2 }, fn(){ cmpCardIn(cr, 1); } } ] },
+    { id: S[1], cues: [ { at: "किसके", fn(){ cmpFacePop(face(cl)); } }, { at: "ज़्यादा", fn(){ cmpFacePop(face(cr)); } } ] },
     { id: S[2], before(at){ cmpSplitRod(T, root, cl.querySelector(".cmp-rod"), S[2], at); } },
     { id: S[3], cues: kidCues(cl), before(){ toTable(cl); } },
     { id: S[4], cues: kidCues(cr), before(){ toTable(cr); } }
   ], done);
 }
+/* a card (face / tray / table and its blocks) comes in: it rises and grows from 90 %, with the bloop */
+function cmpCardIn(c, i){ if(!c.classList.contains("cmp-hidden")) return; c.classList.remove("cmp-hidden"); cmpRe(c, "cmp-cardin"); cmpBloop(i, i === 1);
+  setTimeout(()=> c.classList.remove("cmp-cardin"), 700); }   /* dropped once done, so a later highlight never re-runs it */
 /* part 2 of T01: compare 34 and 26, tens first - the tens digits turn green with their rods and stay lit through the
    comparison; the numbers pop as they are named */
 function cmpTensPart(T, root, S, done){
@@ -662,8 +709,8 @@ function cmpOnesPart(T, root, S, done){
   const [cl, cr] = cmpAll(root, ".cmp-pvc"), big = +cl.dataset.n > +cr.dataset.n ? cl : cr, small = big === cl ? cr : cl;
   [cl, cr].forEach(c => c.classList.add("cmp-hidden"));
   cmpSeq(T, [
-    { id: S[0], before(){ [cl, cr].forEach((c, i)=> T.after(cmpMs(i * 260), ()=>{ c.classList.remove("cmp-hidden"); c.classList.add("cmp-in"); cmpBloop(i, i === 1); })); },
-      cues: [ { at: { w: 2 }, fn(){ cmpPop(cmpPvTab(cl)); } }, { at: { w: 4 }, fn(){ cmpPop(cmpPvTab(cr)); } } ] },   // "अब चौंतीस और अड़तीस"
+    /* SME round 6: «आइए, अब चौंतीस और अड़तीस की तुलना करते हैं।» - 34 with its table and blocks comes in on «चौंतीस», 38 on «अड़तीस» */
+    { id: S[0], cues: [ { at: { w: 2 }, fn(){ cmpCardIn(cl, 0); } }, { at: { w: 4 }, fn(){ cmpCardIn(cr, 1); } } ] },
     { id: S[1], cues: [ { at: "तीन-तीन", fn(){ cmpPlace([cl, cr], "t"); } } ] },
     { id: S[2], cues: [ { at: "दहाइयाँ", fn(){ cmpPlace([cl, cr], "t"); } },
                         { at: "इकाइयाँ", fn(){ [cl, cr].forEach(c => cmpPvCol(c, "tens").classList.add("cmp-dim"));
@@ -739,7 +786,10 @@ Object.assign(SlideModules, {
         if(revealed){ cmpIdlePulse([right]); placeNudge(right, true); } else cmpReask(T, A.prompt, cards.filter(c => !c.classList.contains("cmp-off")));
       };
       const arm = ()=>{ active = true; holdTurn(false); cmpIdle(T, null, idleFn); };
-      const open = ()=> cards.forEach(cmpPvOpen);
+      /* both tables open together (their blocks tick in side by side; one «tuk» per step); the line waits for them */
+      let pre = 0;
+      const open = ()=>{ const n = cards.map(c => cmpAll(c, ".cmp-rod, .cmp-cube").length), loud = n[0] >= n[1] ? 0 : 1;
+        cards.forEach((c, i)=>{ if(i !== loud) c.dataset.quiet = "1"; pre = Math.max(pre, cmpPvOpen(c)); }); };
       /* what a wrong attempt shows, as cues on its VO line. SME round 5: the tens (or ones) digits of both numbers turn
          green (yellow) and get a little bigger, together with their rods (cubes); WA1 keeps them lit until the child taps
          again; WA2 lights each part as it is said, and a whole number is its number card popping */
@@ -771,15 +821,15 @@ Object.assign(SlideModules, {
         const k = wrongs++; cmpWrongSignal(slide); cmpAnswered(slide, false, wrongs, +c.dataset.n);
         cmpBad(c); holdTurn(true); active = false; stopNudge();
         const rung = Math.min(k, rungs.length - 1), last = rung === rungs.length - 1;
-        T.after(450, ()=>{ setSwMood("hint"); const cues = show(shows[rung]);
-          cmpSay(T, rungs[rung], ()=>{
+        T.after(450, ()=>{ setSwMood("hint"); pre = 0; const cues = show(shows[rung]);
+          T.after(pre, ()=> cmpSay(T, rungs[rung], ()=>{
             setSwMood("point");
             if(last && !revealed){   // only now, the line over: the wrong card is disabled and the hand points at the right one
               revealed = true; wrong.classList.add("cmp-off");
               GameBus.emit("answer_revealed", { slide_id: slide.id, phase: slide.phase, attempts: wrongs });
               T.after(250, ()=>{ if(!solved) placeNudge(right); });
             }
-            arm(); }, cues); });
+            arm(); }, cues)); });
       }));
       setSwMood("talk"); holdTurn(true);
       /* the cards pop in one by one, each with the repo's bloop; the question is asked once the last has landed */
@@ -1029,12 +1079,15 @@ Object.assign(SlideModules, {
       const T = cmpSession(), d = slide.data, A = slide.audio, P = d.pivot;
       cmpPlain(T, slide); state.ownsAudio = true;
       $("stage").classList.add("cmp-sortpage");
+      /* user 2026-12-07: a box's label lights word by word as the VO says it («50» on «पचास», «से», «छोटी»), so each word
+         is its own span */
+      const lblHTML = t => t.split(" ").map(w => `<span class="w">${w}</span>`).join(" ");
       const root = cmpEl(`<div class="cmp-panel cmp-sort plain">
         <div class="cmp-bins">
-          <div class="cmp-bin small" data-k="small"><div class="cmp-bin-lbl">${d.labels.small}</div><div class="cmp-bin-in"></div></div>
-          <div class="cmp-bin big" data-k="big"><div class="cmp-bin-lbl">${d.labels.big}</div><div class="cmp-bin-in"></div></div>
+          <div class="cmp-bin small" data-k="small"><div class="cmp-bin-lbl">${lblHTML(d.labels.small)}</div><div class="cmp-bin-in"></div></div>
+          <div class="cmp-bin big" data-k="big"><div class="cmp-bin-lbl">${lblHTML(d.labels.big)}</div><div class="cmp-bin-in"></div></div>
         </div>
-        <div class="cmp-chiptray"><div class="cmp-chips">${items.slice(0, SORT_VIS).map(n => `<div class="cmp-chip-slot">${chipHTML(n)}</div>`).join("")}</div></div>
+        <div class="cmp-chiptray cmp-pre"><div class="cmp-chips">${items.slice(0, SORT_VIS).map(n => `<div class="cmp-chip-slot">${chipHTML(n)}</div>`).join("")}</div></div>
       </div>`);
       host.appendChild(root);
       /* user 2026-12-05: six cards at once is a lot for young children - the tray holds THREE; each card dropped in its
@@ -1047,6 +1100,20 @@ Object.assign(SlideModules, {
       let active = false, busy = false, placed = 0, firstTryAll = true, forced = null, demo = null;
       bins.forEach(b => b.classList.add("cmp-pre")); chips.forEach(c => c.classList.add("cmp-pre"));
       const demoStop = ()=>{ if(demo){ demo.stop(); demo = null; } };
+      /* user 2026-12-07: a box is highlighted with a PULSE only (no orange glow behind it) */
+      const binPulse = b =>{ if(!b) return; cmpRe(b, "cmp-bin-pulse"); clearTimeout(b._cmpBp); b._cmpBp = setTimeout(()=> b.classList.remove("cmp-bin-pulse"), 1100); };
+      /* ...and its label's words light one by one in sync with the VO that names the box (the cue phrase d.cue_small /
+         d.cue_big, found among the line's words), the label pill pulsing with them; all go off once the phrase is said */
+      const lblCues = (id, phrase, bin)=>{
+        const toks = cmpToks(id), ph = phrase.split(" "), words = cmpAll(bin, ".cmp-bin-lbl .w"), lbl = bin.querySelector(".cmp-bin-lbl");
+        const i = toks.findIndex((t, j)=> ph.every((p, k)=> toks[j + k] === p));
+        if(i < 0) return [];
+        const off = ()=>{ words.forEach(w => w.classList.remove("on")); lbl.classList.remove("cmp-lbl-say"); };
+        return ph.map((p, k)=> ({ at: { w: i + k }, fn(){
+          if(k === 0){ clearTimeout(lbl._cmpLs); off(); cmpRe(lbl, "cmp-lbl-say"); binPulse(bin); }
+          const w = words[Math.min(k, words.length - 1)]; if(w) w.classList.add("on");
+          if(k === ph.length - 1){ clearTimeout(lbl._cmpLs); lbl._cmpLs = setTimeout(off, Math.max(500, CMP.cueSpan || 0) + 250); } } }));
+      };
       const remaining = ()=> cmpAll(tray, ".cmp-chip");          /* the cards in the tray now */
       const refill = (slot)=>{
         if(waiting.length){ const nx = waiting.shift(); nx.classList.remove("cmp-pre"); slot.appendChild(nx); void nx.offsetWidth;
@@ -1066,7 +1133,7 @@ Object.assign(SlideModules, {
           const slot = chip.closest(".cmp-chip-slot");
           chip.style.transform = ""; chip.classList.add("placed"); chip.classList.remove("cmp-pulse");
           bin.querySelector(".cmp-bin-in").appendChild(chip);
-          if(chip === forced){ forced = null; cmpClear(root, "cmp-bin-hl"); }
+          if(chip === forced) forced = null;
           cmpRe(chip, "cmp-snap"); sfxCorrect(); setSwMood("happy");
           const first = !wrongBy[n]; if(!first) firstTryAll = false;
           cmpAnswered(slide, true, (wrongBy[n] || 0) + 1, n);
@@ -1094,7 +1161,8 @@ Object.assign(SlideModules, {
           /* "उनचास, पचास से छोटी है। इसे इस डिब्बे में रखिए।" — the card on its number, the box on «इस डिब्बे» */
           T.after(400, ()=> cmpSay(T, A.reveal[String(n)], ()=>{ setSwMood("point"); arm(); if(forced === chip && !demo) demo = cmpHandDrag(T, root, chip, want); }, [
             { at: { w: 0 }, fn(){ cmpFlash(chip); } },
-            { at: "इस डिब्बे", fn(){ want.classList.add("cmp-bin-hl"); cmpFlash(want); } } ]));
+            ...lblCues(A.reveal[String(n)], n > P ? d.cue_big : d.cue_small, want),
+            { at: "इस डिब्बे", fn(){ binPulse(want); } } ]));
         }
       };
       chips.forEach(chip => {
@@ -1128,11 +1196,16 @@ Object.assign(SlideModules, {
         busy = true; holdTurn(true); root.classList.add("cmp-demo"); setSwMood("point");
         demo = cmpHandDrag(T, root, chip, binFor(+chip.dataset.n), { once: true, done(){ demo = null; root.classList.remove("cmp-demo"); arm(); } });
       };
-      cmpSay(T, A.prompt, ()=>{ chips.forEach(c => c.classList.remove("cmp-pre")); T.after(cmpMs(350), demoFirst); }, [
-        { at: "देखिए", fn(){ const on = remaining(); on.forEach((c, i)=> T.after(i * 120, ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === on.length - 1); })); } },
-        /* SME round 5: each box's heading lights as the line says it («पचास से छोटी» / «पचास से बड़ी») */
-        { at: d.cue_small, fn(){ cmpFlash(root.querySelector(".cmp-bin.small .cmp-bin-lbl")); } },
-        { at: d.cue_big, fn(){ cmpFlash(root.querySelector(".cmp-bin.big .cmp-bin-lbl")); } }
+      /* user 2026-12-07: the tray is not there from the start - the boxes come in, then (on «देखिए») the tray, and once
+         it has landed the cards rise into it one by one */
+      let shown = false;
+      const showCards = ()=>{ if(shown) return; shown = true; tray.classList.remove("cmp-pre");
+        T.after(cmpMs(450), ()=>{ const on = remaining(); on.forEach((c, i)=> T.after(cmpMs(i * 160), ()=>{ c.classList.add("cmp-showing"); cmpBloop(i, i === on.length - 1); })); }); };
+      cmpSay(T, A.prompt, ()=>{ showCards(); chips.forEach(c => c.classList.remove("cmp-pre")); T.after(cmpMs(350), demoFirst); }, [
+        { at: "देखिए", fn: showCards },
+        /* each box's label lights word by word as the line says it («पचास से छोटी» / «पचास से बड़ी») - pulse, no glow */
+        ...lblCues(A.prompt, d.cue_small, root.querySelector(".cmp-bin.small")),
+        ...lblCues(A.prompt, d.cue_big, root.querySelector(".cmp-bin.big"))
       ]);
       state.replayAudio = ()=>{ if(active && !busy) cmpSay(T, A.prompt, ()=>{}); };
     }
@@ -1222,7 +1295,13 @@ mountSlide = function(idx){
       const cf = $("confetti"); if(cf) cf.innerHTML = "";
     }
   }
-  return _cmpMountSlide(idx);
+  /* user 2026-12-07: a new slide's pieces showed, faded out, then came in again - they were drawn visible and hidden a
+     moment later, and their opacity transitions ran that hide as a fade. While a slide mounts (and for its first frames)
+     nothing transitions: what starts hidden IS hidden from the first frame, and comes in only on its own cue. */
+  document.body.classList.add("cmp-mounting"); clearTimeout(CMP.mountT);
+  const r = _cmpMountSlide(idx);
+  CMP.mountT = setTimeout(()=> requestAnimationFrame(()=> requestAnimationFrame(()=> document.body.classList.remove("cmp-mounting"))), 60);
+  return r;
 };
 
 /* ---------------- the landing picture (card.landing_hero.kind "cmp_story") ----------------
