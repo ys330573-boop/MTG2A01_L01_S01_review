@@ -3569,6 +3569,20 @@ body.cmp-mounting #stage *,body.cmp-mounting #stage *::before,body.cmp-mounting 
 .cmp-bin-lbl .w{transition:color .15s ease,text-shadow .15s ease;}
 .cmp-bin-lbl .w.on{color:#FFE94D;text-shadow:0 2px 0 rgba(20,20,70,.28);}
 
+/* ---- title slide, user 2026-12-07 (SME): the title is WHITE bubble letters with NO outline (no amber stroke / edge).
+   Round, heavy Baloo 800 made fuller still by a white edge in the letters' own colour; a faint cool tint toward the bottom gives the letters a puffy, rounded body, and a soft purple
+   shadow under them lifts them off the banner. */
+#sgTitle .cmp-tw{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 55%,#ECE6FF 100%);-webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-stroke:0 !important;font-weight:800;
+  filter:drop-shadow(1.8px 0 0 #fff) drop-shadow(-1.8px 0 0 #fff) drop-shadow(0 1.8px 0 #fff) drop-shadow(0 -1.8px 0 #fff)
+         drop-shadow(0 5px 0 rgba(74,36,160,.6)) drop-shadow(0 9px 12px rgba(30,8,80,.4)) !important;}
+/* (the four white drop-shadows fatten each letter in its own colour - rounder, bubblier strokes, no visible outline) */
+
+/* ---- title slide, user 2026-12-07: the title's words WHITE, bubble style, NO stroke - a soft white-to-lilac fill (puffy),
+   a deeper-violet step right under each letter for depth, and a soft shadow; no outline round the letters */
+#sgTitle .cmp-tw{background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 52%,#EDE4FF 100%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 4px 0 #4A1A9E) drop-shadow(0 7px 6px rgba(30,4,80,.45)) !important;}
+
 /* ==== GAME STYLES (generated from 6_GAME_SPACE_RACE/game.css - do not hand-edit) ==== */
 /* 6_GAME_SPACE_RACE/game.css - the Space Race's styles (every selector .sr-* / cmp-game).
    Owned by the game developer. inject_cmp.py appends it right after 4_ENGINE/cmp_styles.css, so the shared

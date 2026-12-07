@@ -1,5 +1,23 @@
 # CHANGES — MTG2A01_L01_S01 «संख्याओं की तुलना»
 
+## Title slide: white bubble title, no outline (2026-12-07, SME)
+
+- The title «संख्याओं की तुलना» is white bubble letters with no amber outline. A white edge in the letters' own colour makes
+  them fuller, and a soft purple shadow sits under them. The banner is unchanged.
+
+## P04: tray later, pulse-only boxes with VO-synced labels, no repeat wiggle (2026-12-07)
+
+**Ask (user):** the cards' tray was there from the start. It should come in after the boxes, with the cards after it. The
+box highlight should be a pulse with no orange glow, and the label text should light in sync with the VO. After a wrong drop
+the card wiggled again once the guide had lit it.
+
+- **Order:** the boxes come in, then the tray (on «देखिए»), then the cards rise into it one by one.
+- **Highlight:** a box pulses only. Its label lights word by word with the VO: «50» on «पचास», «से», then «छोटी» / «बड़ी».
+  The text turns yellow and the pill pulses, in the prompt and in the WA3 line. WA3 no longer shows the orange ring.
+- **Wiggle:** `cmpWiggle` now takes its class off when the wiggle ends, and `cmpFlash` drops any leftover wiggle or pulse
+  first. Before, the wiggle replayed when the highlight ended. This shared fix applies to every screen.
+- QA driver: the WA3 check now looks for the pulse and the label words instead of the orange ring. Full QA 143 / 0.
+
 ## Space Race: both buttons go when the right sign turns green (2026-12-07)
 
 **Ask (user):** after a right answer, the tapped button stayed on screen until the asteroid broke. It should go as soon
@@ -27,6 +45,14 @@ curved like the game's title, since sharp shapes don't suit kids.
 - The race's signs (on the buttons and the one that flies into the asteroid) now come from `srSoftSym` in
   `6_GAME_SPACE_RACE/game.js`. The tip is a smooth curve, the arms bow slightly, the ends are round and the stroke is
   13 (it was 11). The tutorials' and practice slides' signs (`cmpSym`) are unchanged.
+
+## Title slide: white bubble title, no stroke (2026-12-07)
+
+**Ask (user):** the title's words in white, bubble style, without a stroke - kid-friendly.
+
+- The words are white (a soft white-to-lilac fill toward the bottom, for a puffy look). There is no outline round the
+  letters any more, only a deeper-violet step right under each letter for depth and a soft shadow. The purple banner
+  with the gold rim is unchanged. Measured: nothing touches. Full QA 143 / 0.
 
 ## G02 / G03: the tables open step by step, blocks one by one (2026-12-07)
 
